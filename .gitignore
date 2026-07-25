@@ -35,3 +35,12 @@ V07.5.12_5.24/uploads/
 
 # 工作记忆目录不入库（本地保留）
 .workbuddy/memory/
+
+# 归档包 / 备份目录 / 日志 / Office 临时锁文件
+*.7z
+*.zip
+*.rar
+*.tar.gz
+backup/
+logs/
+~$*

@@ -1,0 +1,9 @@
+pyinstaller -w -F --add-data "templates;templates" app.py
+pyinstaller -F -i app.ico app.py
+
+
+pyinstaller -w -F -i app.ico --add-data "templates;templates" app.py
+
+
+
+pyinstaller -F --add-data "index.html;." --add-data "category_config.json;." app.py
