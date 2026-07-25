@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运维知识库 V07.5.5 · 版本说明与操作手册</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --blue: #165DFF;
+    --blue-dark: #0E42D2;
+    --blue-light: #E8F0FF;
+    --green: #00b42a;
+    --red: #f53f3f;
+    --gray: #86909c;
+    --bg: #f0f4f8;
+    --text: #1d2129;
+    --border: #e5e8ef;
+  }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  /* ===== 顶部横幅 ===== */
+  .hero {
+    background: linear-gradient(135deg, #0E42D2 0%, #165DFF 60%, #4080FF 100%);
+    color: #fff;
+    padding: 52px 40px 44px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: "";
+    position: absolute; top: -40px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .hero::after {
+    content: "";
+    position: absolute; bottom: -60px; left: -40px;
+    width: 250px; height: 250px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.04);
+  }
+  .hero h1 { font-size: 32px; font-weight: 700; letter-spacing: 2px; margin-bottom: 10px; }
+  .hero .sub { font-size: 15px; opacity: 0.85; margin-bottom: 22px; }
+  .badge-row { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+  .badge {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+  }
+  .badge-new {
+    background: rgba(0,180,42,0.25);
+    border: 1px solid rgba(0,180,42,0.4);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* ===== 主体布局 ===== */
+  .container { max-width: 1100px; margin: 0 auto; padding: 40px 24px 60px; }
+
+  /* ===== 目录导航 ===== */
+  .toc-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 24px 28px;
+    box-shadow: 0 2px 12px rgba(22,93,255,0.07);
+    margin-bottom: 36px;
+  }
+  .toc-box h2 { font-size: 16px; color: var(--blue); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .toc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .toc-list a {
+    display: block; padding: 8px 12px;
+    background: var(--blue-light); border-radius: 6px;
+    color: var(--blue); font-size: 13px; text-decoration: none;
+    transition: all 0.2s;
+  }
+  .toc-list a:hover { background: var(--blue); color: #fff; }
+  .toc-list a.new-feature {
+    background: #e8f8ee;
+    color: var(--green);
+    border: 1px solid #b7ebc6;
+  }
+  .toc-list a.new-feature:hover { background: var(--green); color: #fff; }
+
+  /* ===== 卡片 ===== */
+  .section {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(22,93,255,0.07);
+    padding: 32px 36px;
+    margin-bottom: 28px;
+  }
+  .section-header {
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 2px solid var(--blue-light);
+    padding-bottom: 16px; margin-bottom: 24px;
+  }
+  .section-icon {
+    width: 40px; height: 40px;
+    background: var(--blue-light);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .section-title { font-size: 20px; font-weight: 600; color: var(--text); }
+  .section-title small { font-size: 13px; color: var(--gray); font-weight: 400; margin-left: 8px; }
+
+  /* ===== 版本号大徽章 ===== */
+  .version-hero {
+    display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 28px;
+  }
+  .v-card {
+    flex: 1; min-width: 160px;
+    background: linear-gradient(135deg, #f8fbff, #fff);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--blue);
+    border-radius: 10px;
+    padding: 18px 20px;
+    text-align: center;
+  }
+  .v-card .label { font-size: 13px; color: var(--gray); margin-bottom: 6px; }
+  .v-card .value { font-size: 22px; font-weight: 700; color: var(--blue); }
+
+  /* ===== changelog 时间轴 ===== */
+  .changelog { padding-left: 8px; }
+  .cl-version {
+    display: flex; align-items: flex-start; gap: 16px;
+    margin-bottom: 28px;
+    position: relative;
+  }
+  .cl-version::before {
+    content: "";
+    position: absolute; left: 15px; top: 36px;
+    width: 2px; height: calc(100% + 28px);
+    background: var(--border);
+  }
+  .cl-version:last-child::before { display: none; }
+  .cl-dot {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--blue); color: #fff;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; flex-shrink: 0;
+    margin-top: 2px; z-index: 1;
+  }
+  .cl-dot.current { background: var(--green); }
+  .cl-body { flex: 1; }
+  .cl-ver-tag {
+    display: inline-block;
+    background: var(--blue-light); color: var(--blue);
+    border-radius: 6px; padding: 3px 10px; font-size: 13px; font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .cl-ver-tag.current { background: #e8f8ee; color: var(--green); }
+  .cl-items { list-style: none; }
+  .cl-items li {
+    padding: 5px 0 5px 16px;
+    position: relative; font-size: 14px; color: #333;
+    border-bottom: 1px dashed var(--border);
+  }
+  .cl-items li:last-child { border-bottom: none; }
+  .cl-items li::before {
+    content: "▸";
+    position: absolute; left: 0; color: var(--blue); font-size: 12px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 11px; padding: 1px 6px; border-radius: 3px;
+    margin-right: 4px; font-weight: 600; vertical-align: middle;
+  }
+  .tag-new { background: #e8f8ee; color: var(--green); }
+  .tag-fix { background: #fff3e0; color: #ff7d00; }
+  .tag-opt { background: var(--blue-light); color: var(--blue); }
+  .tag-db  { background: #f5e8ff; color: #722ed1; }
+
+  /* ===== V07.5.5 新特性高亮块 ===== */
+  .new-feature-block {
+    background: linear-gradient(135deg, #f0fff4 0%, #e8f8ee 100%);
+    border: 1px solid #b7ebc6;
+    border-left: 4px solid var(--green);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .new-feature-block h4 {
+    color: var(--green);
+    font-size: 15px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .new-feature-block p {
+    font-size: 14px;
+    color: #1a5c2a;
+    line-height: 1.8;
+  }
+
+  /* ===== 差异对比表格 ===== */
+  .diff-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px; }
+  .diff-table th {
+    background: var(--blue); color: #fff;
+    padding: 10px 14px; text-align: left; font-weight: 500;
+  }
+  .diff-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .diff-table tr:nth-child(even) td { background: #fafbff; }
+  .diff-table .old { color: var(--gray); }
+  .diff-table .new-val { color: var(--green); font-weight: 600; }
+  .diff-table .dim { color: #bbb; font-size: 12px; }
+
+  /* ===== 技术架构 ===== */
+  .arch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .arch-item {
+    background: var(--bg);
+    border-radius: 10px; padding: 16px 18px;
+    border: 1px solid var(--border);
+  }
+  .arch-item h4 { font-size: 13px; color: var(--gray); margin-bottom: 8px; }
+  .arch-item .tech { font-size: 15px; font-weight: 600; color: var(--text); }
+  .arch-item .tech span { color: var(--blue); }
+
+  /* ===== 数据库结构 ===== */
+  .db-table { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 20px; }
+  .db-table th {
+    background: var(--blue); color: #fff;
+    padding: 10px 14px; text-align: left; font-weight: 500;
+  }
+  .db-table td { padding: 9px 14px; border-bottom: 1px solid var(--border); }
+  .db-table tr:nth-child(even) td { background: #fafbff; }
+  .db-table code {
+    background: var(--blue-light); color: var(--blue);
+    padding: 1px 6px; border-radius: 3px; font-size: 12px;
+  }
+  .db-table .pk { color: var(--green); font-weight: 700; }
+  .db-table tr.new-row td { background: #f0fff4; }
+  .db-table tr.new-row td:first-child::after {
+    content: " 🆕";
+    font-size: 11px;
+  }
+
+  /* ===== API 路由 ===== */
+  .api-list { list-style: none; }
+  .api-item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .api-item:last-child { border-bottom: none; }
+  .api-item.new-api { background: #f0fff4; margin: 0 -12px; padding: 12px; border-radius: 6px; }
+  .method {
+    background: var(--blue); color: #fff;
+    border-radius: 4px; padding: 2px 8px; font-size: 12px; font-weight: 700;
+    flex-shrink: 0; margin-top: 3px;
+  }
+  .method.get { background: #00b42a; }
+  .api-path { font-weight: 600; color: var(--text); font-size: 14px; }
+  .api-desc { font-size: 13px; color: var(--gray); margin-top: 3px; }
+
+  /* ===== 操作手册步骤 ===== */
+  .step-group { margin-bottom: 32px; }
+  .step-group h3 {
+    font-size: 16px; color: var(--text); margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .steps { list-style: none; counter-reset: step-counter; }
+  .steps li {
+    counter-increment: step-counter;
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 10px 0; border-bottom: 1px dashed var(--border);
+    font-size: 14px;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .steps li::before {
+    content: counter(step-counter);
+    min-width: 24px; height: 24px;
+    background: var(--blue); color: #fff;
+    border-radius: 50%; font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; margin-top: 1px;
+  }
+
+  /* ===== 警告/提示框 ===== */
+  .tip {
+    background: #fffbe6; border: 1px solid #ffe58f;
+    border-left: 4px solid #faad14;
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 13px; color: #664d00; margin-bottom: 16px;
+  }
+  .tip-danger {
+    background: #fff2f0; border: 1px solid #ffccc7;
+    border-left: 4px solid var(--red);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 13px; color: #7c1a15; margin-bottom: 16px;
+  }
+  .tip-info {
+    background: var(--blue-light); border: 1px solid #bdd3ff;
+    border-left: 4px solid var(--blue);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 13px; color: #0a2e99; margin-bottom: 16px;
+  }
+  .tip-green {
+    background: #e8f8ee; border: 1px solid #b7ebc6;
+    border-left: 4px solid var(--green);
+    border-radius: 8px; padding: 12px 16px;
+    font-size: 13px; color: #1a5c2a; margin-bottom: 16px;
+  }
+
+  /* ===== 分类标签云 ===== */
+  .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .cat-tag {
+    background: var(--blue-light); color: var(--blue);
+    padding: 4px 12px; border-radius: 20px; font-size: 13px;
+  }
+
+  /* ===== 键盘快捷键 ===== */
+  kbd {
+    background: #f0f1f5; border: 1px solid #c9cdd4;
+    border-bottom: 2px solid #c9cdd4;
+    border-radius: 4px; padding: 2px 7px; font-size: 12px;
+    font-family: monospace; color: var(--text);
+  }
+
+  /* ===== 文件结构 ===== */
+  .file-tree { background: #1e1e2e; border-radius: 10px; padding: 20px 24px; font-family: 'Consolas', monospace; font-size: 13px; color: #cdd6f4; }
+  .file-tree .dir { color: #89b4fa; }
+  .file-tree .py  { color: #a6e3a1; }
+  .file-tree .html { color: #f9e2af; }
+  .file-tree .json { color: #fab387; }
+  .file-tree .db  { color: #f38ba8; }
+  .file-tree .bat  { color: #cba6f7; }
+  .file-tree .log  { color: #6c7086; }
+  .file-tree .comment { color: #585b70; }
+
+  /* ===== 页脚 ===== */
+  .footer {
+    text-align: center; color: var(--gray); font-size: 13px;
+    padding: 40px 0 20px;
+    border-top: 1px solid var(--border); margin-top: 20px;
+  }
+
+  @media (max-width: 768px) {
+    .hero h1 { font-size: 24px; }
+    .section { padding: 20px 18px; }
+    .version-hero { flex-direction: column; }
+    .arch-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部横幅 ===== -->
+<div class="hero">
+  <h1>🖥️ 运维知识库</h1>
+  <div class="sub">版本说明 · 操作手册 · 技术文档</div>
+  <div class="badge-row">
+    <span class="badge-new">✨ V07.5.5 线上版（最新）</span>
+    <span class="badge">Flask + SQLite + HTML5</span>
+    <span class="badge">单机部署</span>
+    <span class="badge">生成日期：2026-05-07</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ===== 目录 ===== -->
+  <div class="toc-box">
+    <h2>📋 目录</h2>
+    <div class="toc-list">
+      <a href="#version">一、版本说明</a>
+      <a href="#diff">二、V07.5.5 vs V07.5.4 变化对比</a>
+      <a href="#arch">三、技术架构</a>
+      <a href="#files">四、文件结构</a>
+      <a href="#db">五、数据库结构</a>
+      <a href="#api">六、API 路由</a>
+      <a href="#op-login">七、登录与账号</a>
+      <a href="#op-search">八、知识搜索</a>
+      <a href="#op-suggest" class="new-feature">★ 九、智能联想搜索</a>
+      <a href="#op-add">十、新增知识</a>
+      <a href="#op-edit">十一、编辑与删除</a>
+      <a href="#op-cate">十二、分类管理</a>
+      <a href="#op-recycle">十三、回收站</a>
+      <a href="#op-db">十四、数据库浏览器</a>
+      <a href="#op-deploy">十五、部署与启动</a>
+      <a href="#op-backup">十六、备份机制</a>
+    </div>
+  </div>
+
+  <!-- ===== 一、版本说明 ===== -->
+  <div class="section" id="version">
+    <div class="section-header">
+      <div class="section-icon">🏷️</div>
+      <div class="section-title">一、版本说明 <small>Version Notes</small></div>
+    </div>
+
+    <div class="version-hero">
+      <div class="v-card">
+        <div class="label">当前版本</div>
+        <div class="value">V07.5.5</div>
+      </div>
+      <div class="v-card">
+        <div class="label">版本类型</div>
+        <div class="value" style="font-size:16px">线上部署版</div>
+      </div>
+      <div class="v-card">
+        <div class="label">数据存储</div>
+        <div class="value" style="font-size:16px">SQLite</div>
+      </div>
+      <div class="v-card">
+        <div class="label">核心新特性</div>
+        <div class="value" style="font-size:15px;color:var(--green)">智能联想</div>
+      </div>
+    </div>
+
+    <!-- Changelog 时间轴 -->
+    <div class="changelog">
+
+      <div class="cl-version">
+        <div class="cl-dot current">当前</div>
+        <div class="cl-body">
+          <div class="cl-ver-tag current">V07.5.5 线上版（当前）</div>
+          <ul class="cl-items">
+            <li><span class="tag tag-new">新增</span>智能联想搜索：输入框实时显示候选词下拉菜单，支持问题标题前缀匹配与历史搜索词补充</li>
+            <li><span class="tag tag-new">新增</span>搜索历史记录表（search_history）：自动累计搜索频次，高频词优先出现在联想列表</li>
+            <li><span class="tag tag-new">新增</span>后端接口 <code>/api/suggest</code>（GET）：根据输入前缀返回最多 10 条候选词</li>
+            <li><span class="tag tag-new">新增</span>后端接口 <code>/api/log_search</code>（POST）：记录每次搜索词，相同词自动累加计数</li>
+            <li><span class="tag tag-opt">优化</span>联想下拉框防抖处理（300ms），避免高频输入产生多余请求</li>
+            <li><span class="tag tag-opt">优化</span>点击联想词自动填入搜索框并立即触发搜索，同步记录历史</li>
+            <li><span class="tag tag-opt">优化</span>点击页面其他区域自动收起联想下拉框</li>
+            <li><span class="tag tag-opt">优化</span>页面版本号更新至 V07.5.5</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cl-version">
+        <div class="cl-dot">前版</div>
+        <div class="cl-body">
+          <div class="cl-ver-tag">V07.5.4 线上版</div>
+          <ul class="cl-items">
+            <li><span class="tag tag-opt">优化</span>前端页面标题与版本号统一维护，与后端版本号保持对齐</li>
+            <li><span class="tag tag-opt">优化</span>分类列表扩展至 18 个，新增「新分类」占位项</li>
+            <li><span class="tag tag-fix">修复</span>回收站弹窗底部「共 N 条记录」统计实时同步</li>
+            <li><span class="tag tag-opt">优化</span>回收站弹窗 flex 布局固定标题行与底部操作区，列表区独立滚动</li>
+            <li><span class="tag tag-db">数据</span>密码策略调整：默认账号 admin，密码长度要求 ≥ 6 位</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cl-version">
+        <div class="cl-dot">前版</div>
+        <div class="cl-body">
+          <div class="cl-ver-tag">V07.5.3 线上版</div>
+          <ul class="cl-items">
+            <li><span class="tag tag-new">新增</span>回收站功能：删除记录先进回收站，支持恢复与永久删除</li>
+            <li><span class="tag tag-new">新增</span>回收站底部展示当前记录总数</li>
+            <li><span class="tag tag-opt">优化</span>搜索输入框新增一键清空按钮（×）</li>
+            <li><span class="tag tag-opt">优化</span>分类管理弹窗支持置顶、上移、下移、删除</li>
+            <li><span class="tag tag-opt">优化</span>分页组件：显示前后 2 页按钮</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cl-version">
+        <div class="cl-dot">前版</div>
+        <div class="cl-body">
+          <div class="cl-ver-tag">V07.5.2 线上版</div>
+          <ul class="cl-items">
+            <li><span class="tag tag-new">新增</span>登录模块：账号密码验证，localStorage 会话持久化</li>
+            <li><span class="tag tag-new">新增</span>记住密码选项 / 密码重置功能</li>
+            <li><span class="tag tag-db">重构</span>数据存储从 Excel 迁移至 SQLite（首次启动自动迁移）</li>
+            <li><span class="tag tag-new">新增</span>首页统计卡片：总知识条数 / 分类数</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="cl-version">
+        <div class="cl-dot">前版</div>
+        <div class="cl-body">
+          <div class="cl-ver-tag">V07.5.x 系列早期</div>
+          <ul class="cl-items">
+            <li><span class="tag tag-db">重构</span>后端从纯 Excel 读写升级为 Flask + SQLite 架构</li>
+            <li><span class="tag tag-new">新增</span>分类字典独立表 category_config，支持动态维护</li>
+            <li><span class="tag tag-new">新增</span>RotatingFileHandler 日志滚动写入（最大 10MB，保留 3 份）</li>
+            <li><span class="tag tag-new">新增</span>自动备份：每次写操作前触发备份，保留最近 10 份</li>
+            <li><span class="tag tag-opt">优化</span>搜索支持纯数字直接定位 ID，文本关键词匹配三字段</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== 二、V07.5.5 vs V07.5.4 变化对比 ===== -->
+  <div class="section" id="diff">
+    <div class="section-header">
+      <div class="section-icon">🆚</div>
+      <div class="section-title">二、V07.5.5 与 V07.5.4 变化对比 <small>What's New</small></div>
+    </div>
+
+    <div class="new-feature-block">
+      <h4>✨ 本版本核心新特性：智能联想搜索</h4>
+      <p>
+        V07.5.5 在搜索框引入了实时联想功能。用户输入关键词时，系统会同时检索<strong>问题标题前缀</strong>与<strong>历史搜索词</strong>，以下拉菜单形式弹出候选词列表。
+        点击任意候选词，即自动填入搜索框并触发搜索。高频搜索词优先排列，使用越多越智能。
+      </p>
+    </div>
+
+    <table class="diff-table">
+      <thead>
+        <tr><th style="width:20%">维度</th><th style="width:38%">V07.5.4</th><th style="width:38%">V07.5.5（当前）</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>版本号</td>
+          <td class="old">V07.5.4</td>
+          <td class="new-val">V07.5.5</td>
+        </tr>
+        <tr>
+          <td>数据库表数量</td>
+          <td class="old">3 张表<br><span class="dim">operation_records / user_config / category_config</span></td>
+          <td class="new-val">4 张表<br><span class="dim">新增 search_history（搜索历史）</span></td>
+        </tr>
+        <tr>
+          <td>搜索功能</td>
+          <td class="old">纯手动输入，无提示</td>
+          <td class="new-val">实时联想下拉，支持前缀匹配 + 历史词</td>
+        </tr>
+        <tr>
+          <td>API 接口数量</td>
+          <td class="old">13 个接口</td>
+          <td class="new-val">15 个接口（新增 2 个）</td>
+        </tr>
+        <tr>
+          <td>新增接口</td>
+          <td class="old">—</td>
+          <td class="new-val"><code>GET /api/suggest</code><br><code>POST /api/log_search</code></td>
+        </tr>
+        <tr>
+          <td>搜索历史</td>
+          <td class="old">无</td>
+          <td class="new-val">自动记录，按频次 + 时间排序，去重累计</td>
+        </tr>
+        <tr>
+          <td>前端防抖</td>
+          <td class="old">无（仅按回车/点击触发）</td>
+          <td class="new-val">输入防抖 300ms，减少无效请求</td>
+        </tr>
+        <tr>
+          <td>前端交互</td>
+          <td class="old">搜索框 + 清空按钮</td>
+          <td class="new-val">搜索框 + 清空按钮 + 联想下拉（点击外部自动关闭）</td>
+        </tr>
+        <tr>
+          <td>页面版本号</td>
+          <td class="old">V07.5.4</td>
+          <td class="new-val">V07.5.5</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="tip-green">💡 V07.5.5 在 V07.5.4 基础上为<strong>纯增量更新</strong>，原有所有功能完全保留，不影响已有数据和操作习惯。</div>
+  </div>
+
+  <!-- ===== 三、技术架构 ===== -->
+  <div class="section" id="arch">
+    <div class="section-header">
+      <div class="section-icon">🏗️</div>
+      <div class="section-title">三、技术架构 <small>Tech Stack</small></div>
+    </div>
+    <div class="arch-grid">
+      <div class="arch-item">
+        <h4>后端框架</h4>
+        <div class="tech"><span>Flask</span>（Python 微框架）</div>
+      </div>
+      <div class="arch-item">
+        <h4>数据存储</h4>
+        <div class="tech"><span>SQLite 3</span>（本地文件数据库）</div>
+      </div>
+      <div class="arch-item">
+        <h4>前端技术</h4>
+        <div class="tech"><span>原生 HTML5 + CSS3 + JS</span>（无框架依赖）</div>
+      </div>
+      <div class="arch-item">
+        <h4>数据交互</h4>
+        <div class="tech"><span>Fetch API + JSON</span>（RESTful 风格）</div>
+      </div>
+      <div class="arch-item">
+        <h4>日志系统</h4>
+        <div class="tech"><span>RotatingFileHandler</span>（10MB 滚动）</div>
+      </div>
+      <div class="arch-item">
+        <h4>Excel 支持</h4>
+        <div class="tech"><span>pandas + openpyxl</span>（迁移/导出）</div>
+      </div>
+      <div class="arch-item">
+        <h4>服务端口</h4>
+        <div class="tech"><span>0.0.0.0:5000</span>（局域网可访问）</div>
+      </div>
+      <div class="arch-item">
+        <h4>运行环境</h4>
+        <div class="tech"><span>Python 3.x</span> / Windows 单机</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 四、文件结构 ===== -->
+  <div class="section" id="files">
+    <div class="section-header">
+      <div class="section-icon">📁</div>
+      <div class="section-title">四、文件结构 <small>File Layout</small></div>
+    </div>
+    <div class="file-tree">
+<span class="dir">V07.5.5线上版/</span><br>
+├── <span class="py">app.py</span>              <span class="comment"># Flask 主程序，包含所有后端逻辑（含新增 suggest / log_search 接口）</span><br>
+├── <span class="html">index.html</span>          <span class="comment"># 前端单页应用（SPA），登录+知识库界面（含联想搜索组件）</span><br>
+├── <span class="json">category_config.json</span> <span class="comment"># 分类字典初始化配置</span><br>
+├── <span class="json">user_config.json</span>     <span class="comment"># 用户账号配置文件</span><br>
+├── <span class="py">数据库浏览器.py</span>     <span class="comment"># 命令行数据库工具（查看/导出/导入/清空）</span><br>
+├── <span class="db">运维记录.db</span>         <span class="comment"># SQLite 主数据库（含新增 search_history 表）</span><br>
+├── <span class="bat">run.bat</span>             <span class="comment"># 一键启动脚本（双击运行）</span><br>
+├── <span class="log">operation.log</span>       <span class="comment"># 系统运行日志（滚动写入）</span><br>
+└── <span class="dir">备份记录/</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;└── <span class="db">运维记录_数据库备份_YYYYMMDD_HHmmss.db</span>  <span class="comment"># 自动备份文件（保留最近10份）</span>
+    </div>
+  </div>
+
+  <!-- ===== 五、数据库结构 ===== -->
+  <div class="section" id="db">
+    <div class="section-header">
+      <div class="section-icon">🗄️</div>
+      <div class="section-title">五、数据库结构 <small>Database Schema</small></div>
+    </div>
+
+    <h4 style="margin-bottom:10px;color:#333">① operation_records（主表：知识记录）</h4>
+    <table class="db-table">
+      <thead>
+        <tr><th>字段名</th><th>类型</th><th>说明</th><th>约束</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pk">id</td><td><code>INTEGER</code></td><td>自增主键</td><td>PRIMARY KEY AUTOINCREMENT</td></tr>
+        <tr><td>category</td><td><code>TEXT</code></td><td>知识分类</td><td>NOT NULL</td></tr>
+        <tr><td>question</td><td><code>TEXT</code></td><td>问题描述</td><td>NOT NULL</td></tr>
+        <tr><td>solution</td><td><code>TEXT</code></td><td>处理方法</td><td>NOT NULL</td></tr>
+        <tr><td>remark</td><td><code>TEXT</code></td><td>备注信息</td><td>可为空</td></tr>
+        <tr><td>record_time</td><td><code>TEXT</code></td><td>记录时间（中文格式）</td><td>NOT NULL</td></tr>
+        <tr><td>recycle_status</td><td><code>TEXT</code></td><td>状态：正常 / 回收站</td><td>DEFAULT '正常'</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin-bottom:10px;color:#333">② user_config（用户配置表）</h4>
+    <table class="db-table">
+      <thead>
+        <tr><th>字段名</th><th>类型</th><th>说明</th><th>约束</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pk">username</td><td><code>TEXT</code></td><td>用户名（固定为 admin）</td><td>PRIMARY KEY</td></tr>
+        <tr><td>password</td><td><code>TEXT</code></td><td>登录密码（明文存储）</td><td>NOT NULL</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin-bottom:10px;color:#333">③ category_config（分类字典表）</h4>
+    <table class="db-table">
+      <thead>
+        <tr><th>字段名</th><th>类型</th><th>说明</th><th>约束</th></tr>
+      </thead>
+      <tbody>
+        <tr><td class="pk">id</td><td><code>INTEGER</code></td><td>自增主键（控制显示顺序）</td><td>PRIMARY KEY AUTOINCREMENT</td></tr>
+        <tr><td>name</td><td><code>TEXT</code></td><td>分类名称</td><td>NOT NULL UNIQUE</td></tr>
+      </tbody>
+    </table>
+
+    <h4 style="margin-bottom:10px;color:#333">④ search_history（搜索历史表）<span style="font-size:12px;color:var(--green);margin-left:8px;font-weight:400">🆕 V07.5.5 新增</span></h4>
+    <table class="db-table">
+      <thead>
+        <tr><th>字段名</th><th>类型</th><th>说明</th><th>约束</th></tr>
+      </thead>
+      <tbody>
+        <tr class="new-row"><td class="pk">id</td><td><code>INTEGER</code></td><td>自增主键</td><td>PRIMARY KEY AUTOINCREMENT</td></tr>
+        <tr class="new-row"><td>keyword</td><td><code>TEXT</code></td><td>搜索关键词（去重唯一）</td><td>UNIQUE</td></tr>
+        <tr class="new-row"><td>count</td><td><code>INTEGER</code></td><td>搜索次数（累计计数）</td><td>DEFAULT 1</td></tr>
+        <tr class="new-row"><td>last_time</td><td><code>TEXT</code></td><td>最后一次搜索时间</td><td>NOT NULL</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ===== 六、API 路由 ===== -->
+  <div class="section" id="api">
+    <div class="section-header">
+      <div class="section-icon">🔌</div>
+      <div class="section-title">六、API 路由 <small>API Reference</small></div>
+    </div>
+    <ul class="api-list">
+      <li class="api-item">
+        <span class="method">GET</span>
+        <div>
+          <div class="api-path">/</div>
+          <div class="api-desc">返回前端 index.html 页面（SPA 入口）</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/login</div>
+          <div class="api-desc">用户登录验证。参数：username、password、reset_flag。返回 success / error / reset 三种状态</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/reset_pwd</div>
+          <div class="api-desc">重置登录密码。参数：new_pwd、confirm_pwd（两次需一致，长度≥6）</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/get_cate</div>
+          <div class="api-desc">获取所有分类列表（按 id 排序），返回字符串数组</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/save_cate</div>
+          <div class="api-desc">保存分类字典。参数：list（分类字符串数组），全量替换 category_config 表</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/search</div>
+          <div class="api-desc">知识搜索。参数：keyword（纯数字则精确匹配ID，否则模糊匹配三字段）、cate（分类过滤）。仅返回 recycle_status=正常 的记录</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/clear_search</div>
+          <div class="api-desc">清空搜索条件，返回全部正常记录（按 id DESC 排序）</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/add</div>
+          <div class="api-desc">新增知识记录。参数：category、question（必填）、solution（必填）、remark。操作前自动备份数据库</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/edit</div>
+          <div class="api-desc">编辑知识记录。参数：id、category、question、solution、remark。操作前自动备份</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/del</div>
+          <div class="api-desc">软删除（移入回收站）。参数：id。将 recycle_status 改为"回收站"，操作前自动备份</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/get_recycle</div>
+          <div class="api-desc">获取回收站列表，返回所有 recycle_status=回收站 的记录</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/restore_recycle</div>
+          <div class="api-desc">从回收站恢复。参数：id。操作前自动备份</div>
+        </div>
+      </li>
+      <li class="api-item">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/delete_permanent</div>
+          <div class="api-desc">永久删除记录（不可恢复）。参数：id。操作前自动备份</div>
+        </div>
+      </li>
+      <!-- 新增接口 -->
+      <li class="api-item new-api">
+        <span class="method get">GET</span>
+        <div>
+          <div class="api-path">/api/suggest &nbsp;<span style="font-size:12px;color:var(--green);font-weight:400">🆕 V07.5.5 新增</span></div>
+          <div class="api-desc">智能联想接口。Query 参数：q（输入前缀）。先从 operation_records 匹配问题标题前缀（最多6条），再从 search_history 补充高频历史词（最多4条），合并去重后返回最多 10 条候选词数组</div>
+        </div>
+      </li>
+      <li class="api-item new-api">
+        <span class="method">POST</span>
+        <div>
+          <div class="api-path">/api/log_search &nbsp;<span style="font-size:12px;color:var(--green);font-weight:400">🆕 V07.5.5 新增</span></div>
+          <div class="api-desc">记录搜索历史。参数：keyword（搜索词）。关键词已存在则累加 count 并更新 last_time，否则新建记录</div>
+        </div>
+      </li>
+    </ul>
+  </div>
+
+  <!-- ===== 七、登录与账号 ===== -->
+  <div class="section" id="op-login">
+    <div class="section-header">
+      <div class="section-icon">🔐</div>
+      <div class="section-title">七、登录与账号管理 <small>Login & Account</small></div>
+    </div>
+
+    <div class="tip-info">默认账号：<strong>admin</strong> &nbsp;|&nbsp; 初始密码：<strong>123456</strong>（或由 user_config.json 设置）。首次使用请及时修改密码。</div>
+
+    <div class="step-group">
+      <h3>🔑 普通登录</h3>
+      <ol class="steps">
+        <li>在登录页输入账号 <code>admin</code> 和密码</li>
+        <li>如需下次免密，勾选「记住密码」</li>
+        <li>点击「立即登录」，成功后自动跳转知识库主界面</li>
+        <li>退出登录点击右上角「退出登录」，账号始终保留，密码按「记住密码」状态决定是否保留</li>
+      </ol>
+    </div>
+
+    <div class="step-group">
+      <h3>🔄 重置密码</h3>
+      <ol class="steps">
+        <li>在登录页勾选「重置密码」复选框</li>
+        <li>输入当前正确的账号和密码（用于身份验证）</li>
+        <li>点击「立即登录」，验证通过后弹出重置密码对话框</li>
+        <li>输入新密码（≥ 6 位）和确认密码，点击「确认重置」</li>
+        <li>重置成功后返回登录页，使用新密码登录</li>
+      </ol>
+    </div>
+
+    <div class="tip">💡 登录状态通过 <kbd>localStorage</kbd> 中的 <code>kb_is_login</code> 标识维持。关闭浏览器不会自动退出，需手动点击「退出登录」。</div>
+  </div>
+
+  <!-- ===== 八、知识搜索 ===== -->
+  <div class="section" id="op-search">
+    <div class="section-header">
+      <div class="section-icon">🔍</div>
+      <div class="section-title">八、知识搜索 <small>Search</small></div>
+    </div>
+
+    <div class="step-group">
+      <h3>📌 搜索操作</h3>
+      <ol class="steps">
+        <li>在搜索框输入关键词，支持模糊匹配「问题描述」「处理方法」「备注」三个字段</li>
+        <li>输入纯数字可直接按 <strong>ID</strong> 精确查找</li>
+        <li>从分类下拉框选择特定分类可缩小范围（默认「全部分类」）</li>
+        <li>按 <kbd>Enter</kbd> 键或点击「搜索」按钮触发查询</li>
+        <li>搜索结果按 ID 倒序排列，关键词高亮显示（<span style="color:var(--red);font-weight:700">红色加粗</span>）</li>
+        <li>每页显示 10 条，超过 10 条自动显示分页导航</li>
+        <li>点击搜索框右侧「×」按钮清空关键词并刷新全量列表</li>
+      </ol>
+    </div>
+
+    <div class="tip">💡 搜索只展示状态为「正常」的记录，已移入回收站的记录不会出现在搜索结果中。</div>
+  </div>
+
+  <!-- ===== 九、智能联想搜索（新） ===== -->
+  <div class="section" id="op-suggest" style="border:2px solid var(--green);">
+    <div class="section-header" style="border-bottom-color:#b7ebc6;">
+      <div class="section-icon" style="background:#e8f8ee;">✨</div>
+      <div class="section-title">九、智能联想搜索 <small style="color:var(--green)">V07.5.5 新特性</small></div>
+    </div>
+
+    <div class="new-feature-block" style="margin-bottom:20px;">
+      <h4>🚀 功能介绍</h4>
+      <p>
+        在搜索框输入任意字符后，系统会自动在 300ms 内触发联想请求，弹出候选词下拉列表。
+        候选词来源包含两部分：<strong>问题标题前缀匹配</strong>（最多 6 条）和<strong>历史搜索高频词</strong>（最多 4 条）。
+        系统会对所有候选词去重后，最多展示 10 条。
+      </p>
+    </div>
+
+    <div class="step-group">
+      <h3>📋 使用方法</h3>
+      <ol class="steps">
+        <li>在主界面搜索框内开始输入关键词（任意 1 个字符即可触发）</li>
+        <li>约 300ms 后，搜索框下方出现候选词下拉列表</li>
+        <li>鼠标悬停在候选词上时，该行高亮显示为蓝色背景</li>
+        <li>点击任意候选词，自动填入搜索框并立即执行搜索</li>
+        <li>也可继续输入、修改关键词，列表会实时更新</li>
+        <li>点击页面其他任意区域，联想下拉框自动收起</li>
+        <li>每次执行搜索（包括点击候选词），关键词自动记录到搜索历史，供下次联想使用</li>
+      </ol>
+    </div>
+
+    <div class="step-group">
+      <h3>🧠 联想词排序规则</h3>
+      <ol class="steps">
+        <li><strong>第一优先级：</strong>知识库问题标题前缀匹配，按数据库自然顺序返回最多 6 条</li>
+        <li><strong>第二优先级：</strong>历史搜索词，按搜索频次（降序）+ 最近时间（降序）补充最多 4 条</li>
+        <li>两类候选词合并后去重，取前 10 条展示</li>
+      </ol>
+    </div>
+
+    <div class="tip-green">💡 越常用的搜索词，在历史词中排名越靠前。知识库问题词优先于历史词展示，保证搜索结果质量。</div>
+    <div class="tip">⚠️ 若输入内容为空，联想框不会弹出；删除所有输入内容后联想框自动隐藏。</div>
+  </div>
+
+  <!-- ===== 十、新增知识 ===== -->
+  <div class="section" id="op-add">
+    <div class="section-header">
+      <div class="section-icon">📝</div>
+      <div class="section-title">十、新增知识 <small>Add Record</small></div>
+    </div>
+
+    <div class="step-group">
+      <h3>➕ 新增操作步骤</h3>
+      <ol class="steps">
+        <li>在右侧「新增知识」卡片顶部的下拉框选择分类</li>
+        <li>填写「问题描述」（必填）</li>
+        <li>填写「处理方法」（必填）</li>
+        <li>填写「备注」（可选）</li>
+        <li>点击「保存」按钮提交</li>
+        <li>保存成功后表单自动清空，左侧搜索列表自动刷新</li>
+      </ol>
+    </div>
+
+    <div class="tip-info">每次保存操作前系统会自动备份数据库到 <code>备份记录/</code> 目录，无需手动备份。</div>
+  </div>
+
+  <!-- ===== 十一、编辑与删除 ===== -->
+  <div class="section" id="op-edit">
+    <div class="section-header">
+      <div class="section-icon">✏️</div>
+      <div class="section-title">十一、编辑与删除 <small>Edit & Delete</small></div>
+    </div>
+
+    <div class="step-group">
+      <h3>✏️ 编辑记录</h3>
+      <ol class="steps">
+        <li>在搜索结果中找到目标记录</li>
+        <li>点击记录右下角「编辑」按钮，弹出编辑对话框</li>
+        <li>修改分类、问题描述、处理方法、备注中的任意字段</li>
+        <li>点击「保存」提交，系统自动备份后更新数据库</li>
+        <li>点击「取消」关闭弹窗，不做任何修改</li>
+      </ol>
+    </div>
+
+    <div class="step-group">
+      <h3>🗑️ 删除记录（移入回收站）</h3>
+      <ol class="steps">
+        <li>点击记录右下角「删除」按钮（红色）</li>
+        <li>弹出确认提示「放入回收站？」，点击确定</li>
+        <li>记录移入回收站，从主列表消失（可从回收站恢复）</li>
+      </ol>
+    </div>
+
+    <div class="tip-danger">⚠️ 永久删除（在回收站中操作）<strong>不可恢复</strong>，请确认前做好数据确认。系统在永久删除前会自动备份数据库。</div>
+  </div>
+
+  <!-- ===== 十二、分类管理 ===== -->
+  <div class="section" id="op-cate">
+    <div class="section-header">
+      <div class="section-icon">🏷️</div>
+      <div class="section-title">十二、分类管理 <small>Category Management</small></div>
+    </div>
+
+    <div class="step-group">
+      <h3>📂 维护分类字典</h3>
+      <ol class="steps">
+        <li>点击新增知识卡片中「分类管理」按钮，弹出字典维护弹窗</li>
+        <li>当前所有分类以列表形式展示，每行可编辑、移动、删除</li>
+        <li>点击「置顶」将该分类移至列表最前</li>
+        <li>点击「↑」「↓」微调分类顺序</li>
+        <li>点击「删除」移除该分类（不会删除已归入该分类的知识记录）</li>
+        <li>点击「+ 新增分类」在末尾追加一个「新分类」占位项，在输入框修改名称</li>
+        <li>点击「保存」提交所有改动，全量替换分类字典</li>
+      </ol>
+    </div>
+
+    <div class="tip">💡 分类变更不影响已有知识记录的 category 字段，仅影响后续新增/编辑时的下拉选项。</div>
+  </div>
+
+  <!-- ===== 十三、回收站 ===== -->
+  <div class="section" id="op-recycle">
+    <div class="section-header">
+      <div class="section-icon">♻️</div>
+      <div class="section-title">十三、回收站 <small>Recycle Bin</small></div>
+    </div>
+
+    <div class="step-group">
+      <h3>🗑️ 回收站操作</h3>
+      <ol class="steps">
+        <li>点击页面右下角悬浮「🗑️ 回收站」按钮打开回收站弹窗</li>
+        <li>弹窗展示所有已删除记录，显示 ID、时间、分类、问题描述</li>
+        <li>底部实时显示「共 N 条记录」统计</li>
+        <li>点击「恢复」将记录还原至正常状态，主列表刷新</li>
+        <li>点击「永久删除」彻底清除该记录（弹出二次确认）</li>
+        <li>点击「关闭」退出回收站弹窗</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- ===== 十四、数据库浏览器 ===== -->
+  <div class="section" id="op-db">
+    <div class="section-header">
+      <div class="section-icon">🔧</div>
+      <div class="section-title">十四、数据库浏览器（命令行工具） <small>DB Browser</small></div>
+    </div>
+
+    <div class="tip-info">数据库浏览器（<code>数据库浏览器.py</code>）是独立的命令行维护工具，用于离线数据管理，不需要启动 Flask 服务。</div>
+
+    <div class="step-group">
+      <h3>🖥️ 启动方式</h3>
+      <ol class="steps">
+        <li>确保已安装 Python 3.x 及 pandas、openpyxl 库</li>
+        <li>在项目目录下执行：<code>python 数据库浏览器.py</code></li>
+        <li>进入交互式菜单</li>
+      </ol>
+    </div>
+
+    <div class="step-group">
+      <h3>📋 功能菜单说明</h3>
+      <ol class="steps">
+        <li><strong>选项 1 — 查看全部数据：</strong>打印所有 recycle_status=正常 的记录</li>
+        <li><strong>选项 2 — 查看回收站：</strong>打印所有 recycle_status=回收站 的记录</li>
+        <li><strong>选项 3 — 按ID查看单条：</strong>输入 ID 查看详情</li>
+        <li><strong>选项 4 — 导出Excel：</strong>将全量正常数据导出为带时间戳的 .xlsx 文件</li>
+        <li><strong>选项 5 — 从Excel导入：</strong>支持文件路径拖拽输入，带进度条批量导入</li>
+        <li><strong>选项 6 — 清空所有数据：</strong>危险操作，需二次确认 y，仅保留表结构</li>
+        <li><strong>选项 0 — 退出</strong></li>
+      </ol>
+    </div>
+
+    <div class="tip-danger">⚠️ 选项 6「清空所有数据」将删除数据库中的全部记录，操作不可逆，请谨慎使用。建议操作前先用选项 4 导出备份。</div>
+  </div>
+
+  <!-- ===== 十五、部署与启动 ===== -->
+  <div class="section" id="op-deploy">
+    <div class="section-header">
+      <div class="section-icon">🚀</div>
+      <div class="section-title">十五、部署与启动 <small>Deployment</small></div>
+    </div>
+
+    <div class="step-group">
+      <h3>⚡ 快速启动（推荐）</h3>
+      <ol class="steps">
+        <li>确认已安装 Python 3.x（建议 3.10+）</li>
+        <li>安装依赖：<code>pip install flask pandas openpyxl</code></li>
+        <li>双击项目目录中的 <code>run.bat</code> 即可启动服务</li>
+        <li>浏览器访问 <code>http://127.0.0.1:5000</code>（本机）或 <code>http://[本机IP]:5000</code>（局域网）</li>
+      </ol>
+    </div>
+
+    <div class="step-group">
+      <h3>🔄 启动时自动执行流程</h3>
+      <ol class="steps">
+        <li>初始化数据库表结构（含新增的 search_history 表）</li>
+        <li>检测是否有 <code>运维记录.xlsx</code>，若有且数据库为空则自动迁移数据</li>
+        <li>初始化默认分类字典（数据库中无分类时写入 6 个默认分类）</li>
+        <li>初始化默认账号 admin/123456（数据库中无账号时创建）</li>
+        <li>同步 operation_records 表中的所有分类到 category_config 表</li>
+        <li>Flask 服务在 0.0.0.0:5000 启动，debug=True 模式</li>
+      </ol>
+    </div>
+
+    <div class="tip-info">💡 服务监听 <code>0.0.0.0</code>，局域网内其他设备可通过本机 IP 访问。生产环境建议关闭 <code>debug=True</code>，并配置防火墙限制访问来源。</div>
+  </div>
+
+  <!-- ===== 十六、备份机制 ===== -->
+  <div class="section" id="op-backup">
+    <div class="section-header">
+      <div class="section-icon">💾</div>
+      <div class="section-title">十六、备份机制 <small>Backup</small></div>
+    </div>
+
+    <div class="tip-info">系统对所有写操作（新增、编辑、删除、恢复、永久删除）均在执行前自动创建备份，无需人工干预。</div>
+
+    <div class="step-group">
+      <h3>📦 备份规则</h3>
+      <ol class="steps">
+        <li>备份文件存放于 <code>备份记录/</code> 子目录</li>
+        <li>文件名格式：<code>运维记录_数据库备份_YYYYMMDD_HHmmss.db</code></li>
+        <li>系统自动保留最近 <strong>10 份</strong>备份，超出后删除最旧的文件</li>
+        <li>备份操作记录在 <code>operation.log</code> 中</li>
+      </ol>
+    </div>
+
+    <div class="step-group">
+      <h3>🔧 手动恢复方式</h3>
+      <ol class="steps">
+        <li>停止 Flask 服务（关闭 run.bat 窗口）</li>
+        <li>将 <code>备份记录/</code> 中目标备份文件重命名为 <code>运维记录.db</code></li>
+        <li>替换项目根目录中的主数据库文件</li>
+        <li>重新启动服务</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div>运维知识库 V07.5.5 线上版 · 技术文档</div>
+    <div style="margin-top:6px;font-size:12px">Flask + SQLite + HTML5 · 生成于 2026-05-07</div>
+  </div>
+
+</div>
+
+<!-- 锚点平滑滚动 -->
+<script>
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', function(e) {
+    e.preventDefault();
+    const target = document.querySelector(this.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>

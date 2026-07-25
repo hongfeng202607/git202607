@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.10 操作说明书</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1100px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 28px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 20px 0 8px; }
+        .card h4 { color: #333; font-size: 14px; margin: 12px 0 6px; font-weight: bold; padding-left: 12px; border-left: 3px solid #dcdfe6; }
+        .card p { color: #333; line-height: 1.9; font-size: 14px; margin-bottom: 8px; }
+        .card ul, .card ol { padding-left: 24px; color: #333; line-height: 1.9; font-size: 14px; }
+        .card li { margin-bottom: 6px; }
+        .step-box { background: #f7f8fa; border-radius: 8px; padding: 16px 20px; margin: 12px 0; }
+        .step-item { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+        .step-num { background: #165DFF; color: #fff; border-radius: 50%; width: 26px; height: 26px; min-width: 26px; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: bold; margin-top: 1px; }
+        .step-content { flex: 1; font-size: 14px; color: #333; line-height: 1.8; }
+        .step-content strong { color: #165DFF; }
+        .tip { background: #e8f3ff; border-left: 4px solid #165DFF; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #444; margin: 10px 0; }
+        .warn { background: #fff7e6; border-left: 4px solid #faad14; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #444; margin: 10px 0; }
+        .success { background: #f0fff4; border-left: 4px solid #00b42a; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #444; margin: 10px 0; }
+        .role-tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        .role-admin { background: #ff4a4a; color: #fff; }
+        .role-editor { background: #ff7d00; color: #fff; }
+        .role-user { background: #86909c; color: #fff; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; line-height: 1.8; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; color: #c7254e; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        .icon-section { font-size: 20px; margin-right: 6px; }
+        .qa-item { border: 1px solid #eee; border-radius: 8px; padding: 14px 18px; margin-bottom: 10px; }
+        .qa-q { color: #165DFF; font-weight: bold; font-size: 14px; margin-bottom: 6px; }
+        .qa-a { color: #444; font-size: 14px; line-height: 1.8; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>📖 智行知识库 V07.5.10 操作说明书</h1>
+    <div class="subtitle">用户操作指南 · 红枫 · 2026年5月14日</div>
+
+    <!-- ==================== 1. 快速开始 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">🚀</span>1. 快速开始</h2>
+        <p>智行知识库是一款企业内部运维知识管理系统，支持知识录入、搜索、分类管理和智能问答。</p>
+
+        <h3>系统访问</h3>
+        <p>浏览器打开：<code>http://服务器IP:8901</code>（局域网内其他电脑同样可访问）</p>
+        <div class="tip">💡 推荐浏览器：Chrome / Edge。登录状态保持7天，关闭浏览器不会退出。</div>
+
+        <h3>默认账号</h3>
+        <table>
+            <tr><th>账号</th><th>密码</th><th>角色</th><th>说明</th></tr>
+            <tr><td>admin</td><td>123456</td><td><span class="role-tag role-admin">管理员</span></td><td>超级管理员，全部权限，首次使用请及时修改密码</td></tr>
+        </table>
+    </div>
+
+    <!-- ==================== 2. 登录与账号 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">🔐</span>2. 登录与账号</h2>
+
+        <h3>2.1 登录操作</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">在登录页输入<strong>账号</strong>和<strong>密码</strong></div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">如希望下次自动填入密码，勾选<strong>「记住密码」</strong>复选框</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">点击<strong>「立即登录」</strong>，登录成功自动进入主界面</div>
+            </div>
+        </div>
+        <div class="tip">💡 账号始终被记住，密码只有勾选「记住密码」后才会保存。未勾选时退出登录或切换账号会清空密码框。</div>
+
+        <h3>2.2 修改密码</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">点击右上角<strong>「修改密码」</strong>按钮</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">依次输入<strong>原密码</strong>、<strong>新密码（≥6位）</strong>、<strong>确认新密码</strong></div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">点击<strong>「确认修改」</strong>，系统将<strong>强制重新登录</strong></div>
+            </div>
+        </div>
+
+        <h3>2.3 退出登录</h3>
+        <p>点击右上角<strong>「退出登录」</strong>按钮，当前 Token 立即失效。</p>
+
+        <h3>2.4 角色说明</h3>
+        <table>
+            <tr><th>角色</th><th>能做什么</th><th>不能做什么</th></tr>
+            <tr>
+                <td><span class="role-tag role-admin">管理员</span></td>
+                <td>全部功能：查看、新增、编辑、删除、分类管理、账号管理、回收站（含永久删除）</td>
+                <td>—</td>
+            </tr>
+            <tr>
+                <td><span class="role-tag role-editor">编辑员</span></td>
+                <td>查看、新增、编辑、进入回收站、恢复记录、上传/下载附件、新增分类</td>
+                <td>不能删除记录至回收站、不能永久删除、不能删除分类、不能管理账号</td>
+            </tr>
+            <tr>
+                <td><span class="role-tag role-user">普通用户</span></td>
+                <td>查看所有知识、下载附件、使用智能搜索助手</td>
+                <td>所有写操作按钮均置灰不可点击</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- ==================== 3. 知识搜索 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">🔍</span>3. 知识搜索</h2>
+
+        <h3>3.1 基本搜索</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">在左侧<strong>搜索框</strong>输入关键词（如"打印机"、"域控账号"、"VPN连接"）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">按<strong>回车键</strong>或点击<strong>「搜索」</strong>按钮</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">结果按<strong>ID倒序</strong>展示（最新记录优先），每条显示：分类标签、创建人、标题、核心内容、补充说明</div>
+            </div>
+        </div>
+        <div class="tip">💡 也可以直接输入记录的<strong>纯数字ID</strong>（如"42"）快速定位某条记录。</div>
+        <div class="tip">💡 搜索框右侧的 <strong>×</strong> 按钮可一键清空搜索条件，返回全部列表。</div>
+
+        <h3>3.2 分类筛选</h3>
+        <p>在搜索框右侧的<strong>下拉菜单</strong>选择"全部分类"或某个具体分类，结合关键词可缩小搜索范围。切换分类后自动刷新结果。</p>
+
+        <h3>3.3 日期范围筛选</h3>
+        <p>使用搜索框下方的<strong>日期选择器</strong>，设置"开始日期"和"结束日期"，可过滤指定时间段内创建的记录。点击<strong>「清除日期」</strong>取消筛选。</p>
+
+        <h3>3.4 搜索建议</h3>
+        <p>输入关键词后会自动弹出<strong>最多6条</strong>联想建议（来自已有记录的标题），点击建议项可直接跳转到该记录。</p>
+
+        <h3>3.5 分页与每页条数</h3>
+        <ul>
+            <li>搜索结果底部显示分页控件，可点击页码跳转</li>
+            <li>右侧下拉可选择每页显示 <strong>10 / 20 / 50</strong> 条</li>
+            <li>结果区右侧有<strong>↑ 回到顶部</strong>按钮（滚动超过300px后出现）</li>
+        </ul>
+
+        <h3>3.6 核心内容展示</h3>
+        <p>每条记录的"核心内容"区域以<strong>代码块格式</strong>展示（灰底、等宽字体），SQL 语句等技术关键词自动蓝色高亮。搜索关键词在结果中以<strong>红色高亮</strong>标注。</p>
+
+        <h3>3.7 查看附件</h3>
+        <p>若记录有附件，卡片内会显示<strong>「📎 查看附件」</strong>蓝色按钮，<strong>所有用户均可点击</strong>，在弹出的浮层中查看附件列表并下载。</p>
+    </div>
+
+    <!-- ==================== 4. 智能搜索助手 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">🔮</span>4. 智能搜索助手</h2>
+        <p>右下角悬浮的 <strong>🔮</strong> 按钮是智能搜索助手入口，所有用户均可使用，适合快速问答场景。</p>
+
+        <h3>4.1 使用方法</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">点击右下角<strong>🔮 按钮</strong>，右侧滑出搜索面板</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">在面板搜索框输入问题，如"打印机怎么加碳粉"，无需按回车，自动实时搜索</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">面板顶部优先展示 <strong>AI 智能摘要回答</strong>（蓝色区域），下方展示相关知识条目列表</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-content">点击任意条目，可跳转到主搜索区精确定位该记录</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">5</div>
+                <div class="step-content">点击面板右上角 <strong>✕</strong>，或点击左侧遮罩层关闭面板</div>
+            </div>
+        </div>
+        <div class="tip">💡 AI摘要基于知识库现有内容生成，50字内简洁回答；若知识库无相关内容，AI会明确告知"没找到"。</div>
+        <div class="tip">💡 面板打开期间，主界面仍可正常操作，不影响已有搜索结果。</div>
+    </div>
+
+    <!-- ==================== 5. 新增知识 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">📝</span>5. 新增知识 <span class="role-tag role-admin">管理员</span><span class="role-tag role-editor">编辑员</span></h2>
+
+        <h3>5.1 手动录入</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">在右侧"新增知识"表单中，从下拉框选择<strong>分类</strong></div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">填写<strong>创建人</strong>（选填）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">填写<strong>标题（必填）</strong>：一句话描述问题或主题，≤50字</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-content">填写<strong>核心内容（必填）</strong>：处理步骤、解决方案、技术细节</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">5</div>
+                <div class="step-content">填写<strong>补充说明</strong>（选填）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">6</div>
+                <div class="step-content">如需附件，点击<strong>「📎 上传附件」</strong>按钮选择文件（需先填写标题和核心内容）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">7</div>
+                <div class="step-content">点击<strong>「保存」</strong>按钮，保存成功后表单自动清空</div>
+            </div>
+        </div>
+        <div class="tip">💡 附件支持格式：txt / pdf / png / jpg / jpeg / gif / doc / docx / xls / xlsx，单文件最大 16MB。</div>
+
+        <h3>5.2 AI智能录入（推荐）</h3>
+        <p>适合将聊天记录、邮件、日志等杂乱文本一键转换为标准知识条目。</p>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">点击表单顶部的<strong>「🤖 AI快捷智能录入」</strong>展开折叠面板</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">将原始文本（如运维群聊天记录、故障处理邮件）<strong>粘贴到文本框</strong></div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">点击<strong>「🤖 AI智能解析并回填表单」</strong>，等待 AI 分析（约 3~10 秒）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-content">AI 自动将分类、创建人、标题、核心内容<strong>填入下方表单</strong></div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">5</div>
+                <div class="step-content"><strong>核对表单内容</strong>，如有不准确处手动调整</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">6</div>
+                <div class="step-content">点击<strong>「保存」</strong>提交</div>
+            </div>
+        </div>
+        <div class="warn">⚠️ AI 解析结果仅供参考，请务必核对内容准确性后再保存，系统不会自动提交。</div>
+        <div class="tip">💡 清空按钮说明：「🗑️ 清空输入」清除AI输入框；「🗑️ 清空表单」清除下方四个字段。两者独立，互不影响。</div>
+    </div>
+
+    <!-- ==================== 6. 编辑知识 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">✏️</span>6. 编辑知识 <span class="role-tag role-admin">管理员</span><span class="role-tag role-editor">编辑员</span></h2>
+
+        <h3>6.1 编辑记录</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">在搜索结果列表中找到要编辑的记录，点击右下角<strong>「编辑」</strong>蓝色按钮</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">在弹出的<strong>编辑弹窗</strong>中修改分类、创建人、标题、核心内容、补充说明</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">如需管理附件，在弹窗附件区域上传新附件或点击 <strong>✕</strong> 删除已有附件</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-content">点击<strong>「保存」</strong>，系统自动备份数据库</div>
+            </div>
+        </div>
+        <div class="tip">💡 编辑保存后，系统会自动触发数据库备份（保存在 <code>备份/</code> 目录，最多保留10个）。</div>
+    </div>
+
+    <!-- ==================== 7. 删除与回收站 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">🗑️</span>7. 删除与回收站</h2>
+
+        <h3>7.1 删除记录（软删除）<span class="role-tag role-admin">管理员</span></h3>
+        <p>点击记录卡片右下角<strong>红色「删除」</strong>按钮，记录移入回收站，不会立即销毁，可恢复。</p>
+
+        <h3>7.2 查看回收站 <span class="role-tag role-admin">管理员</span><span class="role-tag role-editor">编辑员</span></h3>
+        <p>点击右上角<strong>「🗑️回收站」</strong>按钮，查看所有已删除记录。</p>
+
+        <h3>7.3 恢复记录 <span class="role-tag role-admin">管理员</span><span class="role-tag role-editor">编辑员</span></h3>
+        <p>在回收站弹窗中，点击对应记录的<strong>绿色「恢复」</strong>按钮，记录恢复为正常状态，重新出现在搜索结果中。</p>
+
+        <h3>7.4 永久删除 <span class="role-tag role-admin">管理员</span></h3>
+        <div class="warn">⚠️ 永久删除后数据无法恢复！请确认无需保留后再操作。</div>
+        <p>在回收站中，点击<strong>红色「永久删除」</strong>按钮，确认后该记录及其所有附件文件将被彻底删除，同时触发数据库备份。</p>
+    </div>
+
+    <!-- ==================== 8. 分类管理 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">📁</span>8. 分类管理</h2>
+
+        <h3>8.1 进入分类管理 <span class="role-tag role-admin">管理员</span></h3>
+        <p>点击右侧"新增知识"区域分类下拉框旁的<strong>「分类管理」</strong>按钮（普通用户和编辑员不可见）。</p>
+
+        <h3>8.2 操作说明</h3>
+        <table>
+            <tr><th>操作</th><th>说明</th><th>权限</th></tr>
+            <tr><td>置顶</td><td>将该分类移至列表最顶部，搜索下拉框顺序随之调整</td><td>管理员</td></tr>
+            <tr><td>↑ / ↓</td><td>上移/下移一位，调整分类顺序</td><td>管理员</td></tr>
+            <tr><td>修改名称</td><td>直接在输入框修改名称，保存后生效</td><td>管理员 / 编辑员（改名可以）</td></tr>
+            <tr><td>+ 新增分类</td><td>在列表末尾追加一个空白分类，填写名称后保存</td><td>管理员 / 编辑员</td></tr>
+            <tr><td>删除</td><td>删除指定分类项</td><td>仅管理员（编辑员无法减少分类）</td></tr>
+            <tr><td>保存</td><td>提交所有变更</td><td>—</td></tr>
+            <tr><td>取消</td><td>关闭弹窗，放弃所有未保存的变更</td><td>—</td></tr>
+        </table>
+        <div class="warn">⚠️ 分类名称不允许重复，保存前系统会自动校验。</div>
+    </div>
+
+    <!-- ==================== 9. 账号管理 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">👥</span>9. 账号管理 <span class="role-tag role-admin">管理员</span></h2>
+        <p>点击右上角<strong>「账号管理」</strong>按钮，打开账号管理弹窗（仅管理员可见）。</p>
+
+        <h3>9.1 新增账号</h3>
+        <div class="step-box">
+            <div class="step-item">
+                <div class="step-num">1</div>
+                <div class="step-content">在表格上方输入框中填写<strong>账号名</strong>（不可重复）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">2</div>
+                <div class="step-content">填写<strong>密码</strong>（不填则默认 <code>123456</code>）</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">3</div>
+                <div class="step-content">在下拉框选择<strong>角色</strong>：普通用户 / 编辑员 / 管理员</div>
+            </div>
+            <div class="step-item">
+                <div class="step-num">4</div>
+                <div class="step-content">点击<strong>「新增」</strong>按钮</div>
+            </div>
+        </div>
+
+        <h3>9.2 账号操作说明</h3>
+        <table>
+            <tr><th>操作</th><th>说明</th><th>备注</th></tr>
+            <tr><td>重置密码</td><td>将该账号密码重置为 <code>123456</code></td><td>该账号下次登录需使用新密码</td></tr>
+            <tr><td>禁用 / 启用</td><td>禁用后该账号无法登录</td><td>已登录的 Token 也会在下次请求时失效</td></tr>
+            <tr><td>删除</td><td>彻底删除账号，同时注销该账号所有登录态</td><td>admin 超级管理员无法被删除</td></tr>
+        </table>
+        <div class="warn">⚠️ 删除账号后不可恢复，该账号的历史记录创建人字段不受影响，仅删除登录资格。</div>
+    </div>
+
+    <!-- ==================== 10. 附件管理 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">📎</span>10. 附件管理</h2>
+
+        <h3>10.1 上传附件</h3>
+        <ul>
+            <li><strong>新增知识时：</strong>填写标题和核心内容后，点击"新增知识"表单附件区的「📎 上传附件」按钮，选择文件。文件立即上传，保存时自动绑定到新记录。</li>
+            <li><strong>编辑时追加：</strong>打开编辑弹窗，点击附件区的「📎 上传附件」，文件上传完成后自动绑定到当前记录（无需再次保存）。</li>
+        </ul>
+
+        <h3>10.2 下载附件</h3>
+        <ul>
+            <li>在搜索结果列表中，点击<strong>「📎 查看附件」</strong>按钮，弹出附件浮层</li>
+            <li>点击文件名即可下载，文件以原始名称保存</li>
+            <li><strong>所有登录用户均可下载</strong>，无需编辑权限</li>
+        </ul>
+
+        <h3>10.3 删除附件</h3>
+        <ul>
+            <li>进入编辑弹窗，在附件列表中点击文件名右侧的 <strong>✕</strong> 按钮</li>
+            <li>确认后附件从磁盘和数据库彻底删除</li>
+        </ul>
+
+        <h3>10.4 支持格式与限制</h3>
+        <table>
+            <tr><th>支持格式</th><th>单文件大小限制</th></tr>
+            <tr><td>txt / pdf / png / jpg / jpeg / gif / doc / docx / xls / xlsx</td><td>最大 16MB</td></tr>
+        </table>
+    </div>
+
+    <!-- ==================== 11. 常见问题 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">❓</span>11. 常见问题</h2>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 登录时提示"账号或密码错误"怎么办？</div>
+            <div class="qa-a">A: 检查账号和密码是否正确，初始密码为 <code>123456</code>。如忘记密码，请联系管理员执行「重置密码」操作，重置后密码恢复为 <code>123456</code>。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 登录后提示"登录已过期"？</div>
+            <div class="qa-a">A: 登录 Token 有效期为7天，过期后需重新登录。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 搜索不到想要的内容？</div>
+            <div class="qa-a">A: 换一个关键词尝试，或缩短关键词（如"域控"而非"域控管理员账号"）。也可尝试右下角🔮智能搜索助手，用自然语言提问。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: AI智能录入解析结果不准确？</div>
+            <div class="qa-a">A: AI 基于输入文本分析，原始文本越清晰结果越准确。解析后一定要核对表单内容，AI 结果仅作参考，手动调整后再保存。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: AI功能不可用（按钮点击无反应或报错）？</div>
+            <div class="qa-a">A: AI功能依赖在线 API，请检查服务器网络是否正常。若提示"AI接口调用失败"，请联系管理员确认 API Key 配置是否有效。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 编辑员为什么"删除"按钮是灰色的？</div>
+            <div class="qa-a">A: 编辑员角色没有删除权限，删除类按钮对编辑员置灰展示。如需删除，请联系管理员操作。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 附件下载时弹出"下载失败，请检查权限"？</div>
+            <div class="qa-a">A: 请确保处于已登录状态，Token 未过期。若已过期请重新登录后再试。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 上传附件提示"⚠️ 请将上方信息录入完整"？</div>
+            <div class="qa-a">A: 新增知识时，必须先填写「标题」和「核心内容」字段，才能上传附件。这是为了防止孤立附件产生。</div>
+        </div>
+
+        <div class="qa-item">
+            <div class="qa-q">Q: 如何导出知识数据？</div>
+            <div class="qa-a">A: 当前版本暂不支持前端导出，管理员可直接在服务器访问 <code>运维记录.db</code> 数据库文件，或使用 <code>运维记录_导出_*.xlsx</code> 文件。</div>
+        </div>
+    </div>
+
+    <!-- ==================== 12. 界面布局说明 ==================== -->
+    <div class="card">
+        <h2><span class="icon-section">🖥️</span>12. 界面布局一览</h2>
+        <table>
+            <tr><th>区域</th><th>位置</th><th>功能说明</th></tr>
+            <tr><td>顶部标题栏</td><td>页面最上方</td><td>系统名称、用户信息（账号+角色）、修改密码、账号管理、回收站、退出登录</td></tr>
+            <tr><td>统计数字</td><td>标题栏下方</td><td>实时显示「总知识条数」和「分类总数」</td></tr>
+            <tr><td>知识搜索（左侧）</td><td>主内容区左半部</td><td>搜索框、分类选择、日期筛选、搜索结果列表、分页控件</td></tr>
+            <tr><td>新增知识（右侧）</td><td>主内容区右半部</td><td>AI录入面板（折叠）、分类选择、录入表单、附件上传、保存按钮</td></tr>
+            <tr><td>🔮 智能助手</td><td>右下角悬浮</td><td>点击展开侧边搜索面板，支持 AI 问答</td></tr>
+            <tr><td>↑ 回到顶部</td><td>搜索区右侧</td><td>滚动超过300px后出现，点击回到搜索结果顶部</td></tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.10 智能款 操作说明书 · 2026年5月14日
+    </div>
+</div>
+</body>
+</html>

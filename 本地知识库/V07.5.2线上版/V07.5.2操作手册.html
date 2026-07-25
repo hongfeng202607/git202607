@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运维知识库 V07.5.2 操作手册</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:Microsoft YaHei,"Segoe UI",sans-serif;background:#f0f4f8;color:#1d2129;line-height:1.8}
+        .wrap{max-width:960px;margin:0 auto;padding:40px 30px 80px}
+        h1{text-align:center;color:#165DFF;font-size:28px;margin-bottom:8px}
+        .subtitle{text-align:center;color:#86909c;font-size:14px;margin-bottom:36px}
+        h2{color:#165DFF;font-size:20px;margin:40px 0 16px;padding-left:12px;border-left:4px solid #165DFF;font-weight:600}
+        h3{color:#333;font-size:16px;margin:20px 0 10px;font-weight:600}
+        p{margin-bottom:12px;font-size:14px}
+        .tip{background:#e8f3ff;border-left:4px solid #165DFF;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#333}
+        .warn{background:#fff7e8;border-left:4px solid #ff7d00;padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px;color:#333}
+        .steps{list-style:none;padding-left:0;margin:12px 0}
+        .steps li{position:relative;padding-left:32px;margin-bottom:14px;font-size:14px;counter-increment:step}
+        .steps li:before{content:counter(step);position:absolute;left:0;top:0;width:22px;height:22px;background:#165DFF;color:#fff;border-radius:50%;text-align:center;font-size:12px;line-height:22px}
+        .inline-code{background:#f2f3f5;padding:2px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:13px;color:#333}
+        .file-tree{background:#fff;border-radius:8px;padding:16px 20px;margin:12px 0;font-family:Consolas,monospace;font-size:13px;color:#333;box-shadow:0 2px 8px rgba(0,0,0,0.06)}
+        .file-tree .dir{color:#165DFF;font-weight:600}
+        .file-tree .file{color:#333}
+        .file-tree .desc{color:#86909c;font-size:12px;margin-left:8px}
+        .img-placeholder{background:#f7f8fa;border:2px dashed #c9cdd4;border-radius:8px;padding:40px;text-align:center;color:#86909c;font-size:14px;margin:16px 0}
+        .version-table{width:100%;border-collapse:collapse;margin:16px 0;font-size:14px}
+        .version-table th{background:#f2f3f5;padding:10px 14px;text-align:left;color:#333;font-weight:600;border-bottom:2px solid #e5e6eb}
+        .version-table td{padding:10px 14px;border-bottom:1px solid #f2f3f5;vertical-align:top}
+        .version-table tr:hover td{background:#f7f8fa}
+        .tag-new{background:#e8ffea;color:#00b42a;padding:2px 8px;border-radius:4px;font-size:12px;margin-left:6px}
+        .tag-fix{background:#fff7e8;color:#ff7d00;padding:2px 8px;border-radius:4px;font-size:12px;margin-left:6px}
+        .faq-item{margin:16px 0}
+        .faq-q{font-weight:600;color:#165DFF;font-size:15px;margin-bottom:6px}
+        .faq-a{color:#333;font-size:14px;padding-left:12px;border-left:3px solid #e5e6eb}
+        .recycle-demo{background:#fff;border-radius:8px;padding:16px;margin:12px 0;box-shadow:0 2px 8px rgba(0,0,0,0.06);font-size:13px;color:#333}
+        .recycle-demo .item{background:#f7f8fa;padding:10px 12px;border-radius:6px;margin-bottom:8px}
+        .footer{text-align:center;color:#86909c;font-size:12px;margin-top:60px;padding-top:20px;border-top:1px solid #e5e6eb}
+        @media print{
+            body{background:#fff}
+            .steps li:before{background:#333}
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>运维知识库 V07.5.2 操作手册</h1>
+    <div class="subtitle">版本发布日期：2025年 | 适用人员：运维工程师、IT支持人员</div>
+
+    <!-- 一、系统简介 -->
+    <h2>一、系统简介</h2>
+    <p>运维知识库是一个本地部署的 Web 应用，用于记录和管理日常运维工作中的"问题描述 + 处理方法"，帮助团队沉淀经验、快速复用历史解决方案。</p>
+    <p>V07.5.2 是在 V07.5.1 基础上的安全增强版，核心新增两项能力：<strong>登录认证后端化</strong>（密码可修改，不再硬编码）、<strong>回收站机制</strong>（删除可撤销，防止误删丢失数据）。</p>
+    <div class="tip">💡 V07.5.2 的账号密码存储在后端 <span class="inline-code">user_config.json</span> 文件中，用户可通过登录界面的"重置密码"功能自助修改，无需编辑源码。</div>
+
+    <!-- 二、文件结构 -->
+    <h2>二、文件结构说明</h2>
+    <div class="file-tree">
+        <div class="dir">📁 V07.5.2/</div>
+        <div class="file" style="margin-left:20px">📄 app.py<span class="desc">— Flask 后端服务（约300行）</span></div>
+        <div class="file" style="margin-left:20px">📄 index.html<span class="desc">— 前端页面（约680行，含登录层、主业务层、回收站）</span></div>
+        <div class="file" style="margin-left:20px">📄 run.bat<span class="desc">— 一键启动脚本（双击即用）</span></div>
+        <div class="file" style="margin-left:20px">📄 category_config.json<span class="desc">— 分类配置（JSON格式）</span></div>
+        <div class="file" style="margin-left:20px">📄 user_config.json<span class="desc">— 用户账号配置（V07.5.2 新增）</span></div>
+        <div class="file" style="margin-left:20px">📄 运维记录.xlsx<span class="desc">— 核心数据文件（含"回收站状态"列）</span></div>
+        <div class="file" style="margin-left:20px">📄 operation.log<span class="desc">— 操作日志（自动生成）</span></div>
+        <div class="file" style="margin-left:20px">📄 版本说明.txt<span class="desc">— 版本说明文档</span></div>
+        <div class="dir" style="margin-left:20px">📁 备份记录/<span class="desc">— 自动备份目录（保留最近10个）</span></div>
+    </div>
+
+    <!-- 三、启动系统 -->
+    <h2>三、启动系统</h2>
+    <h3>方式一：双击 run.bat（推荐）</h3>
+    <ol class="steps">
+        <li>进入 <span class="inline-code">V07.5.2</span> 文件夹</li>
+        <li>双击 <span class="inline-code">run.bat</span></li>
+        <li>等待命令行窗口显示 <span class="inline-code">Running on http://0.0.0.0:5000</span></li>
+        <li>打开浏览器访问 <span class="inline-code">http://127.0.0.1:5000</span></li>
+    </ol>
+    <div class="tip">💡 首次启动会自动创建 <span class="inline-code">user_config.json</span>（默认账号 admin，密码 123456）和 <span class="inline-code">运维记录.xlsx</span>（含"回收站状态"列）。</div>
+
+    <h3>方式二：命令行启动</h3>
+    <ol class="steps">
+        <li>打开命令行，切换到 <span class="inline-code">V07.5.2</span> 目录</li>
+        <li>执行 <span class="inline-code">python app.py</span></li>
+        <li>浏览器访问 <span class="inline-code">http://127.0.0.1:5000</span></li>
+    </ol>
+
+    <!-- 四、登录操作 -->
+    <h2>四、登录操作</h2>
+    <p>V07.5.2 的登录认证由<strong>后端</strong>完成校验（V07.5/V07.5.1 是前端校验），账号密码存储在服务端的 <span class="inline-code">user_config.json</span> 文件中。</p>
+    <ol class="steps">
+        <li>在"账号"输入框输入账号（默认 <span class="inline-code">admin</span>）</li>
+        <li>在"密码"输入框输入密码（默认 <span class="inline-code">123456</span>）</li>
+        <li>勾选"记住密码"（可选）：下次打开页面时自动填入账号和密码</li>
+        <li>勾选"重置密码"（可选）：登录同时进入密码重置流程（需先输入正确旧密码）</li>
+        <li>点击"立即登录"按钮</li>
+        <li>登录成功：自动进入主界面，登录状态保存在浏览器 <span class="inline-code">localStorage</span></li>
+    </ol>
+
+    <div class="img-placeholder">
+        [登录页面示意图]<br>
+        白色卡片：标题"运维知识库登录" + 账号输入框 + 密码输入框<br>
+        ↓<br>
+        ☑ 记住密码 &nbsp;&nbsp; ☑ 重置密码<br>
+        ↓<br>
+        [立即登录] 按钮
+    </div>
+
+    <h3>记住密码功能 <span class="tag-new">V07.5.2 新增</span></h3>
+    <ol class="steps">
+        <li>登录时勾选"记住密码"复选框</li>
+        <li>登录成功后，浏览器本地保存账号和密码（下次打开登录页自动填充）</li>
+        <li>若未勾选"记住密码"，仅保存账号，密码栏为空</li>
+        <li>取消"记住密码"：登录页取消勾选后退出登录，下次密码栏不再自动填充</li>
+    </ol>
+
+    <h3>重置密码功能 <span class="tag-new">V07.5.2 新增</span></h3>
+    <ol class="steps">
+        <li>在登录页输入正确账号和密码</li>
+        <li>勾选"重置密码"复选框</li>
+        <li>点击"立即登录"</li>
+        <li>校验通过后弹出"重置密码"弹窗</li>
+        <li>输入新密码（≥6位）和确认密码（两次需一致）</li>
+        <li>点击"确认重置"，密码立即生效，需重新登录</li>
+    </ol>
+    <div class="tip">💡 重置密码通过后，原密码立即失效。新密码会写入服务端的 <span class="inline-code">user_config.json</span> 文件，所有客户端下次登录需使用新密码。</div>
+
+    <h3>退出登录</h3>
+    <ol class="steps">
+        <li>点击主界面右上角的"退出登录"按钮</li>
+        <li>浏览器清除登录状态（<span class="inline-code">kb_is_login</span>）</li>
+        <li>账号/密码是否保留取决于"记住密码"的状态</li>
+        <li>页面自动返回登录页面</li>
+    </ol>
+
+    <!-- 五、主界面布局 -->
+    <h2>五、主界面布局</h2>
+    <p>登录后进入主界面，整体分为左右两栏，右下角新增"回收站"按钮：</p>
+    <div class="img-placeholder">
+        [主界面布局示意图]<br>
+        顶部：标题"运维知识库 V07.5.2" + 右上角"退出登录"按钮<br>
+        统计区：总知识条数 | 分类总数<br>
+        左栏（较宽）：🔍 知识搜索<br>
+        右栏（较窄）：📝 新增知识<br>
+        ↓ 右下角浮动按钮：🗑️ 回收站
+    </div>
+    <h3>统计卡片</h3>
+    <p>顶部两个统计卡片实时显示（<strong>注意：回收站中的数据不计入"总知识条数"</strong>）：</p>
+    <ul style="padding-left:20px;font-size:14px;margin-bottom:12px">
+        <li><strong>📚 总知识条数</strong>：Excel 中"回收站状态=正常"的行数</li>
+        <li><strong>📁 分类总数</strong>：category_config.json 中的分类个数</li>
+    </ul>
+
+    <!-- 六、新增知识 -->
+    <h2>六、新增知识</h2>
+    <p>新增知识的功能和操作方式与 V07.5.1 一致：</p>
+    <ol class="steps">
+        <li>在右栏"📝 新增知识"区域，选择分类（或先点"分类管理"添加新分类）</li>
+        <li>填写"问题描述"（必填）和"处理方法"（必填），"备注"选填</li>
+        <li>点击"保存"按钮</li>
+        <li>保存成功：输入框清空，左栏搜索结果自动刷新，系统自动生成备份</li>
+    </ol>
+    <div class="tip">💡 新增记录时，Excel 的"回收站状态"列自动设为"正常"，不会进入回收站。</div>
+
+    <!-- 七、搜索知识 -->
+    <h2>七、搜索知识</h2>
+    <p>搜索功能与 V07.5.1 基本一致，支持：</p>
+    <ul style="padding-left:20px;font-size:14px;margin-bottom:12px">
+        <li>关键词搜索：匹配"问题描述""处理方法""备注"三列（不区分大小写）</li>
+        <li>ID 精确搜索：输入纯数字，按 ID 列精确匹配 <span class="tag-new">V07.5.2 支持</span></li>
+        <li>分类筛选：下拉框选择分类，"全部"表示不限分类</li>
+        <li>一键清空：同时清空关键词、重置分类、刷新全量数据</li>
+        <li>关键词高亮：搜索结果中匹配词用<span style="color:#f53f3f;font-weight:700">红色粗体</span>标注</li>
+        <li>分页：每页10条，支持翻页和直接跳页</li>
+    </ul>
+    <div class="warn">⚠️ 搜索结果仅显示"回收站状态=正常"的记录，回收站中的数据不会出现在搜索结果中。</div>
+
+    <!-- 八、编辑与删除 -->
+    <h2>八、编辑与删除记录</h2>
+    <h3>编辑记录</h3>
+    <ol class="steps">
+        <li>在搜索结果中找到目标记录，点击"编辑"按钮</li>
+        <li>弹出编辑弹窗，修改分类、问题描述、处理方法、备注</li>
+        <li>点击"保存"，数据立即更新，搜索结果自动刷新</li>
+    </ol>
+
+    <h3>删除记录（移入回收站） <span class="tag-new">V07.5.2 核心变化</span></h3>
+    <ol class="steps">
+        <li>在搜索结果中找到目标记录，点击"删除"按钮</li>
+        <li>浏览器弹出确认框（"放入回收站？"）</li>
+        <li>点击"确定"：记录不会被删除，只是"回收站状态"列改为"回收站"</li>
+        <li>主界面搜索结果中该记录消失（因为只显示"正常"状态的记录）</li>
+        <li>数据实际还在 Excel 中，可进入回收站恢复</li>
+    </ol>
+    <div class="tip">💡 V07.5.2 的删除是"软删除"，不再是 V07.5.1 的永久删除。如果确定要彻底删除某条记录，需进入回收站执行"永久删除"。</div>
+
+    <!-- 九、回收站（新功能） -->
+    <h2>九、回收站 <span class="tag-new">V07.5.2 新增核心功能</span></h2>
+    <p>回收站用于存放被"删除"的记录。软删除机制防止了误删导致的数据丢失。</p>
+
+    <h3>打开回收站</h3>
+    <ol class="steps">
+        <li>点击主界面右下角的浮动按钮"🗑️ 回收站"</li>
+        <li>弹出回收站弹窗，列出所有"回收站状态=回收站"的记录</li>
+        <li>若回收站为空，显示"回收站为空"提示</li>
+    </ol>
+
+    <div class="img-placeholder">
+        [回收站弹窗示意图]<br>
+        标题"🗑️ 回收站"<br>
+        → 回收站记录1：[恢复]  [永久删除]<br>
+        → 回收站记录2：[恢复]  [永久删除]<br>
+        …<br>
+        [关闭] 按钮
+    </div>
+
+    <h3>恢复记录</h3>
+    <ol class="steps">
+        <li>在回收站弹窗中找到目标记录</li>
+        <li>点击"恢复"按钮</li>
+        <li>浏览器弹出确认框（"恢复？"）</li>
+        <li>点击"确定"：该记录的"回收站状态"改回"正常"</li>
+        <li>关闭回收站弹窗，主界面搜索结果中该记录重新出现</li>
+    </ol>
+
+    <h3>永久删除</h3>
+    <ol class="steps">
+        <li>在回收站弹窗中找到目标记录</li>
+        <li>点击"永久删除"按钮</li>
+        <li>浏览器弹出确认框（"永久删除不可恢复！确定？"）</li>
+        <li>点击"确定"：该记录从 Excel 中彻底删除（<strong>不可恢复</strong>）</li>
+        <li>删除前系统会自动生成备份，可去"备份记录"文件夹找回</li>
+    </ol>
+    <div class="warn">⚠️ 永久删除是不可恢复操作，执行前请务必确认。如果误点了永久删除，可立即去"备份记录"文件夹找到最近备份，手动恢复数据。</div>
+
+    <!-- 十、分类管理 -->
+    <h2>十、分类管理</h2>
+    <p>操作方式与 V07.5.1 一致：</p>
+    <ol class="steps">
+        <li>点击主界面搜索区或新增区的"分类管理"按钮</li>
+        <li>弹出分类管理弹窗，修改分类名称、删除分类、调整顺序、新增分类</li>
+        <li>点击"保存"，分类配置写入 <span class="inline-code">category_config.json</span></li>
+    </ol>
+
+    <!-- 十一、数据文件说明 -->
+    <h2>十一、数据文件说明</h2>
+
+    <h3>运维记录.xlsx（含回收站状态列）</h3>
+    <table class="version-table">
+        <tr><th>字段名</th><th>说明</th><th>备注</th></tr>
+        <tr><td>ID</td><td>自增编号</td><td>新增时自动生成，删除（软删除）后不回收</td></tr>
+        <tr><td>分类</td><td>知识所属分类</td><td>取值来自 category_config.json</td></tr>
+        <tr><td>问题描述</td><td>遇到的运维问题</td><td>必填</td></tr>
+        <tr><td>处理方法</td><td>解决方案</td><td>必填</td></tr>
+        <tr><td>备注</td><td>补充信息</td><td>选填</td></tr>
+        <tr><td>记录时间</td><td>记录创建时间</td><td>格式：YYYY年MM月DD日 HH时MM分SS秒</td></tr>
+        <tr><td>回收站状态</td><td>记录状态</td><td>"正常"（默认值）或"回收站" <span class="tag-new">V07.5.2 新增</span></td></tr>
+    </table>
+
+    <h3>user_config.json <span class="tag-new">V07.5.2 新增</span></h3>
+    <p>存储登录账号和密码，JSON 格式，首次启动自动创建：</p>
+    <div class="file-tree">
+        <div style="color:#333">{</div>
+        <div style="color:#333;margin-left:20px">"username": "admin",</div>
+        <div style="color:#333;margin-left:20px">"password": "123456"</div>
+        <div style="color:#333">}</div>
+    </div>
+    <p>通过登录界面的"重置密码"功能修改密码后，该文件会自动更新。</p>
+
+    <h3>category_config.json</h3>
+    <p>分类配置文件，与 V07.5.1 格式一致，可通过"分类管理"功能修改。</p>
+
+    <h3>备份记录/ 文件夹</h3>
+    <p>每次新增、编辑、删除（软删除）操作前自动备份，最多保留10个，超出自动清理。V07.5.2 的备份文件也包含在回收站状态下的 Excel 数据。</p>
+
+    <h3>operation.log</h3>
+    <p>操作日志在 V07.5.1 的基础上，新增记录回收站相关操作：</p>
+    <div class="file-tree" style="color:#333;font-size:13px">
+        <div>...</div>
+        <div>2025-01-01 10:30:15 | INFO | 删除记录 | 移入回收站 | ID：5 | 问题：...</div>
+        <div>2025-01-01 10:35:00 | INFO | 回收站 | 恢复记录 | ID：5</div>
+        <div>2025-01-01 10:36:10 | INFO | 回收站 | 永久删除 | ID：3</div>
+        <div>2025-01-01 10:40:00 | INFO | 登录验证 | 密码重置成功</div>
+    </div>
+
+    <!-- 十二、常见问题 -->
+    <h2>十二、常见问题</h2>
+
+    <div class="faq-item">
+        <div class="faq-q">Q1：登录时提示"账号错误"或"密码错误"？</div>
+        <div class="faq-a">
+            账号密码由服务端 <span class="inline-code">user_config.json</span> 控制。默认账号 <span class="inline-code">admin</span>，密码 <span class="inline-code">123456</span>。如果已被修改且忘记密码，可手动编辑 <span class="inline-code">user_config.json</span> 将密码改回 <span class="inline-code">123456</span>，或删除该文件让系统重新创建默认配置。
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Q2：不小心删除了重要记录，能找回吗？</div>
+        <div class="faq-a">
+            可以。V07.5.2 的删除是软删除，记录在回收站里。点击右下角"🗑️ 回收站"按钮，找到该记录，点击"恢复"即可。如果已经执行了"永久删除"，则需手动去"备份记录"文件夹找到最近备份，用 Excel 打开恢复。
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Q3："记住密码"安全吗？</div>
+        <div class="faq-a">
+            密码保存在浏览器的 <span class="inline-code">localStorage</span> 中，是明文存储，仅适合个人电脑使用。如果是公用电脑，建议不要勾选"记住密码"，或者退出登录后手动清除浏览器本地数据。
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Q4：想增加密码复杂度要求？</div>
+        <div class="faq-a">
+            当前版本（V07.5.2）对密码复杂度的校验仅在前端做了"≥6位"的限制。如需更强的密码策略，需手动修改 <span class="inline-code">app.py</span> 中 <span class="inline-code">/reset_pwd</span> 接口的校验逻辑，或等待后续版本更新。
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Q5：备份文件越来越多，占空间？</div>
+        <div class="faq-a">
+            V07.5.2 继承了 V07.5.1 的自动清理机制，最多保留最近10个备份，超出时自动删除最旧的文件，正常情况下备份文件夹不会无限增大。
+        </div>
+    </div>
+
+    <div class="faq-item">
+        <div class="faq-q">Q6：从 V07.5.1 升级到 V07.5.2，数据会丢吗？</div>
+        <div class="faq-a">
+            不会。把 V07.5.1 的 <span class="inline-code">运维记录.xlsx</span>、<span class="inline-code">category_config.json</span>、<span class="inline-code">备份记录/</span> 文件夹复制到 V07.5.2 目录即可。首次启动 V07.5.2 时，<span class="inline-code">init_excel()</span> 会自动给 Excel 补充"回收站状态"列，不影响原有数据。
+        </div>
+    </div>
+
+    <!-- 十三、版本对比 -->
+    <h2>十三、版本对比（V07.5.1 → V07.5.2）</h2>
+    <table class="version-table">
+        <tr><th>功能</th><th>V07.5.1</th><th>V07.5.2</th></tr>
+        <tr><td>登录认证方式</td><td>前端校验（JS硬编码）</td><td>后端校验（user_config.json）<span class="tag-new">升级</span></td></tr>
+        <tr><td>密码修改</td><td>需手动编辑 index.html 源码</td><td>登录页"重置密码"功能，界面操作<span class="tag-new">新增</span></td></tr>
+        <tr><td>记住密码</td><td>❌ 不支持</td><td>✅ 登录页"记住密码"复选框<span class="tag-new">新增</span></td></tr>
+        <tr><td>删除机制</td><td>永久删除（不可恢复）</td><td>软删除 → 回收站（可恢复）<span class="tag-new">新增</span></td></tr>
+        <tr><td>回收站</td><td>❌ 无</td><td>✅ 查看/恢复/永久删除<span class="tag-new">新增</span></td></tr>
+        <tr><td>备份自动清理</td><td>✅ 保留最近10个</td><td>✅ 保留最近10个（不变）</td></tr>
+        <tr><td>操作日志</td><td>✅ 有（operation.log）</td><td>✅ 有（新增回收站操作记录）</td></tr>
+        <tr><td>搜索（含ID搜索）</td><td>✅ 支持</td><td>✅ 支持（不变）</td></tr>
+        <tr><td>分类管理</td><td>✅ 支持</td><td>✅ 支持（不变）</td></tr>
+        <tr><td>分页</td><td>✅ 支持</td><td>✅ 支持（不变）</td></tr>
+    </table>
+
+    <!-- 十四、技术参数 -->
+    <h2>十四、技术参数</h2>
+    <ul style="padding-left:20px;font-size:14px;line-height:2">
+        <li><strong>后端框架</strong>：Flask 2.x</li>
+        <li><strong>数据处理</strong>：pandas + openpyxl</li>
+        <li><strong>日志系统</strong>：Python logging + RotatingFileHandler（10MB切割，保留3备份）</li>
+        <li><strong>用户认证存储</strong>：JSON 文件（user_config.json），服务端读取</li>
+        <li><strong>前端技术</strong>：原生 HTML + CSS + JavaScript（无框架依赖）</li>
+        <li><strong>数据存储</strong>：本地 Excel 文件（运维记录.xlsx，含回收站状态列）+ JSON 配置文件</li>
+        <li><strong>运行端口</strong>：5000（http://127.0.0.1:5000）</li>
+        <li><strong>浏览器兼容</strong>：Chrome、Edge（推荐），IE 不支持</li>
+        <li><strong>运行环境</strong>：Windows（run.bat 为 Windows 批处理脚本）</li>
+    </ul>
+
+    <!-- 十五、注意事项 -->
+    <h2>十五、注意事项</h2>
+    <ul style="padding-left:20px;font-size:14px;line-height:2">
+        <li><span class="inline-code">运维记录.xlsx</span> 是核心数据文件，定期手动备份此文件到安全位置</li>
+        <li><span class="inline-code">user_config.json</span> 存储账号密码，请妥善保管，不要误删（误删后系统会自动重建默认账号）</li>
+        <li>"永久删除"操作不可恢复，执行前请确认。如有疑问，优先使用"恢复"功能</li>
+        <li>"记住密码"功能将密码明文存在浏览器 localStorage 中，公用电脑请勿勾选</li>
+        <li>V07.5.2 对 Excel 的读写操作已加入"回收站状态"列过滤，直接手动编辑 Excel 时请注意不要破坏该列的值</li>
+        <li>如需多用户权限管理、更安全的认证方式（如 Session/Token），请等待后续版本更新</li>
+    </ul>
+
+    <div class="footer">
+        运维知识库 V07.5.2 操作手册 | 由馋猫 AI 自动生成<br>
+        如有问题请联系系统管理员（红枫 · hongfeng.ji@revvity.com）
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.10 版本说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 16px 0 8px; }
+        .card p { color: #333; line-height: 1.8; font-size: 14px; margin-bottom: 8px; }
+        .card ul { padding-left: 24px; color: #333; line-height: 1.8; font-size: 14px; }
+        .card li { margin-bottom: 6px; }
+        .highlight { color: #FF4A4A; font-weight: 700; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-opt { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-fix { background: #ff4a4a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; }
+        .badge-v { display: inline-block; background: #165DFF; color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 12px; margin-left: 8px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🚀 智行知识库 V07.5.10 版本说明</h1>
+    <div class="subtitle">红枫 · 运维知识库系统 · 2026年5月14日</div>
+
+    <!-- 版本概述 -->
+    <div class="card">
+        <h2>📌 版本概述</h2>
+        <p>V07.5.10 是继 V07.5.8 之后的重要功能迭代版本，核心新增了 <span class="highlight">AI智能录入</span>、<span class="highlight">编辑员角色</span>、<span class="highlight">智能搜索助手（侧边面板）</span> 三大能力，同时对权限控制精细化、前端交互体验进行了全面升级。</p>
+        <p><strong>版本代号：</strong>智能款（含 AI 录入 + 智能助手 + 三级权限）</p>
+        <p><strong>发布日期：</strong>2026年5月14日</p>
+        <p><strong>技术栈：</strong>Flask + SQLite + HTML5 + JavaScript + 阿里云百炼 API（qwen3-max）</p>
+    </div>
+
+    <!-- 与上两版对比 -->
+    <div class="card">
+        <h2>📊 三版功能横向对比</h2>
+        <table>
+            <tr>
+                <th>功能模块</th>
+                <th>V07.5.7 <span class="badge-v">基础版</span></th>
+                <th>V07.5.8 <span class="badge-v">权限版</span></th>
+                <th>V07.5.10 <span class="badge-v">智能款</span></th>
+            </tr>
+            <tr>
+                <td>账号系统</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>多账号 + Token认证</td>
+                <td>多账号 + Token认证（继承）</td>
+            </tr>
+            <tr>
+                <td>角色体系</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>管理员 / 普通用户（2级）</td>
+                <td><span style="color:#00b42a;font-weight:bold;">管理员 / 编辑员 / 普通用户（3级）</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>AI智能录入</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">AI解析文本 → 自动回填表单</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>AI智能搜索助手</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">悬浮侧边面板 + AI问答摘要</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>语义搜索接口</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">/api/semantic_search（分词+AI摘要）</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>分词搜索</td>
+                <td>简单关键词匹配</td>
+                <td>简单关键词匹配</td>
+                <td><span style="color:#00b42a;font-weight:bold;">中文滑动窗口分词 + 多词OR匹配</span> <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>回收站权限</td>
+                <td>无（无账号）</td>
+                <td>仅管理员可见</td>
+                <td><span style="color:#00b42a;font-weight:bold;">管理员 + 编辑员均可见</span> <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>编辑权限控制</td>
+                <td>无</td>
+                <td>仅管理员可编辑/删除</td>
+                <td><span style="color:#00b42a;font-weight:bold;">编辑员可编辑但禁删除；普通用户全置灰</span> <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>分类管理权限</td>
+                <td>无</td>
+                <td>仅管理员</td>
+                <td>编辑员禁止减少分类（仅可新增/改名）<span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>附件查看</td>
+                <td>仅编辑时可查</td>
+                <td>仅编辑时可查</td>
+                <td><span style="color:#00b42a;font-weight:bold;">所有用户可独立查看/下载附件</span> <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>搜索结果展示</td>
+                <td>基础列表</td>
+                <td>基础列表</td>
+                <td>创建人字段展示；代码块单独样式渲染 <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>记住密码</td>
+                <td>无</td>
+                <td>Base64编码存储</td>
+                <td>Base64编码存储（继承，安全性一致）</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 核心新增功能 -->
+    <div class="card">
+        <h2>✨ V07.5.10 核心新增功能</h2>
+
+        <h3>1. 编辑员（editor）角色 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>新增第三种角色 <code>editor</code>，权限介于管理员和普通用户之间</li>
+            <li><strong>编辑员可以：</strong>查看所有知识、新增知识、编辑记录、查看附件、进入回收站、恢复记录</li>
+            <li><strong>编辑员不可以：</strong>永久删除记录、删除分类（仅可新增/改名）、管理账号</li>
+            <li>前端通过 CSS 类 <code>role-editor</code> 对删除按钮统一置灰处理</li>
+            <li>后端 <code>save_cate</code> 接口对编辑员做二次校验，拒绝减少分类</li>
+        </ul>
+
+        <h3>2. AI智能录入 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>新增折叠式"AI快捷智能录入"模块，嵌入新增知识表单顶部</li>
+            <li>用户粘贴任意杂乱文本（如聊天记录、邮件、操作日志），点击解析</li>
+            <li>后端调用阿里云百炼 <code>qwen3-max</code> 模型，自动提取：知识分类、创建人、标题、核心内容</li>
+            <li>AI返回结果自动回填下方表单的四个字段，用户核对后手动提交</li>
+            <li>分类字段做二次校验：AI返回的分类必须在系统分类列表中，否则兜底为"默认分类"</li>
+            <li>创建人未识别时自动回填当前登录账号</li>
+        </ul>
+
+        <h3>3. 智能搜索助手（悬浮侧边面板） <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>右下角新增 🔮 悬浮按钮，点击展开 380px 宽侧边面板</li>
+            <li>面板支持实时搜索，输入即触发（防抖300ms）</li>
+            <li>搜索分两步：①常规关键词搜索 → 渲染结果列表；②异步调用 <code>/api/semantic_search</code> → 顶部展示 AI 摘要回答</li>
+            <li>AI 摘要来自 qwen3-max，基于前8条候选记录，50字内简洁回答</li>
+            <li>点击面板结果条目，可跳转主列表精确定位（按ID搜索）</li>
+            <li>面板打开时左侧有遮罩层，点击遮罩或按钮可关闭</li>
+        </ul>
+
+        <h3>4. 语义搜索接口 /api/semantic_search <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>独立接口，不影响原有 <code>/search</code> 接口</li>
+            <li>先做分词关键词召回（最多40条），再调 AI 做智能摘要</li>
+            <li>无候选结果时直接返回，不消耗 AI 调用额度</li>
+        </ul>
+    </div>
+
+    <!-- 优化与修复 -->
+    <div class="card">
+        <h2>🔧 优化与修复</h2>
+
+        <h3>功能优化</h3>
+        <ul>
+            <li><span class="tag-opt">优化</span> 搜索分词升级：中文无分隔符字符串采用2~4字滑动窗口切割，解决长词无法命中子词问题</li>
+            <li><span class="tag-opt">优化</span> 搜索结果卡片新增"创建人"字段展示，信息完整度提升</li>
+            <li><span class="tag-opt">优化</span> 知识详情的"核心内容"区域改用代码块样式（<code>Consolas</code>字体 + 灰底 + 预格式化），适合展示技术操作步骤</li>
+            <li><span class="tag-opt">优化</span> 普通用户所有操作按钮改为"置灰展示"（<code>opacity: 0.45</code>）而非隐藏，视觉上更清晰展示存在的功能</li>
+            <li><span class="tag-opt">优化</span> 附件查看对所有用户开放（新增 <code>attachViewerOverlay</code> 浮层），普通用户也可下载附件</li>
+            <li><span class="tag-opt">优化</span> 账号管理新增角色"编辑员"选项，管理员创建账号时可选三种角色</li>
+            <li><span class="tag-opt">优化</span> 分类管理弹窗增加重复校验（保存前检查是否有相同名称的分类）</li>
+            <li><span class="tag-opt">优化</span> 回收站权限下放：编辑员也可进入回收站，但仅管理员可永久删除</li>
+        </ul>
+
+        <h3>修复点</h3>
+        <ul>
+            <li><span class="tag-fix">修复</span> 分类弹窗关闭（取消）后，下拉框未刷新为真实数据的问题（关闭时重新请求 <code>/get_cate</code>）</li>
+            <li><span class="tag-fix">修复</span> 编辑员删除按钮原本未置灰，V07.5.10 通过 <code>role-editor</code> CSS 类统一处理</li>
+        </ul>
+    </div>
+
+    <!-- 版本升级说明 -->
+    <div class="card">
+        <h2>📝 从 V07.5.8 升级到 V07.5.10</h2>
+        <ul>
+            <li>1. 备份现有 <code>运维记录.db</code> 文件</li>
+            <li>2. 用新版 <code>app.py</code> 和 <code>index.html</code> 覆盖旧版</li>
+            <li>3. 数据库表结构无新增（<code>users</code> 表新增 <code>editor</code> 角色值，为字符串字段，无需迁移）</li>
+            <li>4. 使用 AI 功能需在 <code>app.py</code> 中配置有效的 <code>BAILIAN_API_KEY</code></li>
+            <li>5. 原有知识数据、账号数据、附件不受影响，可直接继续使用</li>
+        </ul>
+    </div>
+
+    <!-- 版本演进总览 -->
+    <div class="card">
+        <h2>📈 版本演进总览</h2>
+        <table>
+            <tr><th>版本</th><th>代号</th><th>发布日期</th><th>核心能力</th></tr>
+            <tr><td>V07</td><td>基础版</td><td>2026年初</td><td>知识增删改查、分类、搜索、分页</td></tr>
+            <tr><td>V07.5.7</td><td>附件版</td><td>2026年5月初</td><td>附件管理、回收站、搜索建议、统计</td></tr>
+            <tr><td>V07.5.8</td><td>权限版</td><td>2026年5月11日</td><td>多账号登录、Token认证、管理员/用户双角色、密码管理</td></tr>
+            <tr><td>V07.5.10</td><td>智能款</td><td>2026年5月14日</td><td>AI录入、AI智能助手、三级权限（编辑员）、分词升级</td></tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.10 智能款 · 2026年5月14日
+    </div>
+</div>
+</body>
+</html>

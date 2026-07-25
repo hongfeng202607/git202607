@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.9 版本说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 16px 0 8px; }
+        .card p { color: #333; line-height: 1.8; font-size: 14px; margin-bottom: 8px; }
+        .card ul { padding-left: 24px; color: #333; line-height: 1.8; font-size: 14px; }
+        .card li { margin-bottom: 6px; }
+        .highlight { color: #FF4A4A; font-weight: 700; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-opt { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-fix { background: #ff4a4a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; }
+        .ver-tag { display: inline-block; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: bold; }
+        .ver-old { background: #f0f0f0; color: #666; }
+        .ver-mid { background: #e8f0fe; color: #165DFF; }
+        .ver-cur { background: #e6ffed; color: #00b42a; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🚀 智行知识库 V07.5.9 版本说明</h1>
+    <div class="subtitle">红枫 · 运维知识库系统 · 2026年5月11日</div>
+
+    <!-- 版本概述 -->
+    <div class="card">
+        <h2>📌 版本概述</h2>
+        <p>V07.5.9 是在 V07.5.8 基础上的重要权限细化版本，核心升级为<span class="highlight">三级角色权限体系</span>（管理员 → 编辑员 → 普通用户），新增编辑员角色，对知识编辑、分类管理、回收站等功能的权限进行了精细化拆分，同时完善了账号安全机制（删除账号强制下线、admin删除保护等）。</p>
+        <p><strong>版本代号：</strong>含账号权限管理（编辑员权限细化）</p>
+        <p><strong>发布日期：</strong>2026年5月11日</p>
+        <p><strong>技术栈：</strong>Flask + SQLite + HTML5 + JavaScript</p>
+        <p><strong>前置版本：</strong>V07.5.8（含账号权限管理）</p>
+    </div>
+
+    <!-- 三版对比总览 -->
+    <div class="card">
+        <h2>📊 V07 / V07.5.8 / V07.5.9 三版对比总览</h2>
+        <table>
+            <tr>
+                <th>功能模块</th>
+                <th>V07 <span class="ver-tag ver-old">基础版</span></th>
+                <th>V07.5.8 <span class="ver-tag ver-mid">权限版</span></th>
+                <th>V07.5.9 <span class="ver-tag ver-cur">当前版</span></th>
+            </tr>
+            <tr>
+                <td>角色体系</td>
+                <td>无角色</td>
+                <td>管理员 + 普通用户（2级）</td>
+                <td><span style="color:#00b42a;font-weight:bold;">管理员 + 编辑员 + 普通用户（3级）</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>编辑知识</td>
+                <td>所有人</td>
+                <td>仅管理员</td>
+                <td>管理员 + 编辑员 <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>新增知识</td>
+                <td>所有人</td>
+                <td>仅管理员</td>
+                <td>管理员 + 编辑员 <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>分类管理</td>
+                <td>所有人</td>
+                <td>仅管理员</td>
+                <td>管理员可增删改；编辑员仅可新增/修改名称 <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>回收站</td>
+                <td>无</td>
+                <td>仅管理员</td>
+                <td>管理员 + 编辑员可查看；仅管理员可永久删除 <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>附件删除</td>
+                <td>无</td>
+                <td>仅管理员</td>
+                <td>管理员 + 编辑员 <span class="tag-opt">优化</span></td>
+            </tr>
+            <tr>
+                <td>删除账号</td>
+                <td>无</td>
+                <td>管理员可删</td>
+                <td>管理员可删，但禁止删admin + 删除时强制下线 <span class="tag-fix">修复</span></td>
+            </tr>
+            <tr>
+                <td>分类删除保护</td>
+                <td>无</td>
+                <td>无</td>
+                <td>编辑员禁止删除分类（前后端双重校验） <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>搜索查看</td>
+                <td>所有人</td>
+                <td>所有登录用户</td>
+                <td>所有登录用户</td>
+            </tr>
+            <tr>
+                <td>账号管理</td>
+                <td>无</td>
+                <td>仅管理员</td>
+                <td>仅管理员</td>
+            </tr>
+            <tr>
+                <td>Token认证</td>
+                <td>无</td>
+                <td>7天有效期</td>
+                <td>7天有效期</td>
+            </tr>
+            <tr>
+                <td>记住密码</td>
+                <td>无</td>
+                <td>支持</td>
+                <td>支持</td>
+            </tr>
+            <tr>
+                <td>附件上传/下载</td>
+                <td>无</td>
+                <td>支持</td>
+                <td>支持</td>
+            </tr>
+            <tr>
+                <td>日期筛选</td>
+                <td>无</td>
+                <td>支持</td>
+                <td>支持</td>
+            </tr>
+            <tr>
+                <td>搜索建议</td>
+                <td>无</td>
+                <td>支持</td>
+                <td>支持</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 核心变更详解 -->
+    <div class="card">
+        <h2>✨ V07.5.9 核心变更详解</h2>
+
+        <h3>1. 三级角色权限体系 <span class="tag-new">新增</span></h3>
+        <p>V07.5.8 的双角色（管理员 + 普通用户）升级为三角色体系，新增<span class="highlight">编辑员</span>角色，填补了"可编辑但不能管理"的中间权限层级。</p>
+        <table>
+            <tr><th>角色</th><th>角色标识</th><th>定位</th></tr>
+            <tr><td><strong>管理员</strong></td><td><code>admin</code></td><td>系统管理者，拥有全部权限</td></tr>
+            <tr><td><strong>编辑员</strong></td><td><code>editor</code></td><td>知识维护者，可编辑知识但不可管理系统</td></tr>
+            <tr><td><strong>普通用户</strong></td><td><code>user</code></td><td>只读用户，仅可搜索和查看</td></tr>
+        </table>
+
+        <h3>2. 编辑员权限范围 <span class="tag-new">新增</span></h3>
+        <p>编辑员拥有以下权限：</p>
+        <ul>
+            <li>✅ 搜索查看知识条目</li>
+            <li>✅ 新增知识记录</li>
+            <li>✅ 编辑知识记录（标题、内容、分类等）</li>
+            <li>✅ 分类管理（仅可<strong>新增分类</strong>和<strong>修改分类名称</strong>）</li>
+            <li>✅ 回收站查看和恢复记录</li>
+            <li>✅ 附件管理（上传、下载、删除附件）</li>
+            <li>❌ 删除分类（前后端双重禁止）</li>
+            <li>❌ 永久删除记录</li>
+            <li>❌ 账号管理</li>
+        </ul>
+
+        <h3>3. 分类删除保护 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>前端拦截：编辑员打开分类管理弹窗时，删除按钮被隐藏</li>
+            <li>保存拦截：编辑员在分类管理中点"保存"时，如果检测到分类数量减少（有删除操作），弹出提示"编辑员无删除分类权限"</li>
+            <li>后端校验：编辑员保存分类时，对比原有分类数量，变少则拒绝并返回错误</li>
+        </ul>
+
+        <h3>4. 删除账号强制下线 <span class="tag-fix">安全修复</span></h3>
+        <ul>
+            <li>管理员删除账号时，系统同时清除该账号的所有登录Token</li>
+            <li>被删除的账号会立即被强制下线，无法继续操作</li>
+            <li>防止已删除账号的Token仍可访问系统</li>
+        </ul>
+
+        <h3>5. Admin账号删除保护 <span class="tag-fix">安全修复</span></h3>
+        <ul>
+            <li>后端增加判断：<code>username == "admin"</code> 时拒绝删除</li>
+            <li>防止误操作导致系统无管理员可用</li>
+            <li>前端已有删除按钮隐藏逻辑（admin行不显示删除按钮）</li>
+        </ul>
+    </div>
+
+    <!-- 权限矩阵 -->
+    <div class="card">
+        <h2>🔐 三角色权限矩阵</h2>
+        <table>
+            <tr>
+                <th>功能</th>
+                <th>管理员 (admin)</th>
+                <th>编辑员 (editor)</th>
+                <th>普通用户 (user)</th>
+            </tr>
+            <tr><td>搜索查看知识</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>新增知识</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>编辑知识</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>删除知识（移入回收站）</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td>回收站查看/恢复</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>永久删除记录</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td>新增分类</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>修改分类名称</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>删除分类</td><td>✅</td><td>❌（前后端禁止）</td><td>❌</td></tr>
+            <tr><td>上传附件</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>下载附件</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>删除附件</td><td>✅</td><td>✅ <span class="tag-new">新增</span></td><td>❌</td></tr>
+            <tr><td>账号管理</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td>修改自己密码</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        </table>
+    </div>
+
+    <!-- V07.5.7→V07.5.8回顾 -->
+    <div class="card">
+        <h2>📜 历史版本回顾</h2>
+
+        <h3>V07 → V07.5.7 变化（历史）</h3>
+        <table>
+            <tr><th>功能模块</th><th>V07</th><th>V07.5.7</th></tr>
+            <tr><td>账号系统</td><td>无</td><td>无</td></tr>
+            <tr><td>分类管理</td><td>基础分类</td><td>分类排序、置顶</td></tr>
+            <tr><td>附件管理</td><td>无</td><td>支持上传、下载、删除</td></tr>
+            <tr><td>搜索功能</td><td>基础搜索</td><td>搜索建议、历史记录</td></tr>
+            <tr><td>回收站</td><td>无</td><td>软删除、恢复</td></tr>
+            <tr><td>统计数据</td><td>无</td><td>总条数、分类数统计</td></tr>
+        </table>
+
+        <h3>V07.5.7 → V07.5.8 变化（上一版）</h3>
+        <table>
+            <tr><th>功能模块</th><th>V07.5.7</th><th>V07.5.8</th></tr>
+            <tr><td>账号系统</td><td>无</td><td>多账号登录、角色权限、Token认证 <span class="tag-new">新增</span></td></tr>
+            <tr><td>密码管理</td><td>无</td><td>记住密码、修改密码、重置密码 <span class="tag-new">新增</span></td></tr>
+            <tr><td>账号管理</td><td>无</td><td>管理员可增删改查账号 <span class="tag-new">新增</span></td></tr>
+            <tr><td>权限控制</td><td>无</td><td>管理员/普通用户双角色 <span class="tag-new">新增</span></td></tr>
+            <tr><td>附件下载</td><td>可能401</td><td>带Token请求头下载 <span class="tag-fix">修复</span></td></tr>
+            <tr><td>日期筛选</td><td>无</td><td>支持日期范围筛选 <span class="tag-opt">优化</span></td></tr>
+        </table>
+
+        <h3>V07.5.8 → V07.5.9 变化（当前版）</h3>
+        <table>
+            <tr><th>功能模块</th><th>V07.5.8</th><th>V07.5.9</th></tr>
+            <tr><td>角色体系</td><td>管理员 + 普通用户</td><td>管理员 + 编辑员 + 普通用户 <span class="tag-new">新增</span></td></tr>
+            <tr><td>编辑知识</td><td>仅管理员</td><td>管理员 + 编辑员 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>新增知识</td><td>仅管理员</td><td>管理员 + 编辑员 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>分类管理</td><td>仅管理员</td><td>管理员全权限；编辑员不可删 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>回收站</td><td>仅管理员</td><td>管理员 + 编辑员可查看/恢复 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>附件删除</td><td>仅管理员</td><td>管理员 + 编辑员 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>分类删除保护</td><td>无</td><td>编辑员前后端双重禁止 <span class="tag-new">新增</span></td></tr>
+            <tr><td>删除账号下线</td><td>仅删数据</td><td>删除时清除所有Token强制下线 <span class="tag-fix">修复</span></td></tr>
+            <tr><td>Admin删除保护</td><td>仅前端隐藏</td><td>前后端双重保护 <span class="tag-fix">修复</span></td></tr>
+        </table>
+    </div>
+
+    <!-- 技术变更要点 -->
+    <div class="card">
+        <h2>⚙️ 技术变更要点</h2>
+
+        <h3>后端（app.py）变更</h3>
+        <ul>
+            <li><span class="tag-opt">优化</span> <code>/edit</code> 接口：移除 <code>@admin_required</code> 装饰器，改为仅 <code>@login_required</code>（编辑员可编辑）</li>
+            <li><span class="tag-opt">优化</span> <code>/add</code> 接口：保持仅 <code>@login_required</code>（编辑员可新增）</li>
+            <li><span class="tag-opt">优化</span> <code>/save_cate</code> 接口：增加编辑员分类删除校验逻辑</li>
+            <li><span class="tag-fix">修复</span> <code>/user/delete</code> 接口：增加 admin 删除保护 + 删除时清除该用户所有 Token</li>
+            <li><span class="tag-opt">优化</span> <code>login_required</code> 装饰器：增加账号状态校验（status != 1 返回"账号已禁用"）</li>
+        </ul>
+
+        <h3>前端（index.html）变更</h3>
+        <ul>
+            <li><span class="tag-new">新增</span> 编辑员角色判断分支：<code>role === "editor"</code></li>
+            <li><span class="tag-new">新增</span> 编辑员按钮级权限控制：回收站、附件删除可见；分类删除隐藏；账号管理隐藏</li>
+            <li><span class="tag-new">新增</span> 分类管理保存拦截：编辑员点击保存时强制阻止</li>
+            <li><span class="tag-new">新增</span> 编辑员身份显示：用户信息栏显示"编辑员"</li>
+            <li><span class="tag-new">新增</span> 账号新增表单增加"编辑员"角色选项</li>
+            <li><span class="tag-opt">优化</span> <code>editRecord()</code> 函数：编辑员和管理员均可编辑</li>
+            <li><span class="tag-opt">优化</span> <code>openCateModal()</code> 函数：编辑员和管理员均可打开</li>
+            <li><span class="tag-opt">优化</span> <code>permanentDelRecord()</code> 函数：仅管理员可执行永久删除</li>
+        </ul>
+    </div>
+
+    <!-- 升级说明 -->
+    <div class="card">
+        <h2>📝 升级说明</h2>
+        <p>从 V07.5.8 升级到 V07.5.9：</p>
+        <ul>
+            <li>1. 备份现有 <code>运维记录.db</code> 数据库文件</li>
+            <li>2. 用新版 <code>app.py</code> 和 <code>index.html</code> 覆盖旧版</li>
+            <li>3. 数据库表结构无变更，原有数据完全兼容</li>
+            <li>4. 原有管理员和普通用户账号不受影响</li>
+            <li>5. 通过"账号管理"功能，将需要编辑权限的账号角色修改为"编辑员"即可</li>
+            <li>6. 新增账号时可选择三种角色（管理员/编辑员/普通用户）</li>
+        </ul>
+        <div class="tip" style="background:#fff7e6;border-left:4px solid #ff9800;padding:10px 14px;border-radius:0 8px 8px 0;margin:8px 0;font-size:13px;color:#666;">
+            💡 提示：升级后建议立即为需要知识编辑权限的成员分配"编辑员"角色，避免直接授予管理员权限造成权限过大。
+        </div>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.9 含账号权限管理（编辑员权限细化） · 2026年5月11日
+    </div>
+</div>
+</body>
+</html>

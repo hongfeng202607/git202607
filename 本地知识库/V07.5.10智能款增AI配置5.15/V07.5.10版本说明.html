@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.10 版本说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 16px 0 8px; }
+        .card p { color: #333; line-height: 1.8; font-size: 14px; margin-bottom: 8px; }
+        .card ul { padding-left: 24px; color: #333; line-height: 1.8; font-size: 14px; }
+        .card li { margin-bottom: 6px; }
+        .highlight { color: #FF4A4A; font-weight: 700; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-opt { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-fix { background: #ff4a4a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; }
+        .badge-v { display: inline-block; background: #165DFF; color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 12px; margin-left: 8px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🚀 智行知识库 V07.5.10 版本说明</h1>
+    <div class="subtitle">红枫 · 运维知识库系统 · 2026年5月14日</div>
+
+    <!-- 版本概述 -->
+    <div class="card">
+        <h2>📌 版本概述</h2>
+        <p>V07.5.10 是继 V07.5.8 之后的重要功能迭代版本，代号「智能款·增AI配置」。在 V07.5.10 原版基础上，新增 <span class="highlight">AI接口可配置</span> 能力（管理员可在前端界面直接修改 AI 服务地址、API Key、模型名称），无需再修改代码文件，并同步对 AI 搜索助手流程进行优化。核心能力体系延续：AI智能录入、编辑员角色、智能搜索助手（侧边面板）三大模块。</p>
+        <p><strong>版本代号：</strong>智能款·增AI配置（AI 录入 + AI 搜索助手 + 三级权限 + 可视化 AI 配置）</p>
+        <p><strong>发布日期：</strong>2026年5月14日</p>
+        <p><strong>技术栈：</strong>Flask + SQLite + HTML5 + JavaScript + OpenAI 兼容 API（默认对接阿里云百炼 qwen3-max）</p>
+    </div>
+
+    <!-- 与上两版对比 -->
+    <div class="card">
+        <h2>📊 四版功能横向对比</h2>
+        <table>
+            <tr>
+                <th>功能模块</th>
+                <th>V07.5.7 <span class="badge-v">附件版</span></th>
+                <th>V07.5.8 <span class="badge-v">权限版</span></th>
+                <th>V07.5.10原 <span class="badge-v">智能款</span></th>
+                <th>V07.5.10增AI配置 <span class="badge-v" style="background:#764ba2;">当前版</span></th>
+            </tr>
+            <tr>
+                <td>账号系统</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>多账号 + Token认证</td>
+                <td>多账号 + Token认证</td>
+                <td>多账号 + Token认证（继承）</td>
+            </tr>
+            <tr>
+                <td>角色体系</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>管理员 / 普通用户（2级）</td>
+                <td>管理员 / 编辑员 / 普通用户（3级）</td>
+                <td>管理员 / 编辑员 / 普通用户（3级，继承）</td>
+            </tr>
+            <tr>
+                <td>AI智能录入</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">AI解析文本 → 自动回填表单</span></td>
+                <td>AI解析文本 → 自动回填表单（继承）</td>
+            </tr>
+            <tr>
+                <td>AI智能搜索助手</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">悬浮侧边面板 + AI问答摘要</span></td>
+                <td>悬浮侧边面板 + AI问答摘要（优化无答案逻辑）</td>
+            </tr>
+            <tr>
+                <td>AI接口配置</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>仅代码硬编码</td>
+                <td><span style="color:#00b42a;font-weight:bold;">管理员可在前端界面动态配置 URL / Key / 模型（存入 sys_config 表）</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>AI Key 存储</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>明文写入代码</td>
+                <td><span style="color:#00b42a;font-weight:bold;">明文存入 sys_config 表，前端返回时前4后4脱敏，真实 Key 不出现在响应中</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>AI连接测试</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">先保存配置再从库读取测试，校验完整响应结构（choices[0].message.content）</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>星标功能</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无（待确认）</td>
+                <td><span style="color:#00b42a;font-weight:bold;">知识条目可标记⭐星标，搜索结果前端排序优先展示，接口 <code>POST /api/toggle_star/{id}</code></span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>查重检测</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td><span style="color:#00b42a;font-weight:bold;">新增知识时自动查重（difflib），支持仅标题/标题+内容双模式，阈值可配置</span> <span class="tag-new">新增</span></td>
+            </tr>
+            <tr>
+                <td>语义搜索接口</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>/api/semantic_search（分词+AI摘要）</td>
+                <td>/api/semantic_search（继承，优化空结果判断逻辑）</td>
+            </tr>
+            <tr>
+                <td>分词搜索</td>
+                <td>简单关键词匹配</td>
+                <td>简单关键词匹配</td>
+                <td>中文滑动窗口分词 + 多词OR匹配</td>
+                <td>中文滑动窗口分词 + 多词OR匹配（继承）</td>
+            </tr>
+            <tr>
+                <td>回收站权限</td>
+                <td>仅管理员可见</td>
+                <td>仅管理员可见</td>
+                <td>管理员 + 编辑员均可见</td>
+                <td>管理员 + 编辑员均可见（继承）</td>
+            </tr>
+            <tr>
+                <td>附件查看</td>
+                <td>仅编辑时可查</td>
+                <td>仅编辑时可查</td>
+                <td>所有用户可独立查看/下载附件</td>
+                <td>所有用户可独立查看/下载附件（继承）</td>
+            </tr>
+            <tr>
+                <td>创建人字段展示</td>
+                <td style="color:#f53f3f;">无</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>搜索结果卡片展示创建人</td>
+                <td>搜索结果卡片展示创建人（继承）</td>
+            </tr>
+            <tr>
+                <td>记住密码</td>
+                <td>无</td>
+                <td>Base64编码存储</td>
+                <td>Base64编码存储</td>
+                <td>Base64编码存储（继承）</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 本次新增功能 -->
+    <div class="card">
+        <h2>✨ 增AI配置版 核心新增功能</h2>
+
+        <h3>1. AI接口可视化配置 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>顶部操作栏「⚙ 设置」按钮内置 AI 配置手风琴区块，<strong>仅超级管理员（username=admin）可见且可操作</strong></li>
+            <li>弹窗支持配置三项：<strong>API 地址</strong>（支持任意 OpenAI 兼容接口）、<strong>API Key</strong>（密码框输入，留空则保留原有）、<strong>模型名称</strong></li>
+            <li>配置以键值对形式保存到数据库 <code>sys_config</code> 表（<code>ai_api_url</code> / <code>ai_api_key</code> / <code>ai_model</code>），服务重启后自动读取，无需修改代码</li>
+            <li>Key 在前端脱敏展示：仅显示「前4后4」，如 <code>sk-ab****cdef</code>，并以 <code>key_exists</code> 字段告知前端 Key 是否已设置</li>
+            <li>提供 <code>🔌 测试连接</code> 按钮：向配置的接口发送测试请求（调用 <code>/api/admin/ai_config/test</code>），校验返回是否为合法 JSON 且包含 <code>choices[0].message.content</code> 完整结构，实时验证连通性，保存前可先测试</li>
+        </ul>
+
+        <h3>2. ⭐ 星标功能 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>每条知识记录左上角新增星标按钮（☆ / ⭐），所有登录用户均可操作</li>
+            <li>点击星标 → 调用 <code>POST /api/toggle_star/{id}</code> 接口 → 数据库 <code>is_important</code> 字段切换 0/1</li>
+            <li>搜索结果加载后，<strong>前端对结果重新排序：星标记录（is_important=1）排在最前面</strong></li>
+            <li>星标状态在所有用户之间共享（非个人收藏），适合标记团队重要知识</li>
+        </ul>
+
+        <h3>3. 🔍 查重检测功能 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>新增知识时自动调用 <code>POST /api/check_duplicate</code> 接口，基于 <strong>difflib.SequenceMatcher</strong> 相似度算法</li>
+            <li>支持两种查重模式：<strong>仅标题</strong>（快速）和<strong>标题+内容</strong>（精准），可同时开启</li>
+            <li>相似度阈值可在「⚙ 设置」面板自定义（默认 30%），滑块调节</li>
+            <li>高危提示：相似度 ≥ 80% 弹窗强提示；30%~80% 提示可继续提交</li>
+            <li>返回字段：duplicates（相似记录列表）、high_warning_count（高危数）、total_found（总匹配数）</li>
+        </ul>
+
+        <h3>3. AI搜索助手行为优化 <span class="tag-opt">优化</span></h3>
+        <ul>
+            <li>修复语义搜索返回空 answer 时，面板仍会显示关键词召回结果的逻辑问题</li>
+            <li>当 AI 明确认为无相关内容（返回空 answer）时，面板结果列表改为展示"未找到相关内容"提示，避免误导用户</li>
+            <li>有 AI answer 时：顶部蓝色区域展示 AI 摘要，下方展示「📋 参考记录」列表</li>
+        </ul>
+    </div>
+
+    <!-- 继承自 V07.5.10 原版的完整能力 -->
+    <div class="card">
+        <h2>🔗 继承自 V07.5.10 原版的完整能力（已包含）</h2>
+
+        <h3>编辑员角色（3级权限体系）</h3>
+        <ul>
+            <li>角色：<code>admin</code>（管理员）/ <code>editor</code>（编辑员）/ <code>user</code>（普通用户）</li>
+            <li>编辑员可：查看、新增、编辑、回收站（恢复）、附件管理；不可：删除记录、永久删除、管理账号</li>
+            <li>前端通过 CSS 类 <code>role-editor</code> 统一置灰删除类按钮；后端 <code>save_cate</code> 二次校验禁止编辑员减少分类</li>
+        </ul>
+
+        <h3>AI智能录入</h3>
+        <ul>
+            <li>折叠式"AI快捷智能录入"面板，粘贴杂乱文本 → AI 自动提取 分类/创建人/标题/核心内容 → 回填表单</li>
+            <li>分类做二次校验：AI 返回值必须在系统分类列表中，否则兜底"默认分类"</li>
+            <li>创建人未识别时回填当前登录账号</li>
+        </ul>
+
+        <h3>智能搜索助手（侧边面板）</h3>
+        <ul>
+            <li>右下角 🔮 悬浮按钮，点击滑出 380px 侧边面板</li>
+            <li>输入即搜索（防抖300ms），两步策略：①关键词即时搜索 + ②异步 AI 摘要</li>
+            <li>结果条目可跳转主列表精确定位，遮罩层点击关闭</li>
+        </ul>
+
+        <h3>分词搜索升级</h3>
+        <ul>
+            <li>中文无空格串采用 2~4 字滑动窗口切割，多词 OR 匹配，覆盖子词问题</li>
+        </ul>
+
+        <h3>其他优化</h3>
+        <ul>
+            <li>搜索结果卡片展示"创建人"字段；核心内容区域代码块渲染（灰底等宽字体）</li>
+            <li>普通用户所有写操作按钮置灰展示（<code>opacity: 0.45</code>）而非隐藏</li>
+            <li>附件查看对所有用户开放；分类管理重复名称校验；回收站下放编辑员</li>
+            <li>自定义紫色日历面板替代系统 input[type=date]，视觉统一</li>
+        </ul>
+    </div>
+
+    <!-- 从 V07.5.8 升级 -->
+    <div class="card">
+        <h2>📝 从 V07.5.8 升级到当前版本</h2>
+        <ul>
+            <li>1. 备份现有 <code>KnowledgeBase.db</code> 文件</li>
+            <li>2. 用新版 <code>app.py</code> 和 <code>index.html</code> 覆盖旧版</li>
+            <li>3. 数据库表结构：新增 <code>is_important</code> 字段（整数，默认0）、新增 <code>sys_config</code> 系统配置表（键值对），程序启动时自动迁移，无需手动操作</li>
+            <li>4. 首次启动后，<code>admin</code> 点击「⚙ 设置」按钮 → 展开「🤖 AI 接口配置」区块 → 填入 API 地址 / Key / 模型名称后保存，代替原来直接修改代码的方式</li>
+            <li>5. 原有知识数据、账号数据、附件文件不受影响</li>
+            <li>6. 查重功能开箱即用，无需额外配置；AI 配置的 Key 留空时查重功能不受影响，仅 AI 相关功能降级</li>
+        </ul>
+    </div>
+
+    <!-- 版本演进总览 -->
+    <div class="card">
+        <h2>📈 版本演进总览</h2>
+        <table>
+            <tr><th>版本</th><th>代号</th><th>发布日期</th><th>核心能力</th></tr>
+            <tr><td>V07</td><td>基础版</td><td>2026年初</td><td>知识增删改查、分类、搜索、分页</td></tr>
+            <tr><td>V07.5.7</td><td>附件版</td><td>2026年5月初</td><td>附件管理、回收站、搜索建议、统计</td></tr>
+            <tr><td>V07.5.8</td><td>权限版</td><td>2026年5月11日</td><td>多账号登录、Token认证、管理员/用户双角色、密码管理</td></tr>
+            <tr><td>V07.5.10</td><td>智能款</td><td>2026年5月14日</td><td>AI录入、AI智能助手、三级权限（编辑员）、分词升级、星标</td></tr>
+            <tr><td style="color:#764ba2;font-weight:bold;">V07.5.10（增AI配置）</td><td style="color:#764ba2;font-weight:bold;">智能款·增AI配置</td><td style="color:#764ba2;font-weight:bold;">2026年5月14日</td><td style="color:#764ba2;font-weight:bold;">在智能款基础上：AI接口可视化配置（sys_config表）、Key脱敏展示（前4后4）、一键测试连接、⭐星标功能、查重检测（difflib）</td></tr>
+        </table>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.10 智能款·增AI配置 · 2026年5月14日
+    </div>
+</div>
+</body>
+</html>

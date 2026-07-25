@@ -1,0 +1,4 @@
+python -m PyInstaller -F -w -i "logo.ico" -n "智行知识库V07.5.9数据库管理台" 数据库工具_GUI.py
+
+
+说明：执行时logo.ico 、和数据库工具_GUI.py、运维记录.db都在主程序一层目录

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>Database Management</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei";}
+        body{padding:40px;background:#f5f7fa;display:flex;justify-content:center;align-items:center;min-height:100vh;}
+        .container{width:600px;background:#fff;padding:40px;border-radius:12px;box-shadow:0 0 20px #00000010;}
+        h2{text-align:center;margin-bottom:30px;color:#2f4050;}
+        .btn-group{display:flex;flex-direction:column;gap:15px;margin-bottom:30px;}
+        button{padding:14px;border:none;border-radius:8px;font-size:16px;cursor:pointer;}
+        button.primary{background:#409eff;color:#fff;}
+        button.danger{background:#f56c6c;color:#fff;}
+        .drop-area{border:2px dashed #409eff;border-radius:10px;padding:50px;text-align:center;color:#666;}
+        .progress{height:8px;background:#eee;border-radius:4px;margin-top:12px;display:none;}
+        .progress-bar{height:100%;width:0%;background:#409eff;transition:0.3s;}
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Database Management</h2>
+
+        <div class="btn-group">
+            <button class="primary" onclick="exportExcel()">导出 Excel</button>
+            <button class="danger" onclick="clearAll()">清空所有数据</button>
+        </div>
+
+        <div class="drop-area" id="dropArea">
+            拖拽 Excel 模板到此处导入
+            <input type="file" id="fileInput" accept=".xlsx" style="display:none;">
+            <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+        </div>
+    </div>
+
+    <script>
+        const dropArea = document.getElementById('dropArea');
+        const fileInput = document.getElementById('fileInput');
+        const progressBar = document.getElementById('progressBar');
+
+        dropArea.onclick = () => fileInput.click();
+        dropArea.ondragover = e => e.preventDefault();
+        dropArea.ondrop = e => {
+            e.preventDefault();
+            const file = e.dataTransfer.files[0];
+            if(file) upload(file);
+        };
+
+        fileInput.onchange = () => upload(fileInput.files[0]);
+
+        function upload(file){
+            let fd = new FormData();
+            fd.append("file", file);
+            progressBar.parentElement.style.display = "block";
+            fetch("/api/import", {method:"POST", body:fd})
+                .then(res=>res.json())
+                .then(res=>{
+                    progressBar.parentElement.style.display = "none";
+                    if(res.code===0){
+                        let msg = `导入完成\n总数：${res.total}\n成功：${res.success}\n失败：${res.fail}`;
+                        if(res.fail_details.length) msg += "\n\n失败：\n"+res.fail_details.join("\n");
+                        alert(msg);
+                    }else{
+                        alert("导入失败："+res.msg);
+                    }
+                });
+        }
+
+        function exportExcel(){ window.open("/api/export"); }
+        function clearAll(){
+            if(!confirm("确定清空所有数据？不可恢复！")) return;
+            fetch("/api/clear",{method:"POST"}).then(res=>res.json()).then(res=>alert(res.msg));
+        }
+    </script>
+</body>
+</html>

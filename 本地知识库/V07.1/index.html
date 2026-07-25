@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运维知识库 V07.1</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Microsoft YaHei,sans-serif}
+        body{background:#f0f4f8;padding:30px 20px}
+        .wrap{max-width:1400px;margin:0 auto}
+        .title{text-align:center;color:#165DFF;font-size:28px;margin-bottom:20px;font-weight:600}
+
+        /* ========== 美化统计卡片 ========== */
+        .stat-box{display:flex;gap:16px;margin-bottom:24px}
+        .stat-card{
+            flex:1;
+            background:#fff;
+            border-radius:16px;
+            padding:24px 20px;
+            box-shadow:0 6px 20px rgba(22,93,255,0.08);
+            text-align:center;
+            border-left:5px solid #165DFF;
+            transition:all 0.2s ease;
+        }
+        .stat-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(22,93,255,0.12)}
+        .stat-card h4{font-size:14px;color:#666;margin-bottom:8px}
+        .stat-card .num{font-size:30px;font-weight:bold;color:#165DFF}
+
+        .tool-bar{text-align:right;margin-bottom:15px;display:none;}
+        .btn{background:#165DFF;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer}
+        .btn:hover{background:#0E42D2}
+        .container{display:flex;gap:24px;flex-wrap:nowrap}
+        .search-card{flex:2;min-width:0}
+        .add-card{flex:1;min-width:320px}
+        .card{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,0.08);padding:24px}
+        .card h3{color:#1d2129;font-size:18px;margin-bottom:20px;border-left:4px solid #165DFF;padding-left:12px}
+        input,textarea,select{width:100%;padding:12px 14px;margin-bottom:16px;border:1px solid #dcdfe6;border-radius:8px;font-size:14px;outline:0}
+        textarea{resize:vertical;min-height:90px}
+        .search-row{display:flex;gap:12px;margin-bottom:16px}
+        .search-row select{width:160px}
+        .result-box{margin-top:20px;max-height:65vh;overflow-y:auto}
+        .item{padding:16px;border-radius:8px;background:#f7f8fa;margin-bottom:12px;position:relative;padding-bottom:60px;}
+        .item-id{color:#86909c;font-size:13px;margin-bottom:6px}
+        .item-cate{display:inline-block;background:#165DFF;color:#fff;font-size:12px;padding:2px 8px;border-radius:4px;margin-bottom:8px}
+        .item-time{color:#999;font-size:12px;margin-left:10px}
+        .item-q{color:#165DFF;font-weight:500;font-size:15px;margin-bottom:8px}
+        .item-a{color:#333;line-height:1.7;font-size:14px;margin-bottom:6px}
+        .item-r{color:#666;font-size:13px}
+        .item-btn-group{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;}
+        .btn-sm{padding:6px 10px;font-size:12px;background:#6b7280;color:#fff;border:none;border-radius:4px;cursor:pointer}
+        .btn-del{background:#f53f3f}
+        .highlight{color:#f53f3f;font-weight:700}
+        .modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;z-index:999;background:rgba(0,0,0,0.5)}
+        .modal-content{width:500px;background:#fff;margin:100px auto;padding:24px;border-radius:12px}
+        .cate-list-container{max-height:300px;overflow-y:auto;margin-bottom:16px}
+        .cate-item{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+        .cate-item input{flex:1;margin-bottom:0}
+        .cate-btn{width:40px;padding:4px 6px;font-size:11px}
+        .msg{margin-top:12px;font-size:14px;color:#00b42a}
+        .msg.error{color:#f53f3f}
+        .cate-row{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+        .cate-row select{flex:1;margin-bottom:0}
+        @media (max-width: 992px) {
+            .container{flex-wrap:wrap}
+            .search-card,.add-card{flex:1 1 100%}
+            .search-row{flex-wrap:wrap}
+            .modal-content{width:90%}
+            .stat-box{flex-wrap:wrap}
+            .stat-card{flex:1 1 140px}
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <h1 class="title">运维知识库 V07.1</h1>
+
+        <div class="stat-box">
+            <div class="stat-card">
+                <h4>📚 总知识条数</h4>
+                <div class="num" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>📁 分类总数</h4>
+                <div class="num" id="cateCount">0</div>
+            </div>
+        </div>
+
+        <div class="tool-bar">
+            <button class="btn" onclick="openCateModal()">分类管理</button>
+        </div>
+
+        <div class="container">
+            <div class="search-card card">
+                <h3>🔍 知识搜索</h3>
+                <div class="search-row">
+                    <input type="text" id="searchKey" placeholder="关键词搜索，按回车搜索">
+                    <select id="cateSel">
+                        <option value="全部">全部分类</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="search()">搜索</button>
+                <div class="result-box" id="result"></div>
+            </div>
+
+            <div class="add-card card">
+                <h3>📝 新增知识</h3>
+                <div class="cate-row">
+                    <select id="newCate"></select>
+                    <button class="btn btn-sm" onclick="openCateModal()">分类管理</button>
+                </div>
+                <input type="text" id="question" placeholder="问题描述">
+                <textarea id="solution" placeholder="处理方法"></textarea>
+                <textarea id="remark" placeholder="备注"></textarea>
+                <button class="btn" onclick="add()">保存</button>
+                <div id="msg"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 编辑弹窗 -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3>编辑记录</h3>
+            <input type="hidden" id="editId">
+            <select id="editCate"></select>
+            <input type="text" id="editQ" placeholder="问题描述">
+            <textarea id="editA" placeholder="处理方法"></textarea>
+            <textarea id="editR" placeholder="备注"></textarea>
+            <button class="btn" onclick="saveEdit()">保存</button>
+            <button class="btn btn-del" onclick="closeModal('editModal')">取消</button>
+        </div>
+    </div>
+
+    <!-- 分类管理弹窗 -->
+    <div class="modal" id="cateModal">
+        <div class="modal-content">
+            <h3>分类字典维护</h3>
+            <div class="cate-list-container" id="cateList"></div>
+            <button class="btn" onclick="addCateItem()">+ 新增分类</button>
+            <button class="btn" onclick="saveCateConfig()" style="margin-left:10px">保存</button>
+            <button class="btn btn-del" onclick="closeModal('cateModal')" style="margin-left:10px">取消</button>
+        </div>
+    </div>
+
+    <script>
+        let cateOptions = [];
+        let allRecords = [];
+
+        window.onload = async function(){
+            let res = await fetch("/get_cate",{method:"POST"});
+            cateOptions = await res.json();
+            reloadCateSelect();
+            search();
+
+            // ========== 只保留：回车搜索 ==========
+            document.getElementById("searchKey").addEventListener("keydown", function(e){
+                if(e.key === "Enter") search();
+            });
+        }
+
+        function refreshStat(){
+            document.getElementById("totalCount").innerText = allRecords.length;
+            document.getElementById("cateCount").innerText = cateOptions.length;
+        }
+
+        function reloadCateSelect(){
+            let s1 = document.getElementById("cateSel");
+            let s2 = document.getElementById("newCate");
+            let s3 = document.getElementById("editCate");
+            s1.innerHTML = '<option value="全部">全部分类</option>';
+            s2.innerHTML = s3.innerHTML = "";
+            cateOptions.forEach(c=>{
+                s1.innerHTML += `<option value="${c}">${c}</option>`;
+                s2.innerHTML += `<option value="${c}">${c}</option>`;
+                s3.innerHTML += `<option value="${c}">${c}</option>`;
+            });
+            refreshStat();
+        }
+
+        async function search(){
+            let key = document.getElementById("searchKey").value.trim();
+            let cate = document.getElementById("cateSel").value;
+            let r = await fetch("/search",{
+                method:"POST",headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({keyword:key,cate:cate})
+            });
+            allRecords = await r.json();
+            renderList(allRecords, key);
+            refreshStat();
+        }
+
+        function high(text, key){
+            if(!key) return text;
+            return text.replace(new RegExp("("+key+")","gi"),"<span class='highlight'>$1</span>");
+        }
+
+        function renderList(list, key){
+            let html = "";
+            list.forEach(i=>{
+                let q = high(i["问题描述"], key);
+                let a = high(i["处理方法"], key);
+                let r = high(i["备注"]||"", key);
+                html += `
+                <div class="item">
+                    <div class="item-id">ID:${i.ID} <span class="item-time">${i.记录时间}</span></div>
+                    <div class="item-cate">${i.分类}</div>
+                    <div class="item-q">${q}</div>
+                    <div class="item-a">${a}</div>
+                    <div class="item-r">备注：${r||"无"}</div>
+                    <div class="item-btn-group">
+                        <button class="btn-sm" onclick="editRecord(${i.ID})">编辑</button>
+                        <button class="btn-sm btn-del" onclick="delRecord(${i.ID})">删除</button>
+                    </div>
+                </div>`;
+            });
+            document.getElementById("result").innerHTML = html || "<div style='padding:20px;text-align:center'>无数据</div>";
+            refreshStat();
+        }
+
+        async function add(){
+            let cate = document.getElementById("newCate").value;
+            let q = document.getElementById("question").value.trim();
+            let a = document.getElementById("solution").value.trim();
+            let r = document.getElementById("remark").value.trim();
+            if(!q||!a){alert("必填项不能为空");return}
+            let res = await fetch("/add",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({cate,question:q,solution:a,remark:r})
+            });
+            let d = await res.json();
+            const msgEl = document.getElementById("msg");
+            msgEl.innerText = d.msg;
+            if(d.status === "error"){
+                msgEl.classList.add("error");
+            }else{
+                msgEl.classList.remove("error");
+                document.getElementById("question").value="";
+                document.getElementById("solution").value="";
+                document.getElementById("remark").value="";
+            }
+            search();
+        }
+
+        async function delRecord(id){
+            if(!confirm("确定删除？")) return;
+            await fetch("/del",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({id})
+            });
+            search();
+        }
+
+        function editRecord(id){
+            let r = allRecords.find(x=>x.ID==id);
+            document.getElementById("editId").value = r.ID;
+            document.getElementById("editCate").value = r.分类;
+            document.getElementById("editQ").value = r.问题描述;
+            document.getElementById("editA").value = r.处理方法;
+            document.getElementById("editR").value = r.备注;
+            openModal('editModal');
+        }
+
+        async function saveEdit(){
+            let id = document.getElementById("editId").value;
+            let cate = document.getElementById("editCate").value;
+            let q = document.getElementById("editQ").value;
+            let a = document.getElementById("editA").value;
+            let r = document.getElementById("editR").value;
+            await fetch("/edit",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({id,cate,question:q,solution:a,remark:r})
+            });
+            closeModal('editModal');
+            search();
+        }
+
+        function openModal(id){
+            document.getElementById(id).style.display="block";
+        }
+        function closeModal(id){
+            document.getElementById(id).style.display="none";
+        }
+
+        function openCateModal(){
+            let box = document.getElementById("cateList");
+            box.innerHTML = "";
+            cateOptions.forEach((c,i)=>{
+                box.innerHTML += `
+                <div class="cate-item">
+                    <button class="btn btn-sm cate-btn" onclick="moveTop(${i})">置顶</button>
+                    <button class="btn btn-sm cate-btn" onclick="moveUp(${i})">↑</button>
+                    <button class="btn btn-sm cate-btn" onclick="moveDown(${i})">↓</button>
+                    <input value="${c}" onchange="updateCate(${i},this.value)">
+                    <button class="btn btn-sm btn-del cate-btn" onclick="delCate(${i})">删除</button>
+                </div>`;
+            });
+            openModal('cateModal');
+        }
+
+        function updateCate(index, val){
+            cateOptions[index] = val;
+        }
+
+        function addCateItem(){
+            cateOptions.push("新分类");
+            openCateModal();
+        }
+
+        function delCate(index){
+            cateOptions.splice(index,1);
+            openCateModal();
+        }
+
+        function moveTop(index){
+            if(index===0) return;
+            let item = cateOptions.splice(index,1)[0];
+            cateOptions.unshift(item);
+            openCateModal();
+        }
+        function moveUp(index){
+            if(index===0) return;
+            [cateOptions[index-1], cateOptions[index]] = [cateOptions[index], cateOptions[index-1]];
+            openCateModal();
+        }
+        function moveDown(index){
+            if(index === cateOptions.length-1) return;
+            [cateOptions[index], cateOptions[index+1]] = [cateOptions[index+1], cateOptions[index]];
+            openCateModal();
+        }
+
+        async function saveCateConfig(){
+            await fetch("/save_cate",{
+                method:"POST",
+                headers:{"Content-Type":"application/json"},
+                body:JSON.stringify({list:cateOptions})
+            });
+            reloadCateSelect();
+            closeModal('cateModal');
+            alert("保存成功！");
+        }
+    </script>
+</body>
+</html>

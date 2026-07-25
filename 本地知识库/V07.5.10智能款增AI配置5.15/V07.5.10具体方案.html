@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.10 具体方案（增AI配置版）</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; line-height: 1.8; }
+        .wrap { max-width: 1280px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 28px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 20px 0 8px; }
+        .card h4 { color: #333; font-size: 14px; margin: 12px 0 6px; font-weight: bold; }
+        .card p { color: #333; font-size: 14px; margin-bottom: 8px; line-height: 1.8; }
+        .card ul { padding-left: 24px; color: #333; font-size: 14px; }
+        .card li { margin-bottom: 6px; line-height: 1.8; }
+        pre { background: #1a1a2e; color: #e0e0f0; padding: 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 12px 0; font-family: Consolas, 'Courier New', monospace; }
+        .ck { color: #569cd6; }
+        .cs { color: #ce9178; }
+        .cc { color: #6a9955; }
+        .cf { color: #dcdcaa; }
+        .cn { color: #b5cea8; }
+        .cd { color: #9cdcfe; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        .tag-api { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        .tag-db  { background: #f53f3f; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; color: #c7254e; }
+        .method-get  { background: #00b42a; color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 3px; font-family: monospace; }
+        .method-post { background: #165DFF; color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 3px; font-family: monospace; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        .section-anchor { display: block; height: 0; overflow: hidden; }
+        .note { background: #fffbe6; border-left: 4px solid #faad14; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #666; margin: 10px 0; }
+        .highlight { background: #f0f9eb; border: 1px solid #b7eb8f; border-radius: 6px; padding: 14px; margin: 12px 0; }
+        .diff-add { background: #e6fffb; border-left: 4px solid #00b42a; padding: 10px 14px; margin: 10px 0; border-radius: 0 6px 6px 0; font-size: 13px; color: #333; }
+        .diff-add strong { color: #00b42a; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🔧 智行知识库 V07.5.10 具体方案</h1>
+    <div class="subtitle">系统架构 · 数据库设计 · 接口逻辑 · 前端交互 · 权限控制 · AI集成 · AI配置管理 · 星标逻辑 · 完整源码说明</div>
+
+    <!-- ==================== 1. 系统架构 ==================== -->
+    <div class="card">
+        <h2>1. 系统架构概览</h2>
+        <p>智行知识库 V07.5.10 采用<strong>单文件前后端分离架构</strong>：前端单页 HTML + Vanilla JavaScript，后端 Flask + SQLite，AI 能力通过阿里云百炼 API 在线调用。增AI配置版在原架构基础上新增了 admin 专属的 AI 接口配置管理模块和知识星标功能。</p>
+        <table>
+            <tr><th>层级</th><th>技术栈</th><th>说明</th></tr>
+            <tr><td>前端</td><td>HTML5 + CSS3 + Vanilla JS</td><td>单文件 <code>index.html</code>，无框架依赖，Fetch API 通信</td></tr>
+            <tr><td>后端</td><td>Flask 3.x（Python 3.12）</td><td><code>app.py</code>，提供 RESTful 接口，静态文件服务附件目录</td></tr>
+            <tr><td>数据库</td><td>SQLite 3</td><td><code>运维记录.db</code>，轻量文件数据库，程序启动时自动建表</td></tr>
+            <tr><td>认证</td><td>Token（<code>secrets.token_hex(32)</code>）</td><td>登录返回64字符Token，有效期7天，存入 <code>user_tokens</code> 表</td></tr>
+            <tr><td>附件存储</td><td>本地磁盘</td><td><code>uploads/</code> 目录，文件名 UUID 重命名，原始名存入数据库</td></tr>
+            <tr><td>AI接口</td><td>阿里云百炼 DashScope（可配置）</td><td>模型 <code>qwen3-max</code>（可自定义），支持 Key 脱敏存储，支持自定义提示词</td></tr>
+            <tr><td>日志</td><td>Python logging（RotatingFileHandler）</td><td><code>server.log</code>，最大10MB × 3备份，自定义 <code>op_log()</code> 记录操作事件</td></tr>
+        </table>
+
+        <h3>完整请求链路</h3>
+        <pre>用户浏览器
+  ↓ Fetch API（携带 token 请求头）
+Flask 路由层
+  ↓ @login_required 装饰器（验证 Token 有效性、用户状态）
+  ↓ @admin_required 装饰器（AI配置 / 账号管理等路由额外校验管理员角色）
+业务逻辑层
+  ↓ SQLite 数据库读写
+  ↓（AI 相关接口）读取 ai_config 表配置 → HTTP POST → 阿里云百炼 API
+JSON 响应返回前端
+  ↓ 前端 JS 渲染 DOM</pre>
+
+        <h3>启动流程</h3>
+        <pre><span class="cc"># run.bat 或直接执行</span>
+<span class="ck">if</span> __name__ == <span class="cs">'__main__'</span>:
+    get_db_connection()       <span class="cc"># 初始化数据库，自动建表（含 ai_config / is_important 列）</span>
+    init_admin()              <span class="cc"># 初始化 admin 账号（不存在则创建）</span>
+    init_database_data()      <span class="cc"># 初始化默认分类</span>
+    init_ai_config()          <span class="cc"># 初始化 AI 配置（V07.5.10新增，确保默认记录存在）</span>
+    auto_import_excel()       <span class="cc"># 自动导入 运维记录.xlsx（仅首次，数据库为空时）</span>
+    app.run(host=<span class="cs">"0.0.0.0"</span>, port=<span class="cn">8901</span>, debug=<span class="ck">True</span>)</pre>
+
+        <h3>目录结构</h3>
+        <pre>V07.5.10智能款/
+├── app.py              <span class="cc"># 后端主程序（Flask，含 AI配置管理接口 V07.5.10新增）</span>
+├── index.html          <span class="cc"># 前端单页应用（AI配置面板 + 星标功能 V07.5.10新增）</span>
+├── 运维记录.db          <span class="cc"># SQLite 数据库（自动生成，含 ai_config 表和 is_important 字段）</span>
+├── 运维记录.xlsx        <span class="cc"># 初始数据导入来源（可选）</span>
+├── uploads/            <span class="cc"># 附件存储目录（UUID命名）</span>
+├── 备份/               <span class="cc"># 自动备份目录（最多保留10个.db）</span>
+└── server.log          <span class="cc"># 操作日志</span></pre>
+    </div>
+
+    <!-- ==================== 2. 数据库设计 ==================== -->
+    <div class="card">
+        <h2>2. 数据库设计 <span class="tag-db">SQLite</span></h2>
+
+        <h3>2.1 知识记录表 <code>operation_records</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK AUTOINCREMENT</td><td>主键，自增ID</td></tr>
+            <tr><td>category</td><td>TEXT NOT NULL</td><td>分类名称</td></tr>
+            <tr><td>submitter</td><td>TEXT</td><td>创建人（允许空）</td></tr>
+            <tr><td>question</td><td>TEXT NOT NULL</td><td>标题/问题描述</td></tr>
+            <tr><td>solution</td><td>TEXT NOT NULL</td><td>核心内容/处理方法</td></tr>
+            <tr><td>remark</td><td>TEXT</td><td>补充说明（可空）</td></tr>
+            <tr><td>record_time</td><td>TEXT NOT NULL</td><td>记录时间，格式：YYYY年MM月DD日 HH时MM分SS秒</td></tr>
+            <tr><td>recycle_status</td><td>TEXT DEFAULT '正常'</td><td>'正常' 或 '回收站'（软删除标记）</td></tr>
+            <tr><td>attachments</td><td>TEXT DEFAULT ''</td><td>冗余字段（实际附件存 attachments 表）</td></tr>
+            <tr><td>is_important <span class="tag-new">V07.5.10新增</span></td><td>INTEGER DEFAULT 0</td><td>星标状态：1=重要/星标，0=普通（仅影响前端筛选与排序加权）</td></tr>
+        </table>
+        <p>星标字段通过 ALTER TABLE IF NOT EXISTS 语句在初始化时自动添加，幂等安全，不影响历史数据。</p>
+
+        <h3>2.2 用户表 <code>users</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>username</td><td>TEXT UNIQUE NOT NULL</td><td>账号（唯一）</td></tr>
+            <tr><td>password</td><td>TEXT NOT NULL</td><td>SHA-256哈希后的密码</td></tr>
+            <tr><td>role</td><td>TEXT DEFAULT 'user'</td><td>角色：<code>admin</code> / <code>editor</code> / <code>user</code></td></tr>
+            <tr><td>status</td><td>INTEGER DEFAULT 1</td><td>状态：1=启用，0=禁用</td></tr>
+            <tr><td>create_time</td><td>TEXT</td><td>创建时间</td></tr>
+        </table>
+
+        <h3>2.3 登录Token表 <code>user_tokens</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>username</td><td>TEXT NOT NULL</td><td>对应账号</td></tr>
+            <tr><td>token</td><td>TEXT NOT NULL</td><td>64字符随机Token</td></tr>
+            <tr><td>expire_time</td><td>TEXT NOT NULL</td><td>过期时间，格式：YYYY-MM-DD HH:MM:SS</td></tr>
+        </table>
+
+        <h3>2.4 分类配置表 <code>category_config</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键（控制排列顺序）</td></tr>
+            <tr><td>name</td><td>TEXT NOT NULL UNIQUE</td><td>分类名称（唯一）</td></tr>
+        </table>
+
+        <h3>2.5 搜索历史表 <code>search_history</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>keyword</td><td>TEXT UNIQUE</td><td>搜索关键词（唯一）</td></tr>
+            <tr><td>count</td><td>INTEGER DEFAULT 1</td><td>搜索次数</td></tr>
+            <tr><td>last_time</td><td>TEXT</td><td>最后搜索时间</td></tr>
+        </table>
+
+        <h3>2.6 附件表 <code>attachments</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>knowledge_id</td><td>INTEGER NOT NULL</td><td>关联的知识记录ID</td></tr>
+            <tr><td>origin_name</td><td>TEXT NOT NULL</td><td>原始文件名</td></tr>
+            <tr><td>save_name</td><td>TEXT NOT NULL</td><td>磁盘存储名（UUID格式）</td></tr>
+            <tr><td>file_ext</td><td>TEXT</td><td>文件扩展名</td></tr>
+            <tr><td>create_time</td><td>TEXT NOT NULL</td><td>上传时间</td></tr>
+        </table>
+
+        <h3>2.7 系统配置表 <code>sys_config</code> <span class="tag-new">V07.5.10新增</span></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>key</td><td>TEXT PRIMARY KEY</td><td>配置键名（唯一），当前使用：<code>ai_api_url</code> / <code>ai_api_key</code> / <code>ai_model</code></td></tr>
+            <tr><td>value</td><td>TEXT</td><td>配置值（明文存储，Key 仅在前端返回时脱敏）</td></tr>
+        </table>
+        <div class="note">⚠️ AI配置以键值对形式存储于 <code>sys_config</code> 表，共3条记录（url / key / model）。初始化时通过 <code>INSERT OR IGNORE</code> 写入默认值，后续管理员通过前端面板修改，使用 <code>INSERT OR REPLACE</code> 幂等更新。Key 明文存入数据库，<strong>前端读取时后端返回前4后4脱敏字符串</strong>（如 <code>sk-ab****0555</code>），真实 Key 不出现在响应中。</div>
+    </div>
+
+    <!-- ==================== 3. 后端接口 ==================== -->
+    <div class="card">
+        <h2>3. 后端接口一览 <span class="tag-api">RESTful</span></h2>
+
+        <h3>3.1 认证接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/login</td><td>无需登录</td><td>账号密码验证，返回 Token + 角色</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/logout</td><td>已登录</td><td>删除当前 Token，退出登录</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/reset_pwd</td><td>已登录</td><td>修改当前用户密码</td></tr>
+        </table>
+
+        <h3>3.2 账号管理接口（仅管理员）</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/user/list</td><td>获取所有账号列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/add</td><td>新增账号</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/reset</td><td>重置指定账号密码为123456</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/status</td><td>启用/禁用账号</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/delete</td><td>删除账号（同时踢下线）</td></tr>
+        </table>
+
+        <h3>3.3 知识管理接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/search</td><td>已登录</td><td>分词搜索 + 分页 + 分类+日期筛选（支持星标筛选 V07.5.10）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/add</td><td>已登录</td><td>新增知识记录（含 is_important 字段）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/edit</td><td>已登录</td><td>编辑知识记录（含 is_important 修改），自动触发备份</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/del</td><td>管理员</td><td>软删除（移入回收站）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/get_recycle</td><td>已登录</td><td>获取回收站列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/restore_recycle</td><td>已登录</td><td>从回收站恢复</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/delete_permanent</td><td>管理员</td><td>永久删除（含附件文件清理）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/toggle_important <span class="tag-new">V07.5.10新增</span></td><td>已登录</td><td>切换知识记录星标状态（0→1 或 1→0）</td></tr>
+        </table>
+
+        <h3>3.4 分类接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/get_cate</td><td>已登录</td><td>获取分类列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/save_cate</td><td>已登录</td><td>保存分类配置（编辑员不可减少分类）</td></tr>
+        </table>
+
+        <h3>3.5 附件接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/upload</td><td>上传文件，返回 save_name + origin_name + file_ext</td></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/download/&lt;save_name&gt;</td><td>带Token鉴权下载，返回原始文件名</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/bind_attachment</td><td>绑定已上传文件到指定知识ID</td></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/get_attachments</td><td>获取指定知识ID的附件列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/del_attachment</td><td>删除附件（物理删除文件+记录）</td></tr>
+        </table>
+
+        <h3>3.6 知识查询接口（详细）</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/search</td><td>已登录</td><td>分词搜索，支持：keyword / cate / startDate / endDate / page / pageSize，返回 records + total</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/add</td><td>已登录</td><td>新增知识记录，必填 question + solution，自动同步分类</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/edit</td><td>已登录</td><td>编辑知识记录，自动触发数据库备份</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/del</td><td>管理员</td><td>软删除（移入回收站）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/get_recycle</td><td>已登录</td><td>获取回收站列表（全部软删除记录）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/restore_recycle</td><td>已登录</td><td>从回收站恢复指定记录</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/delete_permanent</td><td>管理员</td><td>永久删除（同时清理关联附件文件，触发备份）</td></tr>
+        </table>
+
+        <h3>3.7 AI接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/ai_parse</td><td>AI智能录入：解析文本，返回分类/创建人/标题/内容（从 sys_config 读取配置）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/semantic_search</td><td>语义搜索：分词召回 + AI摘要回答（从 sys_config 读取配置）</td></tr>
+        </table>
+
+        <h3>3.8 AI配置管理接口 <span class="tag-new">V07.5.10新增（仅超级管理员admin）</span></h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/api/admin/ai_config</td><td>获取当前 AI 配置（Key 脱敏返回，前4后4，如 <code>sk-ab****cdef</code>），需超级管理员权限</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/admin/ai_config</td><td>保存/更新 AI 配置（支持 url / key / model 三项，Key 留空则不覆盖），幂等 INSERT OR REPLACE</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/admin/ai_config/test</td><td>测试 AI 连接（先保存配置再从数据库读取测试，验证 choices[0].message.content 完整结构）</td></tr>
+        </table>
+        <div class="highlight">
+            <strong>Key 脱敏方案（实际实现）：</strong><br>
+            API Key 以<strong>明文</strong>存入 <code>sys_config</code> 表的 <code>ai_api_key</code> 记录。<br>
+            后端 <code>GET /api/admin/ai_config</code> 接口返回时，对 Key 做前4后4脱敏处理（如 <code>sk-ab****0555</code>），原始 Key 不出现在 HTTP 响应中。<br>
+            保存时若 Key 字段为空字符串，则跳过更新该记录（保留原有 Key）；若提交了新 Key 则通过 <code>INSERT OR REPLACE</code> 覆盖。
+        </div>
+
+        <h3>3.9 统计与辅助接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/api/suggest</td><td>已登录</td><td>搜索建议（问题标题模糊匹配，最多6条）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/log_search</td><td>已登录</td><td>记录搜索历史（关键词 + 计数）</td></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/api/stat_counts</td><td>已登录</td><td>返回总条数 / 本周新增 / 本月新增</td></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/api/weekly_added_count</td><td>已登录</td><td>返回本周新增条数（兼容接口）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/toggle_star/&lt;id&gt; <span class="tag-new">V07.5.10新增</span></td><td>已登录</td><td>切换星标状态（<code>is_important</code> 0↔1），返回新状态值</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/check_duplicate <span class="tag-new">V07.5.10新增</span></td><td>已登录</td><td>查重检测：基于 difflib 相似度，支持「仅标题」/「标题+内容」双模式，可自定义阈值，返回相似记录列表及高危警告数</td></tr>
+        </table>
+    </div>
+
+    <!-- ==================== 4. 权限控制 ==================== -->
+    <div class="card">
+        <h2>4. 权限控制体系</h2>
+
+        <h3>4.1 四级角色权限矩阵</h3>
+        <table>
+            <tr><th>功能操作</th><th>admin（管理员）</th><th>editor（编辑员）</th><th>user（普通用户）</th></tr>
+            <tr><td>查看知识</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>下载附件</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>新增知识</td><td>✅</td><td>✅</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>AI智能录入</td><td>✅</td><td>✅</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>编辑知识</td><td>✅</td><td>✅</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>星标操作 ⭐</td><td>✅</td><td>✅</td><td>✅（可操作自己的记录，置灰其他人的）</td></tr>
+            <tr><td>删除至回收站</td><td>✅</td><td>❌（按钮置灰）</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>查看回收站</td><td>✅</td><td>✅</td><td>❌（按钮隐藏）</td></tr>
+            <tr><td>恢复回收站记录</td><td>✅</td><td>✅</td><td>❌</td></tr>
+            <tr><td>永久删除</td><td>✅</td><td>❌（按钮置灰）</td><td>❌</td></tr>
+            <tr><td>分类管理（新增/改名）</td><td>✅</td><td>✅（禁止减少）</td><td>❌</td></tr>
+            <tr><td>分类管理（删除分类）</td><td>✅</td><td>❌（后端拒绝）</td><td>❌</td></tr>
+            <tr><td>账号管理</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td>AI接口配置 <span class="tag-new">⭐</span></td><td>✅（专属入口）</td><td>❌（入口隐藏）</td><td>❌（入口隐藏）</td></tr>
+            <tr><td>修改自己密码</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        </table>
+
+        <h3>4.2 后端装饰器实现</h3>
+        <pre><span class="cc"># 登录校验装饰器（所有接口均需）</span>
+<span class="ck">def</span> <span class="cf">login_required</span>(f):
+    @functools.wraps(f)
+    <span class="ck">def</span> <span class="cf">wrapper</span>(*args, **kwargs):
+        token = request.headers.get(<span class="cs">"token"</span>)
+        <span class="ck">if not</span> token:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"请先登录"</span>}), <span class="cn">401</span>
+
+        conn = get_db_connection()
+        now = datetime.now().strftime(<span class="cs">"%Y-%m-%d %H:%M:%S"</span>)
+        <span class="cc"># 查询 token 且未过期</span>
+        user = conn.execute(
+            <span class="cs">"SELECT * FROM user_tokens WHERE token=? AND expire_time > ?"</span>,
+            (token, now)
+        ).fetchone()
+
+        <span class="ck">if not</span> user:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"登录已过期"</span>}), <span class="cn">401</span>
+
+        u = conn.execute(<span class="cs">"SELECT * FROM users WHERE username=?"</span>, (user[<span class="cs">"username"</span>],)).fetchone()
+        <span class="ck">if not</span> u <span class="ck">or</span> u[<span class="cs">"status"</span>] != <span class="cn">1</span>:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"账号已禁用"</span>}), <span class="cn">401</span>
+
+        g.user = u   <span class="cc"># 将用户信息挂到 Flask g 上下文</span>
+        <span class="ck">return</span> f(*args, **kwargs)
+    <span class="ck">return</span> wrapper
+
+<span class="cc"># 管理员权限装饰器（需配合 @login_required 使用）</span>
+<span class="ck">def</span> <span class="cf">admin_required</span>(f):
+    @functools.wraps(f)
+    <span class="ck">def</span> <span class="cf">wrapper</span>(*args, **kwargs):
+        <span class="ck">if</span> g.user[<span class="cs">"role"</span>] != <span class="cs">"admin"</span>:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"无管理员权限"</span>}), <span class="cn">403</span>
+        <span class="ck">return</span> f(*args, **kwargs)
+    <span class="ck">return</span> wrapper</pre>
+
+        <h3>4.3 前端权限控制（index.html）</h3>
+        <pre><span class="cc">// checkLogin() 执行后，根据 role 设置 CSS 类</span>
+<span class="ck">if</span> (role === <span class="cs">"admin"</span>) {
+    <span class="cc">// 全部权限：显示账号管理、回收站、AI配置等按钮</span>
+    showAiConfigPanel();   <span class="cc">// V07.5.10：显示 AI 配置菜单入口</span>
+} <span class="ck">else if</span> (role === <span class="cs">"editor"</span>) {
+    document.body.classList.add(<span class="cs">"role-editor"</span>);
+    <span class="cc">// 编辑员：回收站可见，账号管理隐藏，AI配置入口隐藏</span>
+} <span class="ck">else</span> {
+    document.body.classList.add(<span class="cs">"role-user"</span>);
+    <span class="cc">// role-user 类将全部操作按钮置灰（opacity 0.45 + pointer-events none）</span>
+}
+
+<span class="cc">/* CSS 实现 */</span>
+.role-user .item-btn-group button,
+.role-user .add-card button,
+.role-user #aiParseBtn {
+    opacity: <span class="cn">0.45</span>;
+    pointer-events: none;
+}
+.role-editor .btn-del:not(.attach-del):not(.btn-close),
+.role-editor .permanent-del-btn {
+    opacity: <span class="cn">0.45</span> !important;
+    pointer-events: none !important;
+}
+<span class="cc">/* AI配置入口：仅 admin 可见 */</span>
+body:not(.admin-logged-in) .ai-config-nav { display: none; }</pre>
+    </div>
+
+    <!-- ==================== 5. 核心业务逻辑 ==================== -->
+    <div class="card">
+        <h2>5. 核心业务逻辑详解</h2>
+
+        <h3>5.1 分词搜索算法（/search + /api/semantic_search 共用）</h3>
+        <p>为解决中文无空格分隔的搜索问题，采用以下分词策略：</p>
+        <pre><span class="cc"># 1. 先按标点/空白分割</span>
+raw_words = re.split(<span class="cs">r'[\s,，。、；：！？\t\n\r]+'</span>, query)
+
+<span class="cc"># 2. 提取 ≥2字的词</span>
+<span class="cc"># 3. 对超过4字的连续串，取2~4字滑动窗口（覆盖子词）</span>
+<span class="ck">for</span> w <span class="ck">in</span> raw_words:
+    <span class="ck">if</span> len(w) >= <span class="cn">2</span>: words.append(w)
+    <span class="ck">if</span> len(w) > <span class="cn">4</span>:
+        <span class="ck">for</span> i <span class="ck">in</span> range(len(w) - <span class="cn">1</span>):
+            <span class="ck">for</span> j <span class="ck">in</span> [<span class="cn">2</span>, <span class="cn">3</span>]:
+                <span class="ck">if</span> i + j <= len(w):
+                    kw = w[i:i+j]
+                    <span class="ck">if</span> kw <span class="ck">not in</span> words: words.append(kw)
+
+<span class="cc"># 4. 每个关键词对 question/solution/remark/submitter 做 LIKE 匹配</span>
+<span class="cc"># 5. 多个词之间 OR 连接（命中任意一个词即可召回）</span>
+<span class="cc"># 示例：搜索"域控账号" → 拆分 → ["域控","控账","账号"] → OR 匹配</span>
+
+<span class="cc"># LIKE 转义处理（防 SQL 特殊字符）</span>
+esc = w.replace(<span class="cs">"\\"</span>, <span class="cs">"\\\\"</span>).replace(<span class="cs">"%"</span>, <span class="cs">"\\%"</span>).replace(<span class="cs">"_"</span>, <span class="cs">"\\_"</span>)
+conditions.append(<span class="cs">"(question LIKE ? ESCAPE '\\' OR solution LIKE ? ...)"</span>)
+
+<span class="cc"># 6. V07.5.10 新增：星标筛选（showImportant=true 时追加 is_important=1 条件）</span>
+<span class="cc"># 7. V07.5.10 新增：星标记录排序加权（is_important=1 的记录排在同分结果前）</span></pre>
+
+        <h3>5.2 星标逻辑（/api/toggle_star/&lt;id&gt;）<span class="tag-new">V07.5.10新增</span></h3>
+        <pre><span class="ck">@app</span>.route(<span class="cs">'/api/toggle_star/&lt;int:id&gt;'</span>, methods=[<span class="cs">'POST'</span>])
+<span class="ck">@login_required</span>
+<span class="ck">def</span> <span class="cf">toggle_star</span>(id):
+    <span class="ck">with</span> get_db_connection() <span class="ck">as</span> conn:
+        row = conn.execute(
+            <span class="cs">"SELECT is_important FROM operation_records WHERE id=?"</span>, (id,)
+        ).fetchone()
+        <span class="ck">if not</span> row:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"message"</span>: <span class="cs">"记录不存在"</span>}), <span class="cn">404</span>
+        new_val = <span class="cn">0</span> <span class="ck">if</span> row[<span class="cs">"is_important"</span>] <span class="ck">else</span> <span class="cn">1</span>
+        conn.execute(
+            <span class="cs">"UPDATE operation_records SET is_important=? WHERE id=?"</span>,
+            (new_val, id)
+        )
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"success"</span>, <span class="cs">"is_important"</span>: new_val})</pre>
+
+        <h3>5.3 AI智能录入逻辑（/api/ai_parse）</h3>
+        <pre><span class="cc"># 读取 AI 配置（V07.5.10 从 sys_config 键值表读取，非硬编码常量）</span>
+<span class="ck">def</span> <span class="cf">get_ai_config</span>():
+    <span class="ck">with</span> get_db_connection() <span class="ck">as</span> conn:
+        rows = conn.execute(<span class="cs">"SELECT key, value FROM sys_config"</span>).fetchall()
+    cfg = {r[<span class="cs">"key"</span>]: r[<span class="cs">"value"</span>] <span class="ck">for</span> r <span class="ck">in</span> rows}
+    <span class="ck">return</span> {
+        <span class="cs">"url"</span>: cfg.get(<span class="cs">"ai_api_url"</span>, BAILIAN_API_URL),
+        <span class="cs">"key"</span>: cfg.get(<span class="cs">"ai_api_key"</span>, <span class="cs">""</span>),
+        <span class="cs">"model"</span>: cfg.get(<span class="cs">"ai_model"</span>, BAILIAN_MODEL)
+    }
+
+<span class="cc"># ai_parse 调用流程：</span>
+ai_cfg = get_ai_config()
+<span class="ck">if not</span> ai_cfg[<span class="cs">"key"</span>]:
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"AI功能未配置，请联系管理员在「AI配置」中设置API Key"</span>})
+
+<span class="cc"># 系统提示词：分类名称列表从数据库动态读取，防止 AI 乱返分类</span>
+system_prompt = <span class="cs">f"...必须从以下系统分类列表中选最匹配的一项：{categories}..."</span>
+
+<span class="cc"># API 调用参数来自 sys_config（url / key / model）</span>
+payload = {
+    <span class="cs">"model"</span>: ai_cfg[<span class="cs">"model"</span>],
+    <span class="cs">"temperature"</span>: <span class="cn">0.1</span>,
+    <span class="cs">"max_tokens"</span>: <span class="cn">1024</span>,
+    <span class="cs">"messages"</span>: [...]
+}
+headers = {<span class="cs">"Authorization"</span>: <span class="cs">f"Bearer {ai_cfg['key']}"</span>, ...}
+
+<span class="cc"># 返回结构：{status, data: {category, submitter, question, solution}}</span>
+<span class="cc"># 分类做二次校验兜底（AI返回不在列表中→ 默认分类）</span>
+<span class="cc"># 创建人为空时→ 回填当前登录用户名</span>
+<span class="cc"># 标题超100字→ 截断为97字+...</span></pre>
+
+        <h3>5.4 语义搜索接口（/api/semantic_search）</h3>
+        <pre><span class="cc"># 流程：</span>
+<span class="cc"># 1. 使用与 /search 相同的分词算法（2字碎片+3字碎片），召回所有匹配候选</span>
+<span class="cc"># 2. 无候选直接返回空，不调 AI</span>
+<span class="cc"># 3. 有候选且 ai_cfg["key"] 非空时，取前12条构造 AI 提示词</span>
+<span class="cc"># 4. ai_cfg["key"] 为空时，仅返回关键词召回结果，answer=""</span>
+
+candidate_text = <span class="cs">""</span>
+<span class="ck">for</span> i, c <span class="ck">in</span> enumerate(candidates[:<span class="cn">12</span>]):
+    solution = (c[<span class="cs">'solution'</span>] <span class="ck">or</span> <span class="cs">''</span>).replace(<span class="cs">'\n'</span>, <span class="cs">' '</span>)[:<span class="cn">200</span>]
+    submitter = (c[<span class="cs">'submitter'</span>] <span class="ck">or</span> <span class="cs">'未知'</span>).strip()
+    candidate_text += <span class="cs">f"[{i+1}] Q:{c['question']} | 提交人:{submitter} | S:{solution}\n"</span>
+
+<span class="cc"># system_prompt：企业知识库搜索能手，从多条记录归纳总结，120字内回答</span>
+<span class="cc"># 返回：{records: [...], answer: "AI摘要", total: n}</span>
+<span class="cc"># answer 为空字符串时，前端仅展示关键词匹配结果</span></pre>
+
+        <h3>5.5 AI配置读取与保存（GET/POST /api/admin/ai_config）<span class="tag-new">V07.5.10新增</span></h3>
+        <pre><span class="cc"># GET 接口：读取配置，Key 脱敏前4后4后返回</span>
+<span class="ck">@app</span>.route(<span class="cs">'/api/admin/ai_config'</span>, methods=[<span class="cs">'GET'</span>])
+<span class="ck">@login_required</span>
+<span class="ck">@super_admin_required</span>   <span class="cc"># 仅 username=admin 且 role=admin 可访问</span>
+<span class="ck">def</span> <span class="cf">get_ai_config_api</span>():
+    cfg = get_ai_config()
+    key_raw = cfg[<span class="cs">"key"</span>]
+    <span class="ck">if</span> key_raw <span class="ck">and</span> len(key_raw) > <span class="cn">8</span>:
+        masked = key_raw[:<span class="cn">4</span>] + <span class="cs">"****"</span> + key_raw[-<span class="cn">4</span>:]  <span class="cc"># 前4后4脱敏</span>
+    <span class="ck">elif</span> key_raw:
+        masked = key_raw[:<span class="cn">2</span>] + <span class="cs">"****"</span> + key_raw[-<span class="cn">2</span>:]  <span class="cc"># 短Key：前2后2</span>
+    <span class="ck">else</span>:
+        masked = <span class="cs">""</span>
+    <span class="ck">return</span> jsonify({
+        <span class="cs">"status"</span>: <span class="cs">"success"</span>,
+        <span class="cs">"url"</span>: cfg[<span class="cs">"url"</span>],
+        <span class="cs">"key"</span>: masked,
+        <span class="cs">"key_exists"</span>: bool(cfg[<span class="cs">"key"</span>]),  <span class="cc"># 告知前端 Key 是否已设置</span>
+        <span class="cs">"model"</span>: cfg[<span class="cs">"model"</span>]
+    })
+
+<span class="cc"># POST 接口：保存配置（使用 INSERT OR REPLACE 幂等写入）</span>
+<span class="ck">@app</span>.route(<span class="cs">'/api/admin/ai_config'</span>, methods=[<span class="cs">'POST'</span>])
+<span class="ck">@login_required</span>
+<span class="ck">@super_admin_required</span>
+<span class="ck">def</span> <span class="cf">set_ai_config_api</span>():
+    data = request.json
+    url = data.get(<span class="cs">"url"</span>, <span class="cs">""</span>).strip()
+    key = data.get(<span class="cs">"key"</span>, <span class="cs">""</span>).strip()   <span class="cc"># 空字符串=不更新 Key</span>
+    model = data.get(<span class="cs">"model"</span>, <span class="cs">""</span>).strip()
+    <span class="ck">if not</span> url <span class="ck">or not</span> model:
+        <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"API地址和模型名称不能为空"</span>})
+    <span class="ck">with</span> get_db_connection() <span class="ck">as</span> conn:
+        conn.execute(<span class="cs">"INSERT OR REPLACE INTO sys_config (key, value) VALUES (?, ?)"</span>, (<span class="cs">"ai_api_url"</span>, url))
+        <span class="ck">if</span> key:
+            conn.execute(<span class="cs">"INSERT OR REPLACE INTO sys_config (key, value) VALUES (?, ?)"</span>, (<span class="cs">"ai_api_key"</span>, key))
+        conn.execute(<span class="cs">"INSERT OR REPLACE INTO sys_config (key, value) VALUES (?, ?)"</span>, (<span class="cs">"ai_model"</span>, model))
+        conn.commit()
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"success"</span>, <span class="cs">"msg"</span>: <span class="cs">"AI配置已保存"</span>})</pre>
+
+        <h3>5.6 AI连接测试（POST /api/admin/ai_config/test）<span class="tag-new">V07.5.10新增</span></h3>
+        <pre><span class="cc"># 测试流程：先保存配置 → 再从数据库读取 → 发起真实 API 调用</span>
+<span class="cc"># 验证内容：① resp 是否为 JSON（防止 URL 填错返回 HTML）② 是否有 choices[0].message.content</span>
+<span class="ck">try</span>:
+    result = resp.json()
+    content = result[<span class="cs">"choices"</span>][<span class="cn">0</span>][<span class="cs">"message"</span>][<span class="cs">"content"</span>]
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"success"</span>, <span class="cs">"msg"</span>: <span class="cs">"✅ 连接成功！API 正常响应（配置已保存）"</span>})
+<span class="ck">except</span> (KeyError, IndexError):
+    <span class="cc"># 返回 JSON 但结构不符（如模型名填错）</span>
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"❌ API 返回格式异常，未找到 choices[0].message.content"</span>})
+<span class="ck">except</span> requests.Timeout:
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"⏱️ 请求超时，请检查 API 地址和网络"</span>})
+<span class="ck">except</span> requests.ConnectionError:
+    <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"🔌 无法连接，请检查 API 地址是否正确"</span>})</pre>
+
+        <h3>5.7 查重检测逻辑（/api/check_duplicate）<span class="tag-new">V07.5.10新增</span></h3>
+        <pre><span class="cc"># 接口入参：</span>
+<span class="cc">#   question: 待检测标题（必填）</span>
+<span class="cc">#   solution: 待检测内容（标题+内容模式时使用）</span>
+<span class="cc">#   threshold: 相似度阈值（0.0~1.0，默认 0.30）</span>
+<span class="cc">#   modes: ["title"] 或 ["title_content"] 或两者都选</span>
+
+<span class="cc"># 核心：使用 difflib.SequenceMatcher 计算文本相似度</span>
+<span class="ck">for</span> mode <span class="ck">in</span> modes:
+    new_text = question <span class="ck">if</span> mode == <span class="cs">"title"</span> <span class="ck">else</span> (question + <span class="cs">" "</span> + solution).strip()
+    <span class="ck">for</span> row <span class="ck">in</span> rows:
+        existing_text = row[<span class="cs">"question"</span>] <span class="ck">if</span> mode == <span class="cs">"title"</span> <span class="ck">else</span> (row[<span class="cs">"question"</span>] + <span class="cs">" "</span> + row[<span class="cs">"solution"</span>])
+        ratio = difflib.SequenceMatcher(<span class="ck">None</span>, new_text, existing_text).ratio()
+        <span class="ck">if</span> ratio >= threshold:
+            result_map[rid] = {<span class="cs">"id"</span>: rid, <span class="cs">"question"</span>: ..., <span class="cs">"solution"</span>: ..., <span class="cs">"similarity"</span>: round(ratio*<span class="cn">100</span>, <span class="cn">1</span>)}
+
+<span class="cc"># 按相似度倒序返回，高危（≥80%）单独计数</span>
+<span class="cc"># 返回：{status, duplicates, high_warning_count, total_found}</span>
+<span class="cc"># 前端：新增知识时自动调用查重，≥80% 弹窗强提示，30%~80% 提示但可继续提交</span></pre>
+
+        <h3>5.8 附件管理流程</h3>
+        <pre><span class="cc"># 新增知识时的附件流程（两步提交）</span>
+<span class="cc"># 第一步：上传文件 → /upload → 返回 {save_name, origin_name, file_ext}</span>
+<span class="cc"># 第二步：保存知识 → /add → 返回 {id}</span>
+<span class="cc"># 第三步：绑定附件 → /bind_attachment（携带 knowledge_id + 文件信息）</span>
+
+<span class="cc"># 附件下载（带Token鉴权）</span>
+<span class="ck">@app</span>.route(<span class="cs">'/download/&lt;save_name&gt;'</span>)
+<span class="ck">@login_required</span>
+<span class="ck">def</span> <span class="cf">download_file</span>(save_name):
+    <span class="cc"># 查询原始文件名，以原名下载</span>
+    row = conn.execute(<span class="cs">"SELECT origin_name FROM attachments WHERE save_name=?"</span>, ...)
+    <span class="ck">return</span> send_from_directory(..., download_name=origin_name)
+
+<span class="cc"># 前端以 Fetch API 携带 token 请求头获取 Blob，再触发下载</span>
+<span class="cc"># 避免 &lt;a href&gt; 直接跳转无法携带 token 的问题</span></pre>
+
+        <h3>5.9 自动备份机制</h3>
+        <pre><span class="cc"># 触发条件：每次 /edit（编辑）或 /delete_permanent（永久删除）后</span>
+<span class="ck">def</span> <span class="cf">auto_backup_database</span>():
+    time_str = datetime.now().strftime(<span class="cs">"%Y%m%d_%H%M%S"</span>)
+    backup_file = os.path.join(BACKUP_DIR, <span class="cs">f"备份_{time_str}.db"</span>)
+    shutil.copyfile(DB_FILE, backup_file)
+    clear_old_backups()   <span class="cc"># 超过10个则删除最旧的</span>
+
+<span class="cc"># MAX_BACKUP_NUM = 10（可在配置区修改）</span></pre>
+    </div>
+
+    <!-- ==================== 6. 前端交互逻辑 ==================== -->
+    <div class="card">
+        <h2>6. 前端交互逻辑（index.html）</h2>
+
+        <h3>6.1 全局状态变量</h3>
+        <pre>let cateOptions = [];       <span class="cc">// 分类列表缓存</span>
+let allRecords = [];        <span class="cc">// 当前页搜索结果</span>
+let totalRecords = 0;       <span class="cc">// 搜索总条数（用于分页）</span>
+let pageSize = 20;          <span class="cc">// 每页条数（可选 10/20/50）</span>
+let currentPage = 1;        <span class="cc">// 当前页码</span>
+let currentRole = "user";   <span class="cc">// 当前用户角色</span>
+let currentUsername = "";   <span class="cc">// 当前用户名</span>
+let aiConfig = {};           <span class="cc">// AI 配置缓存（V07.5.10新增）</span></pre>
+
+        <h3>6.2 认证流程（localStorage）</h3>
+        <pre><span class="cc">// 登录后存入 localStorage</span>
+localStorage.setItem(<span class="cs">"kb_token"</span>, data.token);
+localStorage.setItem(<span class="cs">"kb_username"</span>, data.username);
+localStorage.setItem(<span class="cs">"kb_role"</span>, data.role);
+localStorage.setItem(<span class="cs">"kb_last_user"</span>, u);          <span class="cc">// 永远记住账号</span>
+
+<span class="cc">// 记住密码时（勾选）</span>
+localStorage.setItem(<span class="cs">"kb_save_pwd"</span>, btoa(p));      <span class="cc">// Base64 编码存储</span>
+localStorage.setItem(<span class="cs">"kb_remember_pwd"</span>, <span class="cs">"1"</span>);
+
+<span class="cc">// 每次请求携带 token</span>
+<span class="ck">function</span> <span class="cf">getHeaders</span>() {
+    <span class="ck">return</span> { <span class="cs">"Content-Type"</span>: <span class="cs">"application/json"</span>, <span class="cs">"token"</span>: getToken() };
+}</pre>
+
+        <h3>6.3 搜索与分页</h3>
+        <pre><span class="cc">// 搜索函数（search()）执行逻辑：</span>
+<span class="cc">// 1. 读取关键词、分类、日期范围、当前页</span>
+<span class="cc">// 2. POST /search → 返回 {records, total}（含 is_important 字段 V07.5.10）</span>
+<span class="cc">// 3. renderList() 渲染结果列表（含星标图标渲染 V07.5.10）</span>
+<span class="cc">// 4. renderPagination() 渲染分页控件</span>
+<span class="cc">// 5. refreshStat() 更新统计数字</span>
+
+<span class="cc">// 星标筛选 UI（V07.5.10新增）</span>
+<span class="cc">// - 搜索栏旁显示"⭐仅看星标"勾选框</span>
+<span class="cc">// - 勾选时 showImportant=true，提交到 /search 接口</span></pre>
+
+        <h3>6.4 智能搜索助手面板</h3>
+        <pre><span class="cc">// 两步搜索策略（非阻塞）：</span>
+<span class="ck">async function</span> <span class="cf">doAiHelperSearch</span>(keyword) {
+    <span class="cc">// 第一步：关键词搜索（快，立即渲染）</span>
+    let res = <span class="ck">await</span> fetch(<span class="cs">"/search"</span>, { ... });
+    renderResults(res.records);
+
+    <span class="cc">// 第二步：异步 AI 摘要（慢，追加到顶部）</span>
+    let res2 = <span class="ck">await</span> fetch(<span class="cs">"/api/semantic_search"</span>, { ... });
+    <span class="ck">if</span> (res2.answer) showAIAnswer(res2.answer);
+
+    <span class="cc">// 输入追赶逻辑：如果搜索期间用户有新输入，完成后再执行一次</span>
+    <span class="ck">if</span> (keyword !== aiHelperLastQ) doAiHelperSearch(aiHelperLastQ);
+}</pre>
+
+        <h3>6.5 AI录入面板</h3>
+        <pre><span class="cc">// 触发：点击"AI智能解析并回填表单"按钮</span>
+<span class="ck">async function</span> <span class="cf">aiParse</span>() {
+    <span class="cc">// 1. 按钮置灰防重复</span>
+    btn.disabled = true; btn.innerText = <span class="cs">"⏳ AI解析中..."</span>;
+    <span class="cc">// 2. POST /api/ai_parse，携带文本</span>
+    let data = <span class="ck">await</span> fetch(<span class="cs">"/api/ai_parse"</span>, {body: {text}});
+    <span class="cc">// 3. 成功时自动回填四个表单字段</span>
+    document.getElementById(<span class="cs">"newCate"</span>).value = data.data.category;
+    document.getElementById(<span class="cs">"submitter"</span>).value = data.data.submitter;
+    document.getElementById(<span class="cs">"question"</span>).value = data.data.question;
+    document.getElementById(<span class="cs">"solution"</span>).value = data.data.solution;
+    <span class="cc">// 4. 提示用户核对后手动提交</span>
+    aiMsg.innerText = <span class="cs">"✅ 解析完成，已自动回填，请核对后手动提交！"</span>;
+}</pre>
+
+        <h3>6.6 AI配置管理面板 <span class="tag-new">V07.5.10新增（仅超级管理员 admin）</span></h3>
+        <pre><span class="cc">// 系统设置弹窗（settingsModal）内的 AI配置 手风琴区块（accAi）</span>
+<span class="cc">// 打开设置弹窗时，若当前角色为 admin，自动加载 AI 配置到表单</span>
+<span class="ck">async function</span> <span class="cf">openSettingsModal</span>() {
+    openModal(<span class="cs">'settingsModal'</span>);
+    <span class="ck">if</span> (currentRole === <span class="cs">"admin"</span>) {
+        <span class="cc">// 加载 AI 配置（GET /api/admin/ai_config）</span>
+        let res = <span class="ck">await</span> fetch(<span class="cs">"/api/admin/ai_config"</span>, { headers: getHeaders() });
+        let data = <span class="ck">await</span> res.json();
+        <span class="cc">// data.key 已脱敏（前4后4），data.key_exists 表示Key是否已设置</span>
+        document.getElementById(<span class="cs">"aiCfgUrl"</span>).value = data.url;
+        document.getElementById(<span class="cs">"aiCfgModel"</span>).value = data.model;
+        document.getElementById(<span class="cs">"aiKeyHint"</span>).innerText = 
+            data.key_exists ? <span class="cs">`当前 Key：${data.key}`</span> : <span class="cs">"（未设置）"</span>;
+    }
+}
+
+<span class="cc">// 保存 AI 配置（POST /api/admin/ai_config）</span>
+<span class="ck">async function</span> <span class="cf">saveAiConfig</span>() {
+    let url = document.getElementById(<span class="cs">"aiCfgUrl"</span>).value.trim();
+    let key = document.getElementById(<span class="cs">"aiCfgKey"</span>).value.trim();  <span class="cc">// 留空=不更新</span>
+    let model = document.getElementById(<span class="cs">"aiCfgModel"</span>).value.trim();
+    let res = <span class="ck">await</span> fetch(<span class="cs">"/api/admin/ai_config"</span>, {
+        method: <span class="cs">'POST'</span>,
+        headers: getHeaders(),
+        body: JSON.stringify({ url, key, model })
+    });
+    let result = <span class="ck">await</span> res.json();
+    document.getElementById(<span class="cs">"aiConfigMsg"</span>).innerText = 
+        result.status === <span class="cs">"success"</span> ? <span class="cs">"✅ " + result.msg</span> : <span class="cs">"❌ " + result.msg</span>;
+}
+
+<span class="cc">// 测试 AI 连接（POST /api/admin/ai_config/test）</span>
+<span class="ck">async function</span> <span class="cf">testAiConnection</span>() {
+    let url = document.getElementById(<span class="cs">"aiCfgUrl"</span>).value.trim();
+    let key = document.getElementById(<span class="cs">"aiCfgKey"</span>).value.trim();
+    let model = document.getElementById(<span class="cs">"aiCfgModel"</span>).value.trim();
+    let res = <span class="ck">await</span> fetch(<span class="cs">"/api/admin/ai_config/test"</span>, {
+        method: <span class="cs">'POST'</span>, headers: getHeaders(),
+        body: JSON.stringify({ url, key, model })
+    });
+    let result = <span class="ck">await</span> res.json();
+    document.getElementById(<span class="cs">"aiConfigMsg"</span>).innerText = 
+        result.status === <span class="cs">"success"</span> ? <span class="cs">"✅ " + result.msg</span> : <span class="cs">"❌ " + result.msg</span>;
+}</pre>
+
+        <h3>6.7 星标交互 <span class="tag-new">V07.5.10新增</span></h3>
+        <pre><span class="cc">// 每条记录右侧显示 ⭐ 按钮（所有登录用户均可操作）</span>
+<span class="cc">// 路由：POST /api/toggle_star/{id}（id 为路径参数，非请求体）</span>
+<span class="ck">async function</span> <span class="cf">toggleStar</span>(recordId) {
+    let res = <span class="ck">await</span> fetch(<span class="cs">`/api/toggle_star/${recordId}`</span>, {
+        method: <span class="cs">'POST'</span>,
+        headers: getHeaders()
+    });
+    let data = <span class="ck">await</span> res.json();
+    <span class="ck">if</span> (data.status === <span class="cs">"success"</span>) {
+        <span class="cc">// 更新图标状态（⭐亮色/☆暗色切换）</span>
+        updateStarIcon(recordId, data.is_important);
+    }
+}
+
+<span class="cc">// 搜索结果返回后，前端对 allRecords 按 is_important 倒序排序</span>
+<span class="cc">// → 星标记录（is_important=1）排在最前，普通记录跟后</span>
+allRecords.sort((a, b) => (b.is_important || 0) - (a.is_important || 0));
+
+<span class="cc">// 星标状态在所有用户间共享（team-wide 团队重要知识标记）</span></pre>
+    </div>
+
+    <!-- ==================== 7. AI集成配置 ==================== -->
+    <div class="card">
+        <h2>7. AI集成配置</h2>
+
+        <h3>V07.5.10 配置变化：从硬编码迁移至 sys_config 键值表</h3>
+        <div class="diff-add">
+            <strong>原方案（V07.5.7/V07.5.8）：</strong>AI配置写死在 app.py 顶部常量（<code>BAILIAN_API_KEY</code>、<code>BAILIAN_MODEL</code>），修改需重启服务、编辑代码。<br>
+            <strong>增AI配置版（V07.5.10）：</strong>配置存入 <code>sys_config</code> 键值表（3条记录：<code>ai_api_url</code> / <code>ai_api_key</code> / <code>ai_model</code>），admin 通过前端 UI 实时修改，无需重启，Key 仅在返回前端时脱敏（前4后4），不使用加密算法。
+        </div>
+
+        <h3>全局常量（app.py 顶部，默认值用于首次初始化）</h3>
+        <pre>BAILIAN_API_URL = <span class="cs">"https://api.deepseek.com/v1/chat/completions"</span>
+BAILIAN_API_KEY = <span class="cs">"sk-..."</span>   <span class="cc"># 仅作为 sys_config 的 INSERT OR IGNORE 初始默认值</span>
+BAILIAN_MODEL = <span class="cs">"deepseek-chat"</span>
+<span class="cc"># 运行时所有 AI 调用均从 sys_config 表读取最新配置，常量不再直接使用</span></pre>
+
+        <h3>AI调用公共参数（从 sys_config 键值表读取）</h3>
+        <table>
+            <tr><th>参数</th><th>AI录入</th><th>语义搜索摘要</th></tr>
+            <tr><td>url</td><td>sys_config[ai_api_url]</td><td>sys_config[ai_api_url]</td></tr>
+            <tr><td>key</td><td>sys_config[ai_api_key]（明文）</td><td>sys_config[ai_api_key]（明文）</td></tr>
+            <tr><td>model</td><td>sys_config[ai_model]（默认 deepseek-chat）</td><td>sys_config[ai_model]</td></tr>
+            <tr><td>temperature</td><td>0.1（固定）</td><td>0.1（固定）</td></tr>
+            <tr><td>max_tokens</td><td>1024</td><td>1024</td></tr>
+            <tr><td>timeout</td><td>30s</td><td>15s</td></tr>
+        </table>
+        <div class="note">⚠️ sys_config[ai_api_key] 为空字符串时，AI功能自动降级：AI录入接口返回"请联系管理员配置API Key"的错误提示；语义搜索仍执行关键词召回，但 answer 字段返回空字符串，系统其他功能不受影响。</div>
+    </div>
+
+    <!-- ==================== 8. 版本对比与升级要点 ==================== -->
+    <div class="card">
+        <h2>8. 版本对比与升级要点</h2>
+        <table>
+            <tr><th>对比项</th><th>V07.5.7 / V07.5.8</th><th>V07.5.10 增AI配置版</th></tr>
+            <tr><td>AI配置方式</td><td>硬编码常量（app.py 顶部）</td><td>sys_config 键值表（3条记录）+ 前端 UI</td></tr>
+            <tr><td>API Key 存储</td><td>明文（代码中可见）</td><td>明文存入数据库，<strong>前端返回时前4后4脱敏</strong>（如 sk-ab****cdef）</td></tr>
+            <tr><td>AI配置界面</td><td>无</td><td>admin 专属配置面板（系统设置弹窗内 AI 手风琴区块）</td></tr>
+            <tr><td>AI配置接口</td><td>无</td><td>GET/POST <code>/api/admin/ai_config</code>（仅超级管理员 username=admin）</td></tr>
+            <tr><td>AI配置测试</td><td>无</td><td>POST <code>/api/admin/ai_config/test</code>，先保存后测试，校验完整响应结构</td></tr>
+            <tr><td>星标功能</td><td>无</td><td>新增 is_important 字段 + <code>/api/toggle_star/&lt;id&gt;</code> 接口 + 前端星标排序</td></tr>
+            <tr><td>查重功能</td><td>无</td><td>新增 <code>/api/check_duplicate</code>，difflib 相似度算法，支持仅标题/标题+内容双模式</td></tr>
+            <tr><td>提示词管理</td><td>硬编码 system_prompt</td><td>硬编码内置（当前版本，可后续扩展为可配置）</td></tr>
+            <tr><td>AI模型选择</td><td>写死 deepseek-chat</td><td>支持管理员在配置面板自由切换（配置存库，重启即生效）</td></tr>
+            <tr><td>AI降级策略</td><td>Key 为空时报错</td><td>sys_config[ai_api_key] 为空时禁用AI，保留全部基础功能</td></tr>
+            <tr><td>前端权限</td><td>仅 role 差异</td><td>新增 super_admin_required（username=admin）专属 AI配置入口</td></tr>
+        </table>
+        <h3>升级注意事项</h3>
+        <ul>
+            <li>数据库字段自动兼容：<code>ALTER TABLE IF NOT EXISTS</code> 确保老数据库平滑升级，无需手动建表</li>
+            <li>历史知识记录 <code>is_important</code> 默认值为 0，不影响现有数据</li>
+            <li>原硬编码常量作为 ai_config 表初始化默认值，不影响现有部署</li>
+            <li>新增 <code>toggle_important</code>、<code>/api/ai-config</code> 系列接口，需更新 app.py 后端代码</li>
+            <li>新增 AI配置弹窗 UI，需同步更新 index.html 前端代码</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.10 智能款（增AI配置版）具体方案 · 2026年5月14日
+    </div>
+</div>
+</body>
+</html>

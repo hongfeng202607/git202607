@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.10 具体方案</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; line-height: 1.8; }
+        .wrap { max-width: 1280px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 28px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 20px 0 8px; }
+        .card h4 { color: #333; font-size: 14px; margin: 12px 0 6px; font-weight: bold; }
+        .card p { color: #333; font-size: 14px; margin-bottom: 8px; line-height: 1.8; }
+        .card ul { padding-left: 24px; color: #333; font-size: 14px; }
+        .card li { margin-bottom: 6px; line-height: 1.8; }
+        pre { background: #1a1a2e; color: #e0e0f0; padding: 18px; border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.7; margin: 12px 0; font-family: Consolas, 'Courier New', monospace; }
+        .ck { color: #569cd6; } /* keyword */
+        .cs { color: #ce9178; } /* string */
+        .cc { color: #6a9955; } /* comment */
+        .cf { color: #dcdcaa; } /* function */
+        .cn { color: #b5cea8; } /* number */
+        .cd { color: #9cdcfe; } /* decorator/var */
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        .tag-api { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        .tag-db  { background: #f53f3f; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 6px; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; color: #c7254e; }
+        .method-get  { background: #00b42a; color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 3px; font-family: monospace; }
+        .method-post { background: #165DFF; color: #fff; font-size: 12px; padding: 1px 7px; border-radius: 3px; font-family: monospace; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        .section-anchor { display: block; height: 0; overflow: hidden; }
+        .note { background: #fffbe6; border-left: 4px solid #faad14; padding: 10px 14px; border-radius: 4px; font-size: 13px; color: #666; margin: 10px 0; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🔧 智行知识库 V07.5.10 具体方案</h1>
+    <div class="subtitle">系统架构 · 数据库设计 · 接口逻辑 · 前端交互 · 权限控制 · AI集成 · 完整源码说明</div>
+
+    <!-- ==================== 1. 系统架构 ==================== -->
+    <div class="card">
+        <h2>1. 系统架构概览</h2>
+        <p>智行知识库 V07.5.10 采用<strong>单文件前后端分离架构</strong>：前端单页 HTML + Vanilla JavaScript，后端 Flask + SQLite，AI 能力通过阿里云百炼 API 在线调用。</p>
+        <table>
+            <tr><th>层级</th><th>技术栈</th><th>说明</th></tr>
+            <tr><td>前端</td><td>HTML5 + CSS3 + Vanilla JS</td><td>单文件 <code>index.html</code>，无框架依赖，Fetch API 通信</td></tr>
+            <tr><td>后端</td><td>Flask 3.x（Python 3.12）</td><td><code>app.py</code>，提供 RESTful 接口，静态文件服务附件目录</td></tr>
+            <tr><td>数据库</td><td>SQLite 3</td><td><code>运维记录.db</code>，轻量文件数据库，程序启动时自动建表</td></tr>
+            <tr><td>认证</td><td>Token（<code>secrets.token_hex(32)</code>）</td><td>登录返回64字符Token，有效期7天，存入 <code>user_tokens</code> 表</td></tr>
+            <tr><td>附件存储</td><td>本地磁盘</td><td><code>uploads/</code> 目录，文件名 UUID 重命名，原始名存入数据库</td></tr>
+            <tr><td>AI接口</td><td>阿里云百炼 DashScope</td><td>模型 <code>qwen3-max</code>，兼容 OpenAI 格式，用于智能录入和语义搜索摘要</td></tr>
+            <tr><td>日志</td><td>Python logging（RotatingFileHandler）</td><td><code>server.log</code>，最大10MB × 3备份，自定义 <code>op_log()</code> 记录操作事件</td></tr>
+        </table>
+
+        <h3>完整请求链路</h3>
+        <pre>用户浏览器
+  ↓ Fetch API（携带 token 请求头）
+Flask 路由层
+  ↓ @login_required 装饰器（验证 Token 有效性、用户状态）
+  ↓ @admin_required 装饰器（部分路由额外校验管理员角色）
+业务逻辑层
+  ↓ SQLite 数据库读写
+  ↓（AI 相关接口）HTTP POST → 阿里云百炼 API
+JSON 响应返回前端
+  ↓ 前端 JS 渲染 DOM</pre>
+
+        <h3>启动流程</h3>
+        <pre><span class="cc"># run.bat 或直接执行</span>
+<span class="ck">if</span> __name__ == <span class="cs">'__main__'</span>:
+    get_db_connection()       <span class="cc"># 初始化数据库，自动建表</span>
+    init_admin()              <span class="cc"># 初始化 admin 账号（不存在则创建）</span>
+    init_database_data()      <span class="cc"># 初始化默认分类</span>
+    auto_import_excel()       <span class="cc"># 自动导入 运维记录.xlsx（仅首次，数据库为空时）</span>
+    app.run(host=<span class="cs">"0.0.0.0"</span>, port=<span class="cn">8901</span>, debug=<span class="ck">True</span>)</pre>
+
+        <h3>目录结构</h3>
+        <pre>V07.5.10智能款/
+├── app.py              <span class="cc"># 后端主程序（Flask）</span>
+├── index.html          <span class="cc"># 前端单页应用</span>
+├── 运维记录.db          <span class="cc"># SQLite 数据库（自动生成）</span>
+├── 运维记录.xlsx        <span class="cc"># 初始数据导入来源（可选）</span>
+├── uploads/            <span class="cc"># 附件存储目录（UUID命名）</span>
+├── 备份/               <span class="cc"># 自动备份目录（最多保留10个.db）</span>
+└── server.log          <span class="cc"># 操作日志</span></pre>
+    </div>
+
+    <!-- ==================== 2. 数据库设计 ==================== -->
+    <div class="card">
+        <h2>2. 数据库设计 <span class="tag-db">SQLite</span></h2>
+
+        <h3>2.1 知识记录表 <code>operation_records</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK AUTOINCREMENT</td><td>主键，自增ID</td></tr>
+            <tr><td>category</td><td>TEXT NOT NULL</td><td>分类名称</td></tr>
+            <tr><td>submitter</td><td>TEXT</td><td>创建人（允许空）</td></tr>
+            <tr><td>question</td><td>TEXT NOT NULL</td><td>标题/问题描述</td></tr>
+            <tr><td>solution</td><td>TEXT NOT NULL</td><td>核心内容/处理方法</td></tr>
+            <tr><td>remark</td><td>TEXT</td><td>补充说明（可空）</td></tr>
+            <tr><td>record_time</td><td>TEXT NOT NULL</td><td>记录时间，格式：YYYY年MM月DD日 HH时MM分SS秒</td></tr>
+            <tr><td>recycle_status</td><td>TEXT DEFAULT '正常'</td><td>'正常' 或 '回收站'（软删除标记）</td></tr>
+            <tr><td>attachments</td><td>TEXT DEFAULT ''</td><td>冗余字段（实际附件存 attachments 表）</td></tr>
+        </table>
+
+        <h3>2.2 用户表 <code>users</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>username</td><td>TEXT UNIQUE NOT NULL</td><td>账号（唯一）</td></tr>
+            <tr><td>password</td><td>TEXT NOT NULL</td><td>SHA-256哈希后的密码</td></tr>
+            <tr><td>role</td><td>TEXT DEFAULT 'user'</td><td>角色：<code>admin</code> / <code>editor</code> / <code>user</code></td></tr>
+            <tr><td>status</td><td>INTEGER DEFAULT 1</td><td>状态：1=启用，0=禁用</td></tr>
+            <tr><td>create_time</td><td>TEXT</td><td>创建时间</td></tr>
+        </table>
+
+        <h3>2.3 登录Token表 <code>user_tokens</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>username</td><td>TEXT NOT NULL</td><td>对应账号</td></tr>
+            <tr><td>token</td><td>TEXT NOT NULL</td><td>64字符随机Token</td></tr>
+            <tr><td>expire_time</td><td>TEXT NOT NULL</td><td>过期时间，格式：YYYY-MM-DD HH:MM:SS</td></tr>
+        </table>
+
+        <h3>2.4 分类配置表 <code>category_config</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键（控制排列顺序）</td></tr>
+            <tr><td>name</td><td>TEXT NOT NULL UNIQUE</td><td>分类名称（唯一）</td></tr>
+        </table>
+
+        <h3>2.5 搜索历史表 <code>search_history</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>keyword</td><td>TEXT UNIQUE</td><td>搜索关键词（唯一）</td></tr>
+            <tr><td>count</td><td>INTEGER DEFAULT 1</td><td>搜索次数</td></tr>
+            <tr><td>last_time</td><td>TEXT</td><td>最后搜索时间</td></tr>
+        </table>
+
+        <h3>2.6 附件表 <code>attachments</code></h3>
+        <table>
+            <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+            <tr><td>id</td><td>INTEGER PK</td><td>主键</td></tr>
+            <tr><td>knowledge_id</td><td>INTEGER NOT NULL</td><td>关联的知识记录ID</td></tr>
+            <tr><td>origin_name</td><td>TEXT NOT NULL</td><td>原始文件名</td></tr>
+            <tr><td>save_name</td><td>TEXT NOT NULL</td><td>磁盘存储名（UUID格式）</td></tr>
+            <tr><td>file_ext</td><td>TEXT</td><td>文件扩展名</td></tr>
+            <tr><td>create_time</td><td>TEXT NOT NULL</td><td>上传时间</td></tr>
+        </table>
+
+        <h3>数据库初始化逻辑（<code>get_db_connection()</code>）</h3>
+        <pre><span class="ck">def</span> <span class="cf">get_db_connection</span>():
+    conn = sqlite3.connect(DB_FILE)
+    conn.row_factory = sqlite3.Row
+    <span class="cc"># 使用 CREATE TABLE IF NOT EXISTS，幂等安全，每次连接都执行</span>
+    conn.execute(<span class="cs">'''CREATE TABLE IF NOT EXISTS operation_records (...)'''</span>)
+    conn.execute(<span class="cs">'''CREATE TABLE IF NOT EXISTS users (...)'''</span>)
+    conn.execute(<span class="cs">'''CREATE TABLE IF NOT EXISTS user_tokens (...)'''</span>)
+    conn.execute(<span class="cs">'''CREATE TABLE IF NOT EXISTS category_config (...)'''</span>)
+    conn.execute(<span class="cs">'''CREATE TABLE IF NOT EXISTS search_history (...)'''</span>)
+    conn.execute(<span class="cs">'''CREATE TABLE IF NOT EXISTS attachments (...)'''</span>)
+    conn.commit()
+    <span class="ck">return</span> conn</pre>
+    </div>
+
+    <!-- ==================== 3. 后端接口 ==================== -->
+    <div class="card">
+        <h2>3. 后端接口一览 <span class="tag-api">RESTful</span></h2>
+
+        <h3>3.1 认证接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/login</td><td>无需登录</td><td>账号密码验证，返回 Token + 角色</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/logout</td><td>已登录</td><td>删除当前 Token，退出登录</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/reset_pwd</td><td>已登录</td><td>修改当前用户密码</td></tr>
+        </table>
+
+        <h3>3.2 账号管理接口（仅管理员）</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/user/list</td><td>获取所有账号列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/add</td><td>新增账号</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/reset</td><td>重置指定账号密码为123456</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/status</td><td>启用/禁用账号</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/user/delete</td><td>删除账号（同时踢下线）</td></tr>
+        </table>
+
+        <h3>3.3 知识管理接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/search</td><td>已登录</td><td>分词搜索 + 分页 + 分类+日期筛选</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/add</td><td>已登录</td><td>新增知识记录</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/edit</td><td>已登录</td><td>编辑知识记录，自动触发备份</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/del</td><td>管理员</td><td>软删除（移入回收站）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/get_recycle</td><td>已登录</td><td>获取回收站列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/restore_recycle</td><td>已登录</td><td>从回收站恢复</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/delete_permanent</td><td>管理员</td><td>永久删除（含附件文件清理）</td></tr>
+        </table>
+
+        <h3>3.4 分类接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>权限</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/get_cate</td><td>已登录</td><td>获取分类列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/save_cate</td><td>已登录</td><td>保存分类配置（编辑员不可减少分类）</td></tr>
+        </table>
+
+        <h3>3.5 附件接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/upload</td><td>上传文件，返回 save_name + origin_name + file_ext</td></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/download/&lt;save_name&gt;</td><td>带Token鉴权下载，返回原始文件名</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/bind_attachment</td><td>绑定已上传文件到指定知识ID</td></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/get_attachments</td><td>获取指定知识ID的附件列表</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/del_attachment</td><td>删除附件（物理删除文件+记录）</td></tr>
+        </table>
+
+        <h3>3.6 辅助接口</h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-get">GET</span></td><td>/api/suggest</td><td>搜索建议（问题标题模糊匹配，最多6条）</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/log_search</td><td>记录搜索历史（关键词 + 计数）</td></tr>
+        </table>
+
+        <h3>3.7 AI接口 <span class="tag-new">V07.5.10新增</span></h3>
+        <table>
+            <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/ai_parse</td><td>AI智能录入：解析文本，返回分类/创建人/标题/内容</td></tr>
+            <tr><td><span class="method-post">POST</span></td><td>/api/semantic_search</td><td>语义搜索：分词召回 + AI摘要回答</td></tr>
+        </table>
+    </div>
+
+    <!-- ==================== 4. 权限控制 ==================== -->
+    <div class="card">
+        <h2>4. 权限控制体系</h2>
+
+        <h3>4.1 三级角色权限矩阵</h3>
+        <table>
+            <tr><th>功能操作</th><th>admin（管理员）</th><th>editor（编辑员）</th><th>user（普通用户）</th></tr>
+            <tr><td>查看知识</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>下载附件</td><td>✅</td><td>✅</td><td>✅</td></tr>
+            <tr><td>新增知识</td><td>✅</td><td>✅</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>AI智能录入</td><td>✅</td><td>✅</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>编辑知识</td><td>✅</td><td>✅</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>删除至回收站</td><td>✅</td><td>❌（按钮置灰）</td><td>❌（按钮置灰）</td></tr>
+            <tr><td>查看回收站</td><td>✅</td><td>✅</td><td>❌（按钮隐藏）</td></tr>
+            <tr><td>恢复回收站记录</td><td>✅</td><td>✅</td><td>❌</td></tr>
+            <tr><td>永久删除</td><td>✅</td><td>❌（按钮置灰）</td><td>❌</td></tr>
+            <tr><td>分类管理（新增/改名）</td><td>✅</td><td>✅（禁止减少）</td><td>❌</td></tr>
+            <tr><td>分类管理（删除分类）</td><td>✅</td><td>❌（后端拒绝）</td><td>❌</td></tr>
+            <tr><td>账号管理</td><td>✅</td><td>❌</td><td>❌</td></tr>
+            <tr><td>修改自己密码</td><td>✅</td><td>✅</td><td>✅</td></tr>
+        </table>
+
+        <h3>4.2 后端装饰器实现</h3>
+        <pre><span class="cc"># 登录校验装饰器（所有接口均需）</span>
+<span class="ck">def</span> <span class="cf">login_required</span>(f):
+    @functools.wraps(f)
+    <span class="ck">def</span> <span class="cf">wrapper</span>(*args, **kwargs):
+        token = request.headers.get(<span class="cs">"token"</span>)
+        <span class="ck">if not</span> token:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"请先登录"</span>}), <span class="cn">401</span>
+
+        conn = get_db_connection()
+        now = datetime.now().strftime(<span class="cs">"%Y-%m-%d %H:%M:%S"</span>)
+        <span class="cc"># 查询 token 且未过期</span>
+        user = conn.execute(
+            <span class="cs">"SELECT * FROM user_tokens WHERE token=? AND expire_time > ?"</span>,
+            (token, now)
+        ).fetchone()
+
+        <span class="ck">if not</span> user:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"登录已过期"</span>}), <span class="cn">401</span>
+
+        u = conn.execute(<span class="cs">"SELECT * FROM users WHERE username=?"</span>, (user[<span class="cs">"username"</span>],)).fetchone()
+        <span class="ck">if not</span> u <span class="ck">or</span> u[<span class="cs">"status"</span>] != <span class="cn">1</span>:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"账号已禁用"</span>}), <span class="cn">401</span>
+
+        g.user = u   <span class="cc"># 将用户信息挂到 Flask g 上下文</span>
+        <span class="ck">return</span> f(*args, **kwargs)
+    <span class="ck">return</span> wrapper
+
+<span class="cc"># 管理员权限装饰器（需配合 @login_required 使用）</span>
+<span class="ck">def</span> <span class="cf">admin_required</span>(f):
+    @functools.wraps(f)
+    <span class="ck">def</span> <span class="cf">wrapper</span>(*args, **kwargs):
+        <span class="ck">if</span> g.user[<span class="cs">"role"</span>] != <span class="cs">"admin"</span>:
+            <span class="ck">return</span> jsonify({<span class="cs">"status"</span>: <span class="cs">"error"</span>, <span class="cs">"msg"</span>: <span class="cs">"无管理员权限"</span>}), <span class="cn">403</span>
+        <span class="ck">return</span> f(*args, **kwargs)
+    <span class="ck">return</span> wrapper</pre>
+
+        <h3>4.3 前端权限控制（index.html）</h3>
+        <pre><span class="cc">// checkLogin() 执行后，根据 role 设置 CSS 类</span>
+<span class="ck">if</span> (role === <span class="cs">"admin"</span>) {
+    <span class="cc">// 全部权限，显示账号管理、回收站等按钮</span>
+} <span class="ck">else if</span> (role === <span class="cs">"editor"</span>) {
+    document.body.classList.add(<span class="cs">"role-editor"</span>);
+    <span class="cc">// 编辑员：回收站可见，账号管理隐藏</span>
+    <span class="cc">// role-editor 类通过 CSS 选择器将删除类按钮置灰</span>
+} <span class="ck">else</span> {
+    document.body.classList.add(<span class="cs">"role-user"</span>);
+    <span class="cc">// role-user 类将全部操作按钮置灰（opacity 0.45 + pointer-events none）</span>
+}
+
+<span class="cc">/* CSS 实现 */</span>
+.role-user .item-btn-group button,
+.role-user .add-card button,
+.role-user #aiParseBtn {
+    opacity: <span class="cn">0.45</span>;
+    pointer-events: none;
+}
+.role-editor .btn-del:not(.attach-del):not(.btn-close),
+.role-editor .permanent-del-btn {
+    opacity: <span class="cn">0.45</span> !important;
+    pointer-events: none !important;
+}</pre>
+    </div>
+
+    <!-- ==================== 5. 核心业务逻辑 ==================== -->
+    <div class="card">
+        <h2>5. 核心业务逻辑详解</h2>
+
+        <h3>5.1 分词搜索算法（/search + /api/semantic_search 共用）</h3>
+        <p>为解决中文无空格分隔的搜索问题，采用以下分词策略：</p>
+        <pre><span class="cc"># 1. 先按标点/空白分割</span>
+raw_words = re.split(<span class="cs">r'[\s,，。、；：！？\t\n\r]+'</span>, query)
+
+<span class="cc"># 2. 提取 ≥2字的词</span>
+<span class="cc"># 3. 对超过4字的连续串，取2~4字滑动窗口（覆盖子词）</span>
+<span class="ck">for</span> w <span class="ck">in</span> raw_words:
+    <span class="ck">if</span> len(w) >= <span class="cn">2</span>: words.append(w)
+    <span class="ck">if</span> len(w) > <span class="cn">4</span>:
+        <span class="ck">for</span> i <span class="ck">in</span> range(len(w) - <span class="cn">1</span>):
+            <span class="ck">for</span> j <span class="ck">in</span> [<span class="cn">2</span>, <span class="cn">3</span>]:
+                <span class="ck">if</span> i + j <= len(w):
+                    kw = w[i:i+j]
+                    <span class="ck">if</span> kw <span class="ck">not in</span> words: words.append(kw)
+
+<span class="cc"># 4. 每个关键词对 question/solution/remark/submitter 做 LIKE 匹配</span>
+<span class="cc"># 5. 多个词之间 OR 连接（命中任意一个词即可召回）</span>
+<span class="cc"># 示例：搜索"域控账号" → 拆分 → ["域控","控账","账号"] → OR 匹配</span>
+
+<span class="cc"># LIKE 转义处理（防 SQL 特殊字符）</span>
+esc = w.replace(<span class="cs">"\\"</span>, <span class="cs">"\\\\"</span>).replace(<span class="cs">"%"</span>, <span class="cs">"\\%"</span>).replace(<span class="cs">"_"</span>, <span class="cs">"\\_"</span>)
+conditions.append(<span class="cs">"(question LIKE ? ESCAPE '\\' OR solution LIKE ? ...)"</span>)</pre>
+
+        <h3>5.2 AI智能录入逻辑（/api/ai_parse）</h3>
+        <pre><span class="cc"># 系统提示词设计要点：</span>
+<span class="cc"># - 明确列出系统分类列表，强制 AI 从中选择</span>
+<span class="cc"># - 指定输出格式为纯 JSON（无 markdown）</span>
+<span class="cc"># - temperature=0.1，降低创造性，提高结构一致性</span>
+
+system_prompt = <span class="cs">f"""你是一个运维知识库信息提取助手...
+必须从以下系统分类列表中选最匹配的一项：
+{json.dumps(categories, ensure_ascii=False)}
+只返回以下纯JSON，不要任何多余文字：
+{{"knowledge_category": "...", "creator": "...", "title": "...", "content": "..."}}"""</span>
+
+<span class="cc"># 二次校验兜底逻辑</span>
+<span class="ck">if not</span> category <span class="ck">or</span> category <span class="ck">not in</span> categories:
+    category = <span class="cs">"默认分类"</span>
+<span class="ck">if not</span> creator:
+    creator = g.user[<span class="cs">"username"</span>]   <span class="cc"># 回填当前登录人</span>
+<span class="ck">if</span> len(title) > <span class="cn">100</span>:
+    title = title[:<span class="cn">97</span>] + <span class="cs">"..."</span>       <span class="cc"># 标题过长截断</span></pre>
+
+        <h3>5.3 语义搜索接口（/api/semantic_search）</h3>
+        <pre><span class="cc"># 流程：</span>
+<span class="cc"># 1. 使用与 /search 相同的分词算法，召回最多40条候选</span>
+<span class="cc"># 2. 无候选直接返回空，不调 AI</span>
+<span class="cc"># 3. 有候选则取前8条，构造 AI 提示词</span>
+
+candidate_text = <span class="cs">""</span>
+<span class="ck">for</span> i, c <span class="ck">in</span> enumerate(candidates[:<span class="cn">8</span>]):
+    summary = (c[<span class="cs">'solution'</span>] <span class="ck">or</span> <span class="cs">''</span>)[:<span class="cn">150</span>].replace(<span class="cs">'\n'</span>, <span class="cs">' '</span>)
+    candidate_text += <span class="cs">f"[{i+1}] {c['question']} | {summary}\n"</span>
+
+system_prompt = <span class="cs">"你是一个企业IT运维助手。根据下面知识库记录直接回答用户问题，50字内，简洁明了。"</span>
+
+<span class="cc"># AI 回答通过前端 /api/semantic_search 返回，由智能助手面板展示在搜索结果顶部</span></pre>
+
+        <h3>5.4 附件管理流程</h3>
+        <pre><span class="cc"># 新增知识时的附件流程（两步提交）</span>
+<span class="cc"># 第一步：上传文件 → /upload → 返回 {save_name, origin_name, file_ext}</span>
+<span class="cc"># 第二步：保存知识 → /add → 返回 {id}</span>
+<span class="cc"># 第三步：绑定附件 → /bind_attachment（携带 knowledge_id + 文件信息）</span>
+
+<span class="cc"># 附件下载（带Token鉴权）</span>
+<span class="ck">@app</span>.route(<span class="cs">'/download/&lt;save_name&gt;'</span>)
+<span class="ck">@login_required</span>
+<span class="ck">def</span> <span class="cf">download_file</span>(save_name):
+    <span class="cc"># 查询原始文件名，以原名下载</span>
+    row = conn.execute(<span class="cs">"SELECT origin_name FROM attachments WHERE save_name=?"</span>, ...)
+    <span class="ck">return</span> send_from_directory(..., download_name=origin_name)
+
+<span class="cc"># 前端以 Fetch API 携带 token 请求头获取 Blob，再触发下载</span>
+<span class="cc"># 避免 &lt;a href&gt; 直接跳转无法携带 token 的问题</span></pre>
+
+        <h3>5.5 自动备份机制</h3>
+        <pre><span class="cc"># 触发条件：每次 /edit（编辑）或 /delete_permanent（永久删除）后</span>
+<span class="ck">def</span> <span class="cf">auto_backup_database</span>():
+    time_str = datetime.now().strftime(<span class="cs">"%Y%m%d_%H%M%S"</span>)
+    backup_file = os.path.join(BACKUP_DIR, <span class="cs">f"备份_{time_str}.db"</span>)
+    shutil.copyfile(DB_FILE, backup_file)
+    clear_old_backups()   <span class="cc"># 超过10个则删除最旧的</span>
+
+<span class="cc"># MAX_BACKUP_NUM = 10（可在配置区修改）</span></pre>
+    </div>
+
+    <!-- ==================== 6. 前端交互逻辑 ==================== -->
+    <div class="card">
+        <h2>6. 前端交互逻辑（index.html）</h2>
+
+        <h3>6.1 全局状态变量</h3>
+        <pre>let cateOptions = [];       <span class="cc">// 分类列表缓存</span>
+let allRecords = [];        <span class="cc">// 当前页搜索结果</span>
+let totalRecords = 0;       <span class="cc">// 搜索总条数（用于分页）</span>
+let pageSize = 20;          <span class="cc">// 每页条数（可选 10/20/50）</span>
+let currentPage = 1;        <span class="cc">// 当前页码</span>
+let currentRole = "user";   <span class="cc">// 当前用户角色</span>
+let currentUsername = "";   <span class="cc">// 当前用户名</span></pre>
+
+        <h3>6.2 认证流程（localStorage）</h3>
+        <pre><span class="cc">// 登录后存入 localStorage</span>
+localStorage.setItem(<span class="cs">"kb_token"</span>, data.token);
+localStorage.setItem(<span class="cs">"kb_username"</span>, data.username);
+localStorage.setItem(<span class="cs">"kb_role"</span>, data.role);
+localStorage.setItem(<span class="cs">"kb_last_user"</span>, u);          <span class="cc">// 永远记住账号</span>
+
+<span class="cc">// 记住密码时（勾选）</span>
+localStorage.setItem(<span class="cs">"kb_save_pwd"</span>, btoa(p));      <span class="cc">// Base64 编码存储</span>
+localStorage.setItem(<span class="cs">"kb_remember_pwd"</span>, <span class="cs">"1"</span>);
+
+<span class="cc">// 每次请求携带 token</span>
+<span class="ck">function</span> <span class="cf">getHeaders</span>() {
+    <span class="ck">return</span> { <span class="cs">"Content-Type"</span>: <span class="cs">"application/json"</span>, <span class="cs">"token"</span>: getToken() };
+}</pre>
+
+        <h3>6.3 搜索与分页</h3>
+        <pre><span class="cc">// 搜索函数（search()）执行逻辑：</span>
+<span class="cc">// 1. 读取关键词、分类、日期范围、当前页</span>
+<span class="cc">// 2. POST /search → 返回 {records, total}</span>
+<span class="cc">// 3. renderList() 渲染结果列表</span>
+<span class="cc">// 4. renderPagination() 渲染分页控件</span>
+<span class="cc">// 5. refreshStat() 更新统计数字</span>
+
+<span class="cc">// 分页组件特性：</span>
+<span class="cc">// - 显示前后2页（滑动窗口）</span>
+<span class="cc">// - 动态每页条数选择（10/20/50）</span>
+<span class="cc">// - 仅1页时不渲染</span></pre>
+
+        <h3>6.4 智能搜索助手面板</h3>
+        <pre><span class="cc">// 两步搜索策略（非阻塞）：</span>
+<span class="ck">async function</span> <span class="cf">doAiHelperSearch</span>(keyword) {
+    <span class="cc">// 第一步：关键词搜索（快，立即渲染）</span>
+    let res = <span class="ck">await</span> fetch(<span class="cs">"/search"</span>, { ... });
+    renderResults(res.records);
+
+    <span class="cc">// 第二步：异步 AI 摘要（慢，追加到顶部）</span>
+    let res2 = <span class="ck">await</span> fetch(<span class="cs">"/api/semantic_search"</span>, { ... });
+    <span class="ck">if</span> (res2.answer) showAIAnswer(res2.answer);
+
+    <span class="cc">// 输入追赶逻辑：如果搜索期间用户有新输入，完成后再执行一次</span>
+    <span class="ck">if</span> (keyword !== aiHelperLastQ) doAiHelperSearch(aiHelperLastQ);
+}</pre>
+
+        <h3>6.5 AI录入面板</h3>
+        <pre><span class="cc">// 触发：点击"AI智能解析并回填表单"按钮</span>
+<span class="ck">async function</span> <span class="cf">aiParse</span>() {
+    <span class="cc">// 1. 按钮置灰防重复</span>
+    btn.disabled = true; btn.innerText = <span class="cs">"⏳ AI解析中..."</span>;
+    <span class="cc">// 2. POST /api/ai_parse，携带文本</span>
+    let data = <span class="ck">await</span> fetch(<span class="cs">"/api/ai_parse"</span>, {body: {text}});
+    <span class="cc">// 3. 成功时自动回填四个表单字段</span>
+    document.getElementById(<span class="cs">"newCate"</span>).value = data.data.category;
+    document.getElementById(<span class="cs">"submitter"</span>).value = data.data.submitter;
+    document.getElementById(<span class="cs">"question"</span>).value = data.data.question;
+    document.getElementById(<span class="cs">"solution"</span>).value = data.data.solution;
+    <span class="cc">// 4. 提示用户核对后手动提交</span>
+    aiMsg.innerText = <span class="cs">"✅ 解析完成，已自动回填，请核对后手动提交！"</span>;
+}</pre>
+    </div>
+
+    <!-- ==================== 7. AI集成配置 ==================== -->
+    <div class="card">
+        <h2>7. AI集成配置</h2>
+        <h3>配置项（app.py 顶部）</h3>
+        <pre>BAILIAN_API_URL = <span class="cs">"https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions"</span>
+BAILIAN_API_KEY = <span class="cs">"sk-xxxxxxxxxxxx"</span>   <span class="cc"># 替换为实际 API Key</span>
+BAILIAN_MODEL   = <span class="cs">"qwen3-max"</span>          <span class="cc"># 可替换为 qwen-turbo 降低成本</span></pre>
+
+        <h3>API调用公共参数</h3>
+        <table>
+            <tr><th>参数</th><th>AI录入</th><th>语义搜索摘要</th></tr>
+            <tr><td>model</td><td>qwen3-max</td><td>qwen3-max</td></tr>
+            <tr><td>temperature</td><td>0.1（低随机性）</td><td>0.1（低随机性）</td></tr>
+            <tr><td>max_tokens</td><td>1024</td><td>256</td></tr>
+            <tr><td>timeout</td><td>30s</td><td>15s</td></tr>
+        </table>
+        <div class="note">⚠️ BAILIAN_API_KEY 为空或为 "***" 时，AI功能自动降级：AI录入接口返回错误，语义搜索仅返回关键词召回结果，不返回 answer 摘要，系统其他功能不受影响。</div>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.10 智能款 具体方案 · 2026年5月14日
+    </div>
+</div>
+</body>
+</html>

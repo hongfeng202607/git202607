@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运维知识库</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background: #f5f7fa;
+            padding: 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .title {
+            text-align: center;
+            color: #2d8cf0;
+            margin-bottom: 30px;
+            font-size: 26px;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 400px;
+        }
+        .card h3 {
+            color: #333;
+            margin-bottom: 15px;
+            border-left: 4px solid #2d8cf0;
+            padding-left: 10px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+        }
+        input:focus, textarea:focus {
+            border-color: #2d8cf0;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        button {
+            background: #2d8cf0;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        button:hover {
+            background: #1b74d6;
+        }
+        .result-box {
+            margin-top: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .item {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        .item:last-child {
+            border-bottom: none;
+        }
+        .item .id {
+            color: #999;
+            font-size: 12px;
+        }
+        .item .q {
+            color: #2d8cf0;
+            font-weight: bold;
+            margin: 4px 0;
+        }
+        .item .a {
+            color: #333;
+            line-height: 1.5;
+        }
+        .item .r {
+            color: #666;
+            font-size: 13px;
+            margin-top: 4px;
+        }
+        .msg {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #19be6b;
+        }
+        .msg.error {
+            color: #ed4014;
+        }
+    </style>
+</head>
+<body>
+    <h1 class="title">运维知识知识库</h1>
+    <div class="container">
+        <!-- 搜索面板 -->
+        <div class="card">
+            <h3>🔍 知识搜索</h3>
+            <input type="text" id="searchKey" placeholder="输入关键词搜索（问题/方法/备注）">
+            <button onclick="search()">搜索</button>
+            <div class="result-box" id="result"></div>
+        </div>
+
+        <!-- 录入面板 -->
+        <div class="card">
+            <h3>📝 新增知识</h3>
+            <input type="text" id="question" placeholder="问题描述（必填）">
+            <textarea id="solution" placeholder="处理方法（必填）"></textarea>
+            <textarea id="remark" placeholder="备注（选填）"></textarea>
+            <button onclick="add()">保存到Excel</button>
+            <div id="msg" class="msg"></div>
+        </div>
+    </div>
+
+    <script>
+        // 搜索
+        async function search() {
+            let key = document.getElementById("searchKey").value.trim();
+            let res = await fetch("/search", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ keyword: key })
+            });
+            let data = await res.json();
+            showResult(data);
+        }
+
+        // 展示搜索结果
+        function showResult(list) {
+            let html = "";
+            if (list.length === 0) {
+                html = "<div style='padding:10px;color:#999'>暂无匹配数据</div>";
+            } else {
+                list.forEach(item => {
+                    html += `
+                    <div class="item">
+                        <div class="id">ID：${item.ID}</div>
+                        <div class="q">${item["问题描述"]}</div>
+                        <div class="a">${item["处理方法"]}</div>
+                        <div class="r">备注：${item["备注"] || "无"}</div>
+                    </div>`;
+                });
+            }
+            document.getElementById("result").innerHTML = html;
+        }
+
+        // 新增知识
+        async function add() {
+            let q = document.getElementById("question").value.trim();
+            let s = document.getElementById("solution").value.trim();
+            let r = document.getElementById("remark").value.trim();
+            let msgBox = document.getElementById("msg");
+
+            if (!q || !s) {
+                msgBox.className = "msg error";
+                msgBox.innerText = "错误：问题描述和处理方法不能为空";
+                return;
+            }
+
+            let res = await fetch("/add", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ question: q, solution: s, remark: r })
+            });
+
+            let data = await res.json();
+            msgBox.className = data.status === "success" ? "msg" : "msg error";
+            msgBox.innerText = data.msg;
+
+            // 成功后清空表单
+            if (data.status === "success") {
+                document.getElementById("question").value = "";
+                document.getElementById("solution").value = "";
+                document.getElementById("remark").value = "";
+            }
+        }
+    </script>
+</body>
+</html>

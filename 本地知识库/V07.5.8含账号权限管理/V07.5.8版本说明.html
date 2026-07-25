@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.8 版本说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 16px 0 8px; }
+        .card p { color: #333; line-height: 1.8; font-size: 14px; margin-bottom: 8px; }
+        .card ul { padding-left: 24px; color: #333; line-height: 1.8; font-size: 14px; }
+        .card li { margin-bottom: 6px; }
+        .highlight { color: #FF4A4A; font-weight: 700; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-opt { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-fix { background: #ff4a4a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🚀 智行知识库 V07.5.8 版本说明</h1>
+    <div class="subtitle">红枫 · 运维知识库系统 · 2026年5月11日</div>
+
+    <!-- 版本概述 -->
+    <div class="card">
+        <h2>📌 版本概述</h2>
+        <p>V07.5.8 是继 V07 和 V07.5.7 之后的重要迭代版本，核心新增了<span class="highlight">账号权限管理系统</span>，实现多用户登录、角色权限控制、个人密码修改等企业级功能，并对前端交互、附件管理、搜索体验进行了全面优化。</p>
+        <p><strong>版本代号：</strong>含账号权限管理</p>
+        <p><strong>发布日期：</strong>2026年5月11日</p>
+        <p><strong>技术栈：</strong>Flask + SQLite + HTML5 + JavaScript</p>
+    </div>
+
+    <!-- 与上两版对比 -->
+    <div class="card">
+        <h2>📊 与 V07 / V07.5.7 版本对比</h2>
+
+        <h3>V07 → V07.5.7 主要变化（回顾）</h3>
+        <table>
+            <tr><th>功能模块</th><th>V07</th><th>V07.5.7</th></tr>
+            <tr><td>账号系统</td><td>无（无登录机制）</td><td>无（无登录机制）</td></tr>
+            <tr><td>分类管理</td><td>基础分类</td><td>分类排序、置顶</td></tr>
+            <tr><td>附件管理</td><td>无</td><td>支持上传、下载、删除</td></tr>
+            <tr><td>搜索功能</td><td>基础搜索</td><td>搜索建议、历史记录</td></tr>
+            <tr><td>回收站</td><td>无</td><td>软删除、恢复</td></tr>
+            <tr><td>统计数据</td><td>无</td><td>总条数、分类数统计</td></tr>
+        </table>
+
+        <h3>V07.5.7 → V07.5.8 主要变化（当前版本）</h3>
+        <table>
+            <tr><th>功能模块</th><th>V07.5.7</th><th>V07.5.8（当前）</th></tr>
+            <tr><td>账号系统</td><td><span style="color:#f53f3f;">无（无登录机制）</span></td><td><span style="color:#00b42a;">多账号登录、角色权限、Token认证</span> <span class="tag-new">新增</span></td></tr>
+            <tr><td>密码管理</td><td>无</td><td>记住密码、修改密码、重置密码 <span class="tag-new">新增</span></td></tr>
+            <tr><td>账号管理</td><td>无</td><td>管理员可增删改查账号 <span class="tag-new">新增</span></td></tr>
+            <tr><td>权限控制</td><td>无</td><td>管理员/普通用户双角色 <span class="tag-new">新增</span></td></tr>
+            <tr><td>登录态</td><td>无</td><td>Token有效期7天、自动过期 <span class="tag-new">新增</span></td></tr>
+            <tr><td>附件下载</td><td>直接下载（可能401）</td><td>带Token请求头下载 <span class="tag-fix">修复</span></td></tr>
+            <tr><td>搜索框</td><td>基础输入框</td><td>清除按钮、搜索建议优化 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>日期筛选</td><td>无</td><td>支持日期范围筛选 <span class="tag-opt">优化</span></td></tr>
+            <tr><td>UI交互</td><td>基础样式</td><td>加载动画、提示优化 <span class="tag-opt">优化</span></td></tr>
+        </table>
+    </div>
+
+    <!-- 核心新增功能 -->
+    <div class="card">
+        <h2>✨ V07.5.8 核心新增功能</h2>
+
+        <h3>1. 多账号登录系统 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>基于 <span class="highlight">Token + SQLite</span> 的登录认证机制</li>
+            <li>默认管理员账号：<code>admin / 123456</code></li>
+            <li>Token 有效期 7 天，过期自动失效</li>
+            <li>登录失败提示（账号或密码错误）</li>
+        </ul>
+
+        <h3>2. 记住密码功能 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>登录页新增"记住密码"复选框</li>
+            <li>勾选后：账号和密码均本地保存（localStorage）</li>
+            <li>未勾选：仅保存账号，密码清空</li>
+            <li>退出登录时根据勾选状态决定是否保留密码</li>
+        </ul>
+
+        <h3>3. 修改密码功能 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>登录后可点击"修改密码"按钮</li>
+            <li>需验证原密码 → 输入新密码（≥6位）→ 确认新密码</li>
+            <li>修改成功后强制重新登录</li>
+        </ul>
+
+        <h3>4. 账号管理（管理员专属） <span class="tag-new">新增</span></h3>
+        <ul>
+            <li>管理员可查看所有账号列表</li>
+            <li>新增账号（默认密码123456，可自定义）</li>
+            <li>重置账号密码为 123456</li>
+            <li>启用/禁用账号</li>
+            <li>删除账号（禁止删除 admin 超级管理员）</li>
+        </ul>
+
+        <h3>5. 角色权限控制 <span class="tag-new">新增</span></h3>
+        <ul>
+            <li><strong>管理员（admin）</strong>：全部权限（增删改查、分类管理、回收站、账号管理）</li>
+            <li><strong>普通用户（user）</strong>：仅可搜索、查看知识条目</li>
+            <li>前端按钮级权限控制（编辑、删除、回收站等按钮对普通用户隐藏）</li>
+            <li>后端装饰器级权限校验（<code>@login_required</code> + <code>@admin_required</code>）</li>
+        </ul>
+    </div>
+
+    <!-- 优化与修复 -->
+    <div class="card">
+        <h2>🔧 优化与修复</h2>
+
+        <h3>优化点</h3>
+        <ul>
+            <li><span class="tag-opt">优化</span> 搜索框新增"清除"按钮，一键清空搜索条件</li>
+            <li><span class="tag-opt">优化</span> 搜索建议改为实时联想（输入时自动触发）</li>
+            <li><span class="tag-opt">优化</span> 日期筛选支持"清除日期"按钮</li>
+            <li><span class="tag-opt">优化</span> 操作提示改为淡出动画，体验更流畅</li>
+            <li><span class="tag-opt">优化</span> 登录页增加 Logo SVG 图标，视觉更统一</li>
+            <li><span class="tag-opt">优化</span> 附件区域默认显示，无需手动展开</li>
+        </ul>
+
+        <h3>修复点</h3>
+        <ul>
+            <li><span class="tag-fix">修复</span> 附件下载 401 授权问题（前端下载改为带 Token 请求头）</li>
+            <li><span class="tag-fix">修复</span> 记住密码逻辑：未勾选时退出登录不清空密码</li>
+            <li><span class="tag-fix">修复</span> 修改密码弹窗关闭后残留数据问题</li>
+            <li><span class="tag-fix">修复</span> 分页组件在仅有1页时不显示</li>
+        </ul>
+    </div>
+
+    <!-- 技术实现 -->
+    <div class="card">
+        <h2>⚙️ 技术实现要点</h2>
+
+        <h3>后端（app.py）</h3>
+        <ul>
+            <li>新增 <code>users</code> 表：存储账号、密码、角色、状态</li>
+            <li>新增 <code>user_tokens</code> 表：存储登录 Token 和过期时间</li>
+            <li>新增登录接口 <code>/login</code>：验证账号密码，生成 Token</li>
+            <li>新增登出接口 <code>/logout</code>：删除 Token，前端清除本地存储</li>
+            <li>新增账号管理接口：<code>/user/list</code>、<code>/user/add</code>、<code>/user/reset</code>、<code>/user/status</code>、<code>/user/delete</code></li>
+            <li>新增密码修改接口 <code>/reset_pwd</code>：验证登录态后修改密码</li>
+            <li>装饰器 <code>@login_required</code>：校验 Token 有效性</li>
+            <li>装饰器 <code>@admin_required</code>：校验是否为管理员</li>
+        </ul>
+
+        <h3>前端（index.html）</h3>
+        <ul>
+            <li>登录页：账号密码输入框 + 记住密码复选框 + 登录按钮</li>
+            <li>修改密码弹窗：原密码、新密码、确认新密码</li>
+            <li>账号管理弹窗：账号列表 + 新增表单 + 操作按钮</li>
+            <li>权限控制：根据 <code>currentRole</code> 隐藏/显示按钮</li>
+            <li>Token 管理：<code>localStorage</code> 存储 <code>kb_token</code>、<code>kb_username</code>、<code>kb_role</code></li>
+        </ul>
+    </div>
+
+    <!-- 升级建议 -->
+    <div class="card">
+        <h2>📝 升级说明</h2>
+        <p>从 V07.5.7 升级到 V07.5.8：</p>
+        <ul>
+            <li>1. 备份现有 <code>运维记录.db</code> 数据库文件</li>
+            <li>2. 用新版 <code>app.py</code> 和 <code>index.html</code> 覆盖旧版</li>
+            <li>3. 首次启动会自动创建 <code>users</code> 和 <code>user_tokens</code> 表</li>
+            <li>4. 默认管理员账号 <code>admin / 123456</code> 会自动初始化</li>
+            <li>5. 原有知识数据不受影响，可直接继续使用</li>
+        </ul>
+    </div>
+
+    <div class="footer">
+        红枫 · 智行知识库 · V07.5.8 含账号权限管理 · 2026年5月11日
+    </div>
+</div>
+</body>
+</html>

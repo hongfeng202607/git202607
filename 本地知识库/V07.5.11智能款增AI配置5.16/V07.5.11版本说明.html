@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.11 版本说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 28px; margin-bottom: 10px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 30px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 20px; margin-bottom: 16px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 16px; margin: 16px 0 8px; }
+        .card p { color: #333; line-height: 1.8; font-size: 14px; margin-bottom: 8px; }
+        .card ul { padding-left: 24px; color: #333; line-height: 1.8; font-size: 14px; }
+        .card li { margin-bottom: 6px; }
+        .highlight { color: #FF4A4A; font-weight: 700; }
+        .tag-new { background: #00b42a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-opt { background: #165DFF; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-fix { background: #ff4a4a; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        .tag-arch { background: #764ba2; color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 4px; margin-left: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14px; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; }
+        .badge-v { display: inline-block; background: #165DFF; color: #fff; font-size: 13px; padding: 3px 10px; border-radius: 12px; margin-left: 8px; }
+        .diff-old { background: #fff1f0; border-left: 3px solid #ff4a4a; padding: 6px 12px; border-radius: 0 4px 4px 0; margin-bottom: 4px; font-size: 13px; color: #555; }
+        .diff-new { background: #f0fff4; border-left: 3px solid #00b42a; padding: 6px 12px; border-radius: 0 4px 4px 0; margin-bottom: 12px; font-size: 13px; color: #333; }
+        .diff-label { font-size: 11px; color: #999; margin-bottom: 2px; }
+        .info-box { background: #f0f7ff; border: 1px solid #bcd3ff; border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 14px; color: #333; line-height: 1.8; }
+        .warn-box { background: #fff7e6; border: 1px solid #ffe7ba; border-radius: 8px; padding: 14px 18px; margin: 12px 0; font-size: 14px; color: #874d00; line-height: 1.8; }
+        tr:nth-child(even) td { background: #fafafa; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>🚀 智行知识库 V07.5.11 版本说明</h1>
+    <div class="subtitle">红枫 · 运维知识库系统 · 2026年5月16日</div>
+
+    <!-- 版本概述 -->
+    <div class="card">
+        <h2>📌 版本概述</h2>
+        <p>V07.5.11 是在 V07.5.10（智能款·增AI配置）基础上的<span class="highlight">架构重构版本</span>，代号「智能款·增AI配置·蓝图重构」。本版本核心变化是将原来的单文件 <code>app.py</code>（1200+行）拆分为 <strong>Flask Blueprint 蓝图架构</strong>，提升代码可维护性，同时对搜索算法、分类管理、统计接口进行精准优化。所有原有功能完整保留并增强。</p>
+        <p><strong>版本代号：</strong>智能款·增AI配置·蓝图重构（Blueprint架构 + 搜索加权排序 + 分类联动增强 + 统计分类过滤）</p>
+        <p><strong>发布日期：</strong>2026年5月16日</p>
+        <p><strong>技术栈：</strong>Flask + Blueprint + SQLite + HTML5 + JavaScript + OpenAI 兼容 API</p>
+        <p><strong>端口：</strong>8903（原 V07.5.10 为 8901）</p>
+    </div>
+
+    <!-- 与上版对比 -->
+    <div class="card">
+        <h2>📊 五版功能横向对比</h2>
+        <table>
+            <tr>
+                <th>功能模块</th>
+                <th>V07.5.8 <span class="badge-v">权限版</span></th>
+                <th>V07.5.10原 <span class="badge-v">智能款</span></th>
+                <th>V07.5.10增AI配置 <span class="badge-v">AI可配置</span></th>
+                <th>V07.5.11 <span class="badge-v" style="background:#00b42a;">当前版</span></th>
+            </tr>
+            <tr>
+                <td>后端架构</td>
+                <td>单文件 app.py</td>
+                <td>单文件 app.py</td>
+                <td>单文件 app.py（1200行）</td>
+                <td><span style="color:#00b42a;font-weight:bold;">Blueprint 多模块蓝图</span></td>
+            </tr>
+            <tr>
+                <td>账号 / Token</td>
+                <td>多账号 + Token认证</td>
+                <td>多账号 + Token认证</td>
+                <td>多账号 + Token认证</td>
+                <td>多账号 + Token认证（继承）</td>
+            </tr>
+            <tr>
+                <td>角色体系</td>
+                <td>管理员 / 普通用户（2级）</td>
+                <td>管理员 / 编辑员 / 用户（3级）</td>
+                <td>管理员 / 编辑员 / 用户（3级）</td>
+                <td>管理员 / 普通用户（继承）</td>
+            </tr>
+            <tr>
+                <td>搜索排序</td>
+                <td>ID倒序</td>
+                <td>ID倒序</td>
+                <td>ID倒序</td>
+                <td><span style="color:#00b42a;font-weight:bold;">加权评分排序（标题0.6+内容0.4）</span></td>
+            </tr>
+            <tr>
+                <td>AI配置</td>
+                <td>硬编码</td>
+                <td>硬编码</td>
+                <td>数据库存储 + 管理界面</td>
+                <td>数据库存储（<strong>无硬编码默认值</strong>，继承增强）</td>
+            </tr>
+            <tr>
+                <td>AI智能录入</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>AI解析 → 自动回填</td>
+                <td>AI解析 → 自动回填</td>
+                <td>AI解析 → 自动回填（继承）</td>
+            </tr>
+            <tr>
+                <td>AI语义搜索</td>
+                <td style="color:#f53f3f;">无</td>
+                <td>AI问答摘要</td>
+                <td>AI问答摘要</td>
+                <td>AI问答摘要 + <span style="color:#00b42a;font-weight:bold;">加权相似度排序</span></td>
+            </tr>
+            <tr>
+                <td>分类管理</td>
+                <td>简单列表</td>
+                <td>编辑员禁止删除</td>
+                <td>编辑员禁止删除</td>
+                <td><span style="color:#00b42a;font-weight:bold;">删除分类自动回迁记录到默认分类</span></td>
+            </tr>
+            <tr>
+                <td>分类接口</td>
+                <td>POST</td>
+                <td>POST</td>
+                <td>POST</td>
+                <td><span style="color:#00b42a;font-weight:bold;">改为 GET，前端无需 body</span></td>
+            </tr>
+            <tr>
+                <td>统计数据</td>
+                <td>全局计数</td>
+                <td>全局计数</td>
+                <td>全局计数</td>
+                <td><span style="color:#00b42a;font-weight:bold;">支持按分类过滤计数</span></td>
+            </tr>
+            <tr>
+                <td>分类同步</td>
+                <td>INSERT OR IGNORE</td>
+                <td>INSERT OR IGNORE</td>
+                <td>INSERT OR IGNORE</td>
+                <td><span style="color:#00b42a;font-weight:bold;">显式ID控制，确保默认分类始终存在</span></td>
+            </tr>
+            <tr>
+                <td>端口</td>
+                <td>8901</td>
+                <td>8901</td>
+                <td>8901</td>
+                <td><span style="color:#00b42a;font-weight:bold;">8903</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- V07.5.11 核心变更详解 -->
+    <div class="card">
+        <h2>🔧 V07.5.11 核心变更详解</h2>
+
+        <h3>① 架构重构：单文件 → Blueprint 蓝图 <span class="tag-arch">架构升级</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old">全部逻辑集中在 app.py 单文件，超过 1200 行，路由、数据库、AI、附件混杂，维护困难。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new">
+            拆分为独立蓝图模块：<br>
+            • <code>blueprints/db.py</code> — 数据库层、工具函数、日志、备份<br>
+            • <code>blueprints/auth.py</code> — 登录认证、Token校验、账号管理（装饰器）<br>
+            • <code>blueprints/knowledge.py</code> — 知识CRUD、搜索、查重、统计<br>
+            • <code>blueprints/ai.py</code> — AI配置管理、AI语义搜索、AI智能解析<br>
+            • <code>blueprints/attachment.py</code> — 附件上传/下载/绑定/删除<br>
+            • <code>blueprints/category.py</code> — 分类管理（增删改、联动回迁）<br>
+            • <code>app.py</code> — 仅负责工厂函数 create_app()，注册蓝图，约 46 行
+        </div>
+
+        <h3>② 搜索算法升级：排序从 ID 倒序 → 加权评分 <span class="tag-opt">优化</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old">普通搜索直接 ORDER BY id DESC，仅按时间先后排列，与关键词相关度无关。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new">
+            有关键词时，取全部匹配记录后按<strong>加权评分</strong>排序再分页：<br>
+            <code>score = 标题相似度 × 0.6 + 内容相似度 × 0.4</code><br>
+            标题权重更高，同时保留内容召回，搜索结果更贴近用户意图。
+        </div>
+
+        <h3>③ 分类管理增强：删除分类自动回迁记录 <span class="tag-opt">优化</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old">save_cate 仅全量替换 category_config 表，被删除的分类对应的知识记录分类字段不处理，导致数据孤立。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new">
+            保存分类时自动检测被删除的分类，对应知识记录的 category 字段自动更新为「默认分类」，数据不丢失：<br>
+            <code>UPDATE operation_records SET category='默认分类' WHERE category=被删分类</code>
+        </div>
+
+        <h3>④ 分类获取接口：POST → GET <span class="tag-opt">优化</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old"><code>POST /get_cate</code>，前端需要携带空 body。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new"><code>GET /get_cate</code>，语义更准确，无需 body，始终确保「默认分类」在返回列表中。</div>
+
+        <h3>⑤ 统计接口支持分类过滤 <span class="tag-new">新增</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old"><code>GET /api/stat_counts</code> 仅返回全库总量/本周/本月，不支持按分类过滤。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new">
+            支持传入 <code>?cate=分类名</code> 参数，返回该分类下的总量/本周/本月数据：<br>
+            <code>GET /api/stat_counts?cate=运维故障</code><br>
+            前端切换分类时统计数字同步刷新，直观展示各分类数据量。
+        </div>
+
+        <h3>⑥ AI配置：完全移除硬编码默认值 <span class="tag-opt">优化</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old">db.py（原 app.py）中有 BAILIAN_API_URL、BAILIAN_API_KEY、BAILIAN_MODEL 三个硬编码常量，init_database_data() 将这些默认值写入 sys_config 表。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new">
+            db.py 注释掉全部硬编码 AI 常量，<code>get_ai_config()</code> 默认值改为空字符串，<code>init_database_data()</code> 不再预置任何 AI 配置。<br>
+            配置完全由管理员在前端 AI 配置页面录入，无残留旧 Key 风险。
+        </div>
+
+        <h3>⑦ 分类同步逻辑增强 <span class="tag-opt">优化</span></h3>
+        <div class="diff-label">V07.5.10（旧）</div>
+        <div class="diff-old">sync_all_categories() 使用 INSERT OR IGNORE，不保证"默认分类"始终存在，ID 分配不确定。</div>
+        <div class="diff-label">V07.5.11（新）</div>
+        <div class="diff-new">
+            使用显式 MAX(id)+1 控制 ID，同步结束后额外校验「默认分类」是否存在并补全；<br>
+            category.py 的 get_cate() 接口也在返回时兜底补全「默认分类」，双重保险。
+        </div>
+    </div>
+
+    <!-- 蓝图文件清单 -->
+    <div class="card">
+        <h2>📁 蓝图模块文件清单</h2>
+        <table>
+            <tr>
+                <th>文件</th>
+                <th>职责</th>
+                <th>主要路由 / 函数</th>
+            </tr>
+            <tr>
+                <td><code>app.py</code></td>
+                <td>应用工厂，注册蓝图，首页路由</td>
+                <td><code>create_app()</code>, <code>GET /</code></td>
+            </tr>
+            <tr>
+                <td><code>blueprints/db.py</code></td>
+                <td>数据库、日志、备份、AI配置读取</td>
+                <td><code>get_db_connection()</code>, <code>get_ai_config()</code>, <code>sync_all_categories()</code></td>
+            </tr>
+            <tr>
+                <td><code>blueprints/auth.py</code></td>
+                <td>认证装饰器、登录/登出、账号管理</td>
+                <td><code>POST /login</code>, <code>POST /logout</code>, <code>POST /reset_pwd</code>, <code>/user/*</code></td>
+            </tr>
+            <tr>
+                <td><code>blueprints/knowledge.py</code></td>
+                <td>知识CRUD、搜索、查重、统计、标星</td>
+                <td><code>POST /search</code>, <code>POST /add</code>, <code>POST /edit</code>, <code>POST /del</code>, <code>GET /api/stat_counts</code></td>
+            </tr>
+            <tr>
+                <td><code>blueprints/ai.py</code></td>
+                <td>AI配置管理、AI语义搜索、AI智能解析</td>
+                <td><code>GET/POST /api/admin/ai_config</code>, <code>POST /api/semantic_search</code>, <code>POST /api/ai_parse</code></td>
+            </tr>
+            <tr>
+                <td><code>blueprints/attachment.py</code></td>
+                <td>附件上传、下载、绑定、删除</td>
+                <td><code>POST /upload</code>, <code>GET /download/&lt;name&gt;</code>, <code>POST /bind_attachment</code></td>
+            </tr>
+            <tr>
+                <td><code>blueprints/category.py</code></td>
+                <td>分类查询与保存（含删除回迁）</td>
+                <td><code>GET /get_cate</code>, <code>POST /save_cate</code></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- 升级注意事项 -->
+    <div class="card">
+        <h2>⚠️ 升级注意事项</h2>
+        <div class="warn-box">
+            <strong>端口变化：</strong>V07.5.11 默认端口从 <code>8901</code> 改为 <code>8903</code>，需同步更新 run.bat 或访问地址。
+        </div>
+        <div class="info-box">
+            <strong>数据库兼容：</strong>表结构与 V07.5.10 完全一致，可直接用原 KnowledgeBase.db 启动，无需迁移。
+        </div>
+        <div class="info-box">
+            <strong>AI配置迁移：</strong>V07.5.11 不再预置 API Key，若从旧版升级，管理员需在前端「AI配置」页重新录入 API Key，否则 AI 功能不可用。
+        </div>
+        <div class="info-box">
+            <strong>分类获取接口：</strong><code>/get_cate</code> 由 POST 改为 GET，如有自定义外部调用需同步调整。内置 index.html 已同步更新。
+        </div>
+    </div>
+
+    <!-- 保持不变的功能 -->
+    <div class="card">
+        <h2>✅ 继承保留的功能（与 V07.5.10 一致）</h2>
+        <ul>
+            <li>多账号登录 + Token 认证（7天有效期）</li>
+            <li>管理员 / 普通用户角色体系</li>
+            <li>AI 智能录入（文本解析 → 自动回填表单）</li>
+            <li>AI 语义搜索助手（悬浮侧边面板 + AI 问答摘要）</li>
+            <li>AI 配置管理界面（URL / Key / Model / 测试连接，仅超管可用）</li>
+            <li>查重检测（标题 / 标题+内容双模式，相似度阈值可调）</li>
+            <li>附件管理（上传/下载/预览/删除，支持图片/文档/PDF等）</li>
+            <li>回收站（软删除 / 恢复 / 永久删除）</li>
+            <li>搜索历史记录与热词统计</li>
+            <li>自动数据库备份（编辑时触发，最多保留10份）</li>
+            <li>Excel 自动导入（首次启动时检测运维记录.xlsx）</li>
+            <li>标星功能（重要记录标记）</li>
+            <li>自定义日历日期筛选</li>
+            <li>分页浏览（默认每页20条）</li>
+        </ul>
+    </div>
+
+    <div class="footer">智行知识库 V07.5.11 · 红枫 · 2026年5月16日</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智行知识库 V07.5.7 · 逻辑说明</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Microsoft YaHei",sans-serif;background:#f0f4f8;color:#1d2129;font-size:14px;line-height:1.7;}
+
+.banner{
+  background:linear-gradient(135deg,#165DFF 0%,#0E42D2 70%,#0a2ea0 100%);
+  color:#fff;padding:36px 60px 32px;
+}
+.banner h1{font-size:28px;font-weight:700;margin-bottom:6px;}
+.banner .sub{font-size:14px;opacity:.8;}
+.banner .meta{margin-top:12px;font-size:12px;opacity:.7;display:flex;gap:24px;}
+
+.toc-wrap{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.08);padding:20px 32px;margin:24px 60px 0;}
+.toc-title{font-size:15px;font-weight:700;color:#165DFF;margin-bottom:12px;border-left:4px solid #165DFF;padding-left:10px;}
+.toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;}
+.toc-item{display:block;padding:7px 12px;background:#f4f7ff;border-radius:7px;color:#165DFF;text-decoration:none;font-size:13px;transition:all .2s;}
+.toc-item:hover{background:#165DFF;color:#fff;}
+
+.main{padding:24px 60px 60px;}
+.section{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.07);margin-bottom:24px;overflow:hidden;}
+.section-header{background:linear-gradient(90deg,#165DFF,#3d7bff);color:#fff;padding:13px 22px;font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;}
+.section-body{padding:22px 26px;}
+
+/* 流程图 */
+.flow{display:flex;align-items:center;flex-wrap:wrap;gap:0;margin:12px 0;}
+.flow-box{
+  background:#f4f7ff;border:1.5px solid #c5d5ff;border-radius:8px;
+  padding:8px 14px;font-size:13px;color:#165DFF;font-weight:600;white-space:nowrap;
+}
+.flow-box.green{background:#f0faf0;border-color:#a5e0b0;color:#00843a;}
+.flow-box.orange{background:#fff8f0;border-color:#ffd0a0;color:#b25900;}
+.flow-box.gray{background:#f5f5f7;border-color:#d0d0d0;color:#555;}
+.flow-box.red{background:#fff3f3;border-color:#ffb0b0;color:#c00;}
+.flow-arrow{font-size:18px;color:#165DFF;margin:0 6px;line-height:1;}
+.flow-arrow.down{display:block;text-align:center;font-size:20px;margin:4px auto;}
+
+/* 代码块 */
+.code{
+  background:#1e2433;color:#e8f0fe;border-radius:8px;
+  padding:12px 16px;font-family:Consolas,monospace;font-size:13px;
+  line-height:1.7;margin:8px 0;overflow-x:auto;
+}
+.code .kw{color:#7ec8e3;}
+.code .str{color:#a8d8a8;}
+.code .cmt{color:#888;font-style:italic;}
+.code .fn{color:#ffe0a0;}
+
+/* 模块卡片 */
+.mod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin:8px 0;}
+.mod-card{border-radius:9px;padding:14px 16px;border-left:4px solid;}
+.mod-card.blue{background:#f0f4ff;border-color:#165DFF;}
+.mod-card.green{background:#f0faf3;border-color:#00b42a;}
+.mod-card.orange{background:#fff8f0;border-color:#ff9f0a;}
+.mod-card.purple{background:#f8f0ff;border-color:#7b2fff;}
+.mod-card.gray{background:#f7f8fa;border-color:#8d8d8d;}
+.mod-card h4{font-size:13px;font-weight:700;margin-bottom:6px;}
+.mod-card.blue h4{color:#165DFF;}
+.mod-card.green h4{color:#00843a;}
+.mod-card.orange h4{color:#b25900;}
+.mod-card.purple h4{color:#7b2fff;}
+.mod-card.gray h4{color:#555;}
+.mod-card p,.mod-card li{font-size:12.5px;color:#444;line-height:1.7;}
+.mod-card ul{padding-left:16px;}
+
+/* 表格 */
+table{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0;}
+th{background:#f4f7ff;color:#165DFF;font-weight:700;padding:9px 13px;text-align:left;border-bottom:2px solid #dde5ff;}
+td{padding:9px 13px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.7;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:#fafbff;}
+td code,th code{background:#f0f4ff;padding:1px 6px;border-radius:4px;font-family:Consolas,monospace;font-size:12px;color:#165DFF;}
+
+/* 注意 */
+.notice{background:#fff8e6;border:1px solid #ffe066;border-radius:7px;padding:11px 16px;margin:8px 0;font-size:13px;color:#7a5c00;line-height:1.7;}
+.notice strong{color:#b25900;}
+.tip{background:#f0f4ff;border:1px solid #c5d5ff;border-radius:7px;padding:11px 16px;margin:8px 0;font-size:13px;color:#165DFF;line-height:1.7;}
+
+/* 步骤 */
+.steps{display:flex;flex-direction:column;gap:13px;margin:8px 0;}
+.step{display:flex;gap:13px;align-items:flex-start;}
+.step-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:#165DFF;color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;}
+.step-body strong{display:block;margin-bottom:3px;font-size:13px;}
+.step-body p{color:#555;font-size:13px;line-height:1.7;}
+
+h3.sub-h{font-size:14px;color:#165DFF;margin:18px 0 8px;border-left:3px solid #165DFF;padding-left:9px;}
+p.desc{color:#555;font-size:13px;line-height:1.8;margin:6px 0;}
+
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;margin-right:3px;font-weight:700;}
+.tag-fe{background:#f0f4ff;color:#165DFF;}
+.tag-be{background:#f0faf3;color:#00843a;}
+.tag-db{background:#fff8f0;color:#b25900;}
+
+.divider{border:none;border-top:1px solid #eef0f4;margin:18px 0;}
+
+/* 双栏 */
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:8px 0;}
+@media(max-width:900px){.two-col{grid-template-columns:1fr;}.flow{flex-direction:column;}.main{padding:16px 16px 40px;}.banner{padding:24px 20px 20px;}.toc-wrap{margin:16px 16px 0;}}
+
+.footer{text-align:center;padding:18px;color:#aaa;font-size:12px;background:#fff;border-top:1px solid #eee;}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <h1>智行知识库 V07.5.7 · 逻辑说明</h1>
+  <div class="sub">系统架构 · 前后端交互 · 核心业务逻辑 · 数据流向</div>
+  <div class="meta">
+    <span>📅 2026-05-10</span>
+    <span>🏗️ Flask + SQLite + 原生JS</span>
+    <span>👤 红枫</span>
+  </div>
+</div>
+
+<div class="toc-wrap">
+  <div class="toc-title">📋 目录</div>
+  <div class="toc-grid">
+    <a class="toc-item" href="#arch">🏗️ 系统架构总览</a>
+    <a class="toc-item" href="#startup">🚀 启动初始化流程</a>
+    <a class="toc-item" href="#login">🔐 登录 / 会话管理</a>
+    <a class="toc-item" href="#search">🔍 搜索逻辑</a>
+    <a class="toc-item" href="#add">📝 新增记录</a>
+    <a class="toc-item" href="#edit">✏️ 编辑记录</a>
+    <a class="toc-item" href="#attachment">📎 附件完整闭环</a>
+    <a class="toc-item" href="#recycle">🗑️ 回收站逻辑</a>
+    <a class="toc-item" href="#cate">📁 分类管理</a>
+    <a class="toc-item" href="#suggest">💡 联想搜索</a>
+    <a class="toc-item" href="#backup">💾 备份机制</a>
+    <a class="toc-item" href="#frontend">🖥️ 前端状态机</a>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ===== 1. 架构总览 ===== -->
+<div class="section" id="arch">
+  <div class="section-header">🏗️ 系统架构总览</div>
+  <div class="section-body">
+    <p class="desc">智行知识库采用<strong>单体单文件架构</strong>：Python Flask 后端（app.py）+ 单页 HTML 前端（index.html），无前端框架依赖，零构建工具，直接运行。</p>
+
+    <h3 class="sub-h">分层结构</h3>
+    <div class="mod-grid">
+      <div class="mod-card blue">
+        <h4>🖥️ 前端层（index.html）</h4>
+        <ul>
+          <li>单 HTML 文件，内嵌 CSS + JS</li>
+          <li>原生 Fetch API 与后端通信</li>
+          <li>localStorage 管理登录态和记住密码</li>
+          <li>全部 UI 交互：搜索/新增/编辑/分类/回收站</li>
+        </ul>
+      </div>
+      <div class="mod-card green">
+        <h4>⚙️ 后端层（app.py）</h4>
+        <ul>
+          <li>Flask 路由处理所有 HTTP 请求</li>
+          <li>SQLite 数据库读写（sqlite3 原生库）</li>
+          <li>文件 I/O：附件存储、备份、日志</li>
+          <li>每次请求 <code>get_db_connection()</code> 获取连接</li>
+        </ul>
+      </div>
+      <div class="mod-card orange">
+        <h4>🗄️ 数据层（SQLite）</h4>
+        <ul>
+          <li><code>operation_records</code>：知识主表</li>
+          <li><code>attachments</code>：附件独立表</li>
+          <li><code>user_config</code>：账号密码</li>
+          <li><code>category_config</code>：分类字典</li>
+          <li><code>search_history</code>：搜索关键词统计</li>
+        </ul>
+      </div>
+      <div class="mod-card purple">
+        <h4>📁 文件系统</h4>
+        <ul>
+          <li><code>uploads/</code>：附件文件（UUID命名）</li>
+          <li><code>备份/</code>：定时备份的 .db 文件</li>
+          <li><code>server.log</code>：轮转日志</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 class="sub-h">请求路径示意</h3>
+    <div class="flow" style="align-items:center;">
+      <div class="flow-box">浏览器</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box gray">HTTP Request<br><small>JSON / FormData</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">Flask 路由</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">SQLite / 文件系统</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">JSON Response</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">前端渲染 DOM</div>
+    </div>
+
+    <h3 class="sub-h">关键设计约定</h3>
+    <table>
+      <tr><th>约定</th><th>说明</th></tr>
+      <tr><td>每次请求新建 DB 连接</td><td><code>get_db_connection()</code> 每次调用返回新连接，<code>with</code> 语句自动提交并关闭，避免连接泄漏</td></tr>
+      <tr><td>表结构自动创建</td><td>每次连接时 <code>CREATE TABLE IF NOT EXISTS</code>，确保新环境无需手动建表</td></tr>
+      <tr><td>静态文件路由</td><td><code>Flask(static_folder="uploads", static_url_path="/upload")</code>，uploads 目录可直接通过 /upload/ 访问，但下载入口走 /download/ 以还原文件名</td></tr>
+      <tr><td>前端无路由依赖</td><td>所有页面状态靠 JS display 切换实现，无 URL 跳转，F5 刷新后需重新登录（localStorage 保持登录态除外）</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 2. 启动初始化 ===== -->
+<div class="section" id="startup">
+  <div class="section-header">🚀 启动初始化流程</div>
+  <div class="section-body">
+    <p class="desc"><code>python app.py</code> 执行后，<code>__main__</code> 块按顺序完成以下初始化：</p>
+
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body">
+        <strong>get_db_connection() — 建库建表</strong>
+        <p>连接（或创建）<code>运维记录.db</code>，执行 5 张表的 <code>CREATE TABLE IF NOT EXISTS</code>，确保表结构就绪。</p>
+      </div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body">
+        <strong>init_database_data() — 初始账号与分类</strong>
+        <p>检查 user_config 是否为空 → 空则插入 admin/123456。检查 category_config 是否为空 → 空则插入 6 个默认分类（未分类/系统故障/网络问题/打印机/软件报错/域控账号）。</p>
+      </div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body">
+        <strong>auto_import_excel() — Excel 自动导入</strong>
+        <p>检查 <code>运维记录.xlsx</code> 是否存在。若存在，且数据库 operation_records 表为空，则用 pandas 读取 Excel，逐行写入数据库，字段映射：分类/提交人/问题描述/处理方法/备注/记录时间。导入后调用 <code>sync_all_categories()</code> 同步分类。<strong>仅首次（表空时）触发，防止重复导入。</strong></p>
+      </div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body">
+        <strong>app.run() — 启动 Flask</strong>
+        <p><code>host="0.0.0.0"</code> 监听所有网卡，<code>port=5000</code>，<code>debug=True</code>（开发模式，代码改动自动重载）。</p>
+      </div></div>
+    </div>
+
+    <div class="code">
+<span class="kw">if</span> __name__ == <span class="str">'__main__'</span>:
+    <span class="fn">get_db_connection</span>()          <span class="cmt"># 建库建表</span>
+    <span class="fn">init_database_data</span>()         <span class="cmt"># 初始账号 + 分类</span>
+    <span class="fn">auto_import_excel</span>()           <span class="cmt"># Excel 首次导入</span>
+    logger.<span class="fn">info</span>(<span class="str">"服务启动成功"</span>)
+    app.<span class="fn">run</span>(host=<span class="str">"0.0.0.0"</span>, port=<span class="kw">5000</span>, debug=<span class="kw">True</span>)
+    </div>
+
+    <div class="tip">uploads/ 目录在模块导入时（<code>os.makedirs(UPLOAD_FOLDER, exist_ok=True)</code>）即已创建，无需等到首次上传。</div>
+  </div>
+</div>
+
+<!-- ===== 3. 登录 / 会话管理 ===== -->
+<div class="section" id="login">
+  <div class="section-header">🔐 登录 / 会话管理</div>
+  <div class="section-body">
+
+    <h3 class="sub-h">登录流程</h3>
+    <div class="flow">
+      <div class="flow-box gray">用户输入账号密码</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">前端 fetch POST /login</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">后端查 user_config 表</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box red">无匹配 → status:error</div>
+    </div>
+    <div class="flow" style="margin-top:8px;">
+      <div class="flow-box gray" style="visibility:hidden;min-width:160px;"></div>
+      <span class="flow-arrow" style="visibility:hidden;">→</span>
+      <div class="flow-box" style="visibility:hidden;"></div>
+      <span class="flow-arrow" style="visibility:hidden;">→</span>
+      <div class="flow-box" style="visibility:hidden;"></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">有匹配 → status:success → localStorage kb_is_login=1</div>
+    </div>
+
+    <h3 class="sub-h">会话机制</h3>
+    <p class="desc">系统<strong>没有服务端 Session</strong>，登录态完全由前端 <code>localStorage.kb_is_login</code> 控制：</p>
+    <table>
+      <tr><th>localStorage 键</th><th>值</th><th>作用</th></tr>
+      <tr><td><code>kb_is_login</code></td><td>"1" / 无</td><td>标记是否已登录，刷新页面 checkLogin() 读取此值决定显示主界面还是登录框</td></tr>
+      <tr><td><code>kb_save_user</code></td><td>用户名字符串</td><td>记住上次登录账号，自动填入输入框</td></tr>
+      <tr><td><code>kb_remember_pwd</code></td><td>"1" / 无</td><td>是否勾选了"记住密码"</td></tr>
+      <tr><td><code>kb_save_pwd</code></td><td>密码明文</td><td>勾选记住密码时存储，下次自动填入（明文存储，仅内网使用）</td></tr>
+    </table>
+
+    <div class="notice"><strong>安全说明：</strong>后端无 Token 校验，任何人只要在浏览器控制台执行 <code>localStorage.setItem("kb_is_login","1")</code> 即可绕过登录界面访问 API。适合内网信任环境使用，不建议公网部署。</div>
+
+    <h3 class="sub-h">重置密码流程</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>勾选"重置密码"后提交登录</strong><p>前端将 <code>reset_flag: true</code> 一并发送到 /login 接口，但当前后端 /login 并不读取该字段，登录成功后前端判断是否 resetFlag 为 true → 如果登录成功且勾选了重置，前端弹出重置弹窗。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>弹出重置弹窗</strong><p>输入新密码（≥6位）和确认密码，两次一致后 POST /reset_pwd，后端 UPDATE user_config SET password=? WHERE username="admin"。</p></div></div>
+    </div>
+
+    <div class="code">
+<span class="cmt"># 后端 /reset_pwd 核心逻辑</span>
+<span class="kw">if</span> len(new_pwd) >= <span class="kw">6</span>:
+    conn.<span class="fn">execute</span>(<span class="str">'UPDATE user_config SET password=? WHERE username="admin"'</span>, (new_pwd,))
+    conn.<span class="fn">commit</span>()
+    <span class="kw">return</span> <span class="fn">jsonify</span>({<span class="str">"status"</span>: <span class="str">"success"</span>})
+    </div>
+  </div>
+</div>
+
+<!-- ===== 4. 搜索逻辑 ===== -->
+<div class="section" id="search">
+  <div class="section-header">🔍 搜索逻辑</div>
+  <div class="section-body">
+
+    <h3 class="sub-h">整体流程</h3>
+    <div class="flow">
+      <div class="flow-box gray">前端收集参数<br><small>keyword / cate / startDate / endDate</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">POST /search</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">后端动态拼 SQL</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">返回含 has_attachment 的记录数组</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">前端 allRecords 赋值</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">分页渲染</div>
+    </div>
+
+    <h3 class="sub-h">后端 SQL 动态拼接规则</h3>
+    <table>
+      <tr><th>条件</th><th>SQL 追加片段</th><th>说明</th></tr>
+      <tr><td>基础条件（始终）</td><td><code>WHERE recycle_status='正常'</code></td><td>过滤回收站记录</td></tr>
+      <tr><td>分类 ≠ "全部"</td><td><code>AND category=?</code></td><td>精确匹配分类名</td></tr>
+      <tr><td>关键词为纯数字</td><td><code>AND id=?</code></td><td>按 ID 精确查找，int 转型后传参</td></tr>
+      <tr><td>关键词非空非纯数字</td><td><code>AND (question LIKE ? OR solution LIKE ? OR remark LIKE ? OR submitter LIKE ?)</code></td><td>4个字段 %keyword% 全文模糊匹配</td></tr>
+      <tr><td>有 startDate</td><td><code>AND substr(record_time,1,4)||'-'||substr(record_time,6,2)||'-'||substr(record_time,9,2) &gt;= ?</code></td><td>record_time 格式为"YYYY年MM月DD日..."，substr 提取年月日转 yyyy-mm-dd 后比较</td></tr>
+      <tr><td>有 endDate</td><td>同上，改为 <code>&lt;= ?</code></td><td>日期区间上界</td></tr>
+      <tr><td>排序（始终）</td><td><code>ORDER BY id DESC</code></td><td>最新录入优先</td></tr>
+    </table>
+
+    <h3 class="sub-h">has_attachment 附件标识注入</h3>
+    <p class="desc">搜索结果遍历时，后端对每条记录额外查询 attachments 表，将结果注入 <code>has_attachment</code> 字段，前端无需二次请求：</p>
+    <div class="code">
+<span class="kw">for</span> r <span class="kw">in</span> rows:
+    item = <span class="fn">dict</span>(r)
+    has_attach = conn.<span class="fn">execute</span>(
+        <span class="str">"SELECT 1 FROM attachments WHERE knowledge_id=?"</span>, (item[<span class="str">"id"</span>],)
+    ).<span class="fn">fetchone</span>() <span class="kw">is not None</span>
+    item[<span class="str">"has_attachment"</span>] = has_attach
+    result.<span class="fn">append</span>(item)
+    </div>
+    <div class="notice"><strong>性能说明：</strong>此处 N 条结果执行 N 次附件查询（N+1 问题）。数据量小时影响不大，若知识条目增长至万级以上，建议改为 LEFT JOIN 或 EXISTS 子查询一次性获取。</div>
+
+    <h3 class="sub-h">前端分页逻辑</h3>
+    <p class="desc">搜索结果<strong>全量存入 <code>allRecords</code></strong>，分页在前端纯 JS 切片实现，不触发后端请求：</p>
+    <div class="code">
+<span class="cmt">// 每次翻页只切片渲染，不重新 fetch</span>
+<span class="kw">function</span> <span class="fn">renderListByPage</span>(){
+    <span class="kw">let</span> start = (currentPage-<span class="kw">1</span>) * pageSize;  <span class="cmt">// pageSize=10</span>
+    <span class="kw">let</span> end = start + pageSize;
+    <span class="fn">renderList</span>(allRecords.<span class="fn">slice</span>(start, end), searchKey);
+}
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. 新增记录 ===== -->
+<div class="section" id="add">
+  <div class="section-header">📝 新增记录</div>
+  <div class="section-body">
+    <div class="flow">
+      <div class="flow-box gray">前端收集表单<br><small>分类/创建人/标题/内容/备注</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">前端校验：标题+内容不能为空</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">POST /add</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">INSERT INTO operation_records</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">sync_all_categories()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">前端清空表单 + 刷新搜索</div>
+    </div>
+
+    <h3 class="sub-h">sync_all_categories 逻辑</h3>
+    <p class="desc">每次新增/编辑后调用，将 operation_records 里出现的新分类名自动插入 category_config 表（<code>INSERT OR IGNORE</code>），防止分类字典漏项：</p>
+    <div class="code">
+rows = conn.<span class="fn">execute</span>(<span class="str">'SELECT DISTINCT category FROM operation_records WHERE category != ""'</span>).<span class="fn">fetchall</span>()
+<span class="kw">for</span> row <span class="kw">in</span> rows:
+    conn.<span class="fn">execute</span>(<span class="str">'INSERT OR IGNORE INTO category_config (name) VALUES (?)'</span>, (row[<span class="str">"category"</span>],))
+    </div>
+
+    <div class="tip">新增后如需绑定附件，需先保存获取到 ID，再通过"编辑"弹窗上传附件。新增表单本身不支持直接上传附件。</div>
+  </div>
+</div>
+
+<!-- ===== 6. 编辑记录 ===== -->
+<div class="section" id="edit">
+  <div class="section-header">✏️ 编辑记录</div>
+  <div class="section-body">
+
+    <h3 class="sub-h">打开编辑弹窗</h3>
+    <p class="desc">前端点击"编辑"按钮时，从内存 <code>allRecords</code> 中按 id 找到记录，直接填充表单字段，<strong>不发起后端请求</strong>，同时调用 <code>loadAttachments(id)</code> 加载附件列表。</p>
+    <div class="code">
+<span class="kw">function</span> <span class="fn">editRecord</span>(id) {
+    <span class="kw">let</span> r = allRecords.<span class="fn">find</span>(x => x.id == id);   <span class="cmt">// 内存查找，零请求</span>
+    document.<span class="fn">getElementById</span>(<span class="str">"editId"</span>).value = r.id;
+    <span class="cmt">// ...填充其他字段...</span>
+    <span class="fn">openModal</span>(<span class="str">'editModal'</span>);
+    <span class="fn">loadAttachments</span>(id);   <span class="cmt">// 异步加载附件</span>
+}
+    </div>
+
+    <h3 class="sub-h">保存编辑</h3>
+    <div class="flow">
+      <div class="flow-box gray">前端收集弹窗字段</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">POST /edit JSON</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">后端清洗 remark<br><small>移除 [附件:...] 标记</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">UPDATE operation_records</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">sync_all_categories()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">auto_backup_database()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">前端关闭弹窗 + 刷新搜索</div>
+    </div>
+
+    <h3 class="sub-h">remark 清洗逻辑</h3>
+    <p class="desc">兼容旧版本中附件信息写入 remark 字段的历史数据，编辑保存时自动剥离：</p>
+    <div class="code">
+<span class="cmt"># 提取旧式附件标记（存入 attachments 字段，保留兼容）</span>
+attach_text = <span class="str">"\n"</span>.<span class="fn">join</span>(re.<span class="fn">findall</span>(<span class="str">r'\[附件:.*?\]'</span>, remark))
+<span class="cmt"># 清除 remark 中的附件标记，存干净的备注文本</span>
+clean_remark = re.<span class="fn">sub</span>(<span class="str">r'\[附件:.*?\]'</span>, <span class="str">''</span>, remark).<span class="fn">strip</span>()
+    </div>
+  </div>
+</div>
+
+<!-- ===== 7. 附件完整闭环 ===== -->
+<div class="section" id="attachment">
+  <div class="section-header">📎 附件完整闭环（V07.5.7 核心新增）</div>
+  <div class="section-body">
+
+    <p class="desc">附件功能由 4 个独立接口组成完整闭环：<strong>上传 → 绑定 → 获取 → 删除</strong>。附件与知识条目通过 <code>attachments.knowledge_id</code> 关联，文件以 UUID 重命名存储于 uploads/ 目录。</p>
+
+    <h3 class="sub-h">上传流程（/upload）</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body">
+        <strong>前端 XHR 上传（非 Fetch）</strong>
+        <p>使用 <code>XMLHttpRequest</code> 而非 Fetch，目的是监听 <code>xhr.upload.onprogress</code> 实时更新进度百分比（Fetch 不支持上传进度事件）。</p>
+      </div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body">
+        <strong>后端文件校验</strong>
+        <p>检查 request.files['file'] 是否存在 → 检查文件名非空 → 调用 <code>allowed_file()</code> 验证扩展名是否在白名单（txt/pdf/png/jpg/jpeg/gif/doc/docx/xls/xlsx）。</p>
+      </div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body">
+        <strong>UUID 重命名存储</strong>
+        <p>生成 <code>str(uuid.uuid4()) + "." + ext</code> 作为保存文件名，避免原始文件名冲突/注入，保存至 uploads/ 目录。</p>
+      </div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body">
+        <strong>返回元数据</strong>
+        <p>返回 JSON：<code>origin_name</code>（原始名）/ <code>save_name</code>（UUID名）/ <code>url</code>（下载路径）/ <code>file_ext</code>（扩展名）。此时文件已在服务器，但尚未绑定到任何知识条目。</p>
+      </div></div>
+    </div>
+
+    <div class="code">
+<span class="cmt"># /upload 核心存储逻辑</span>
+ext = file.filename.<span class="fn">rsplit</span>(<span class="str">'.'</span>, <span class="kw">1</span>)[<span class="kw">1</span>].<span class="fn">lower</span>()
+new_filename = <span class="fn">str</span>(uuid.<span class="fn">uuid4</span>()) + <span class="str">"."</span> + ext
+file.<span class="fn">save</span>(os.path.<span class="fn">join</span>(app.config[<span class="str">'UPLOAD_FOLDER'</span>], new_filename))
+    </div>
+
+    <h3 class="sub-h">绑定流程（/bind_attachment）</h3>
+    <p class="desc">上传成功后，前端回调 <code>afterUploadSuccess()</code>，将 knowledge_id（当前编辑的记录ID）+ 文件元数据以 FormData 发送到 /bind_attachment，写入 attachments 表，完成文件与知识的关联：</p>
+    <div class="code">
+<span class="cmt">// 前端上传成功回调</span>
+<span class="kw">function</span> <span class="fn">afterUploadSuccess</span>(origin_name, save_name, file_ext) {
+    <span class="kw">const</span> formData = <span class="kw">new</span> <span class="fn">FormData</span>();
+    formData.<span class="fn">append</span>(<span class="str">"knowledge_id"</span>, currentEditKnowledgeId);  <span class="cmt">// 全局变量</span>
+    formData.<span class="fn">append</span>(<span class="str">"origin_name"</span>, origin_name);
+    formData.<span class="fn">append</span>(<span class="str">"save_name"</span>, save_name);
+    formData.<span class="fn">append</span>(<span class="str">"file_ext"</span>, file_ext);
+    fetch(<span class="str">"/bind_attachment"</span>, { method: <span class="str">"POST"</span>, body: formData })
+    .<span class="fn">then</span>(...<span class="fn">loadAttachments</span>(currentEditKnowledgeId));  <span class="cmt">// 绑定后刷新列表</span>
+}
+    </div>
+
+    <div class="tip"><strong>currentEditKnowledgeId</strong> 是全局变量，在 <code>loadAttachments(knowledgeId)</code> 被调用时赋值（即打开编辑弹窗时），用于上传成功后的绑定操作。</div>
+
+    <h3 class="sub-h">下载流程（/download/&lt;save_name&gt;）</h3>
+    <p class="desc">前端传 UUID 文件名，后端从 attachments 表查出 origin_name，用 <code>download_name</code> 参数返回，用户看到的是原始文件名：</p>
+    <div class="code">
+row = conn.<span class="fn">execute</span>(<span class="str">"SELECT origin_name FROM attachments WHERE save_name=?"</span>, (save_name,)).<span class="fn">fetchone</span>()
+origin_name = row[<span class="str">"origin_name"</span>] <span class="kw">if</span> row <span class="kw">else</span> save_name  <span class="cmt"># 兜底用 UUID 名</span>
+<span class="kw">return</span> <span class="fn">send_from_directory</span>(
+    app.config[<span class="str">'UPLOAD_FOLDER'</span>], save_name,
+    as_attachment=<span class="kw">True</span>, download_name=origin_name   <span class="cmt"># Flask 2.x 参数</span>
+)
+    </div>
+
+    <h3 class="sub-h">删除流程（/del_attachment）</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>前端确认弹窗</strong><p>点击 ✕ 触发 confirm，用户确认后发 POST /del_attachment {id: attachId}。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>后端查记录</strong><p>从 attachments 表查出 save_name，检查 uploads/ 目录下文件是否存在，存在则 os.remove() 删除物理文件。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>删除数据库记录</strong><p>DELETE FROM attachments WHERE id=?，返回 success。</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>前端 DOM 移除</strong><p>删除成功后 <code>element.parentElement.remove()</code>，无需重新请求列表，即时反馈。</p></div></div>
+    </div>
+
+    <h3 class="sub-h">永久删除时的附件联级清理</h3>
+    <p class="desc">回收站"永久删除"同时清理该知识的所有附件：</p>
+    <div class="code">
+<span class="cmt"># /delete_permanent 联级清理</span>
+attaches = conn.<span class="fn">execute</span>(<span class="str">"SELECT save_name FROM attachments WHERE knowledge_id=?"</span>, (id,)).<span class="fn">fetchall</span>()
+<span class="kw">for</span> att <span class="kw">in</span> attaches:
+    fpath = os.path.<span class="fn">join</span>(UPLOAD_FOLDER, att[<span class="str">"save_name"</span>])
+    <span class="kw">if</span> os.path.<span class="fn">exists</span>(fpath):
+        os.<span class="fn">remove</span>(fpath)
+conn.<span class="fn">execute</span>(<span class="str">"DELETE FROM attachments WHERE knowledge_id=?"</span>, (id,))
+conn.<span class="fn">execute</span>(<span class="str">"DELETE FROM operation_records WHERE id=?"</span>, (id,))
+    </div>
+  </div>
+</div>
+
+<!-- ===== 8. 回收站 ===== -->
+<div class="section" id="recycle">
+  <div class="section-header">🗑️ 回收站逻辑</div>
+  <div class="section-body">
+    <h3 class="sub-h">软删除设计</h3>
+    <p class="desc">删除操作<strong>不物理删除</strong>数据库记录，仅将 <code>recycle_status</code> 字段由 '正常' 改为 '回收站'。搜索接口始终附加 <code>WHERE recycle_status='正常'</code>，因此回收站记录对用户不可见。</p>
+
+    <table>
+      <tr><th>操作</th><th>接口</th><th>逻辑</th></tr>
+      <tr><td>移入回收站</td><td>POST /del</td><td><code>UPDATE ... SET recycle_status='回收站' WHERE id=?</code></td></tr>
+      <tr><td>查看回收站</td><td>POST /get_recycle</td><td><code>SELECT ... WHERE recycle_status='回收站' ORDER BY id DESC</code></td></tr>
+      <tr><td>恢复</td><td>POST /restore_recycle</td><td><code>UPDATE ... SET recycle_status='正常' WHERE id=?</code></td></tr>
+      <tr><td>永久删除</td><td>POST /delete_permanent</td><td>删除物理附件 → DELETE attachments → DELETE operation_records → auto_backup</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 9. 分类管理 ===== -->
+<div class="section" id="cate">
+  <div class="section-header">📁 分类管理</div>
+  <div class="section-body">
+    <h3 class="sub-h">数据流向</h3>
+    <div class="two-col">
+      <div>
+        <h4 style="font-size:13px;margin-bottom:8px;color:#333;">读取分类</h4>
+        <div class="flow" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <div class="flow-box">页面加载 initApp()</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box">POST /get_cate</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box orange">SELECT name FROM category_config ORDER BY id</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box green">cateOptions 数组 → 所有下拉刷新</div>
+        </div>
+      </div>
+      <div>
+        <h4 style="font-size:13px;margin-bottom:8px;color:#333;">保存分类</h4>
+        <div class="flow" style="flex-direction:column;align-items:flex-start;gap:6px;">
+          <div class="flow-box gray">前端整理 cateOptions 数组（内存操作）</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box">POST /save_cate {list: [...]}</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box orange">DELETE category_config（全清）</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box orange">INSERT 新列表（保留顺序）</div>
+          <span class="flow-arrow">↓</span>
+          <div class="flow-box green">reloadCateSelect() 刷新所有下拉</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub-h">前端内存操作说明</h3>
+    <p class="desc">分类弹窗的置顶/上移/下移/删除/新增操作<strong>只修改内存中的 <code>cateOptions</code> 数组</strong>，不触发后端请求，每次操作后调用 <code>openCateModal()</code> 重新渲染弹窗内容。只有点击"保存"才将整个数组 POST 给后端全量覆盖。</p>
+
+    <h3 class="sub-h">校验规则</h3>
+    <table>
+      <tr><th>规则</th><th>时机</th><th>提示文字</th></tr>
+      <tr><td>最后一项不能为空再新增</td><td>点"新增分类"时</td><td>请先填写完上一个分类</td></tr>
+      <tr><td>不能有重复分类名</td><td>新增时 / 保存时</td><td>存在重复分类，请先修改 / 分类已存在，请重新录入</td></tr>
+      <tr><td>不允许空分类名</td><td>点"保存"时</td><td>分类不允许为空，请填写完整</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 10. 联想搜索 ===== -->
+<div class="section" id="suggest">
+  <div class="section-header">💡 联想搜索</div>
+  <div class="section-body">
+    <div class="flow">
+      <div class="flow-box gray">用户输入（≥1字符）</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">300ms 防抖 Timer</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">GET /api/suggest?q=...</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box orange">SELECT DISTINCT question LIKE ? LIMIT 6</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box green">下拉列表渲染</div>
+    </div>
+
+    <h3 class="sub-h">关键交互细节</h3>
+    <table>
+      <tr><th>事件</th><th>行为</th></tr>
+      <tr><td>输入框 input 事件</td><td>clearTimeout 重置防抖，300ms 后发请求</td></tr>
+      <tr><td>输入框 keydown Enter</td><td>强制关闭联想框 + 执行搜索</td></tr>
+      <tr><td>点击联想项</td><td>填入搜索框 → 关闭联想框 → logSearchHistory → search()</td></tr>
+      <tr><td>点击页面其他区域</td><td>document click 事件：非输入框/联想框区域则关闭联想框</td></tr>
+      <tr><td>清空输入</td><td>输入长度 &lt; 1 时立即关闭联想框，不发请求</td></tr>
+    </table>
+
+    <div class="code">
+<span class="cmt">// 防抖 + 联想请求</span>
+searchInput.<span class="fn">addEventListener</span>(<span class="str">"input"</span>, <span class="kw">function</span>() {
+    <span class="kw">const</span> q = <span class="kw">this</span>.value.<span class="fn">trim</span>();
+    <span class="fn">clearTimeout</span>(suggestTimer);
+    <span class="kw">if</span> (!q || q.length &lt; <span class="kw">1</span>) { suggestBox.style.display = <span class="str">"none"</span>; <span class="kw">return</span>; }
+    suggestTimer = <span class="fn">setTimeout</span>(() =&gt; {
+        fetch(<span class="str">`/api/suggest?q=${encodeURIComponent(q)}`</span>)
+        .<span class="fn">then</span>(res =&gt; res.<span class="fn">json</span>())
+        .<span class="fn">then</span>(list =&gt; { <span class="cmt">/* 渲染下拉 */</span> });
+    }, <span class="kw">300</span>);
+});
+    </div>
+  </div>
+</div>
+
+<!-- ===== 11. 备份机制 ===== -->
+<div class="section" id="backup">
+  <div class="section-header">💾 备份机制</div>
+  <div class="section-body">
+    <h3 class="sub-h">触发时机</h3>
+    <table>
+      <tr><th>操作</th><th>是否触发备份</th></tr>
+      <tr><td>编辑保存（/edit）</td><td>✅ 触发 auto_backup_database()</td></tr>
+      <tr><td>永久删除（/delete_permanent）</td><td>✅ 触发 auto_backup_database()</td></tr>
+      <tr><td>新增记录（/add）</td><td>❌ 不触发</td></tr>
+      <tr><td>移入回收站（/del）</td><td>❌ 不触发</td></tr>
+      <tr><td>恢复回收站（/restore_recycle）</td><td>❌ 不触发</td></tr>
+    </table>
+
+    <h3 class="sub-h">备份执行逻辑</h3>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>确保备份目录存在</strong><p>os.makedirs(BACKUP_DIR, exist_ok=True)</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>生成带时间戳文件名</strong><p>格式：<code>备份_YYYYMMDD_HHMMSS.db</code>，shutil.copyfile 复制整个 .db 文件。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>清理超出限制的旧备份</strong><p>调用 <code>clear_old_backups()</code>：glob 匹配备份目录下所有 <code>备份_*.db</code>，按 mtime 升序排序，超出 MAX_BACKUP_NUM（10）的从最老的开始删除。</p></div></div>
+    </div>
+
+    <div class="code">
+<span class="kw">def</span> <span class="fn">clear_old_backups</span>():
+    backup_files = glob.<span class="fn">glob</span>(os.path.<span class="fn">join</span>(BACKUP_DIR, <span class="str">"备份_*.db"</span>))
+    backup_files.<span class="fn">sort</span>(key=<span class="kw">lambda</span> x: os.path.<span class="fn">getmtime</span>(x))   <span class="cmt"># 按修改时间升序</span>
+    <span class="kw">if</span> len(backup_files) &gt; MAX_BACKUP_NUM:
+        need_del = backup_files[:len(backup_files) - MAX_BACKUP_NUM]  <span class="cmt"># 最老的删</span>
+        <span class="kw">for</span> f <span class="kw">in</span> need_del:
+            os.<span class="fn">remove</span>(f)
+    </div>
+
+    <div class="notice"><strong>注意：</strong>备份仅包含 SQLite 数据库文件，<code>uploads/</code> 附件目录<strong>不在自动备份范围内</strong>，需手动定期备份。</div>
+  </div>
+</div>
+
+<!-- ===== 12. 前端状态机 ===== -->
+<div class="section" id="frontend">
+  <div class="section-header">🖥️ 前端状态机</div>
+  <div class="section-body">
+    <h3 class="sub-h">页面显示状态切换</h3>
+    <p class="desc">系统没有路由，所有"页面"通过 <code>style.display</code> 切换实现：</p>
+    <table>
+      <tr><th>状态</th><th>显示元素</th><th>隐藏元素</th><th>触发条件</th></tr>
+      <tr><td>未登录</td><td><code>#loginWrap</code></td><td><code>#mainContainer</code></td><td>localStorage.kb_is_login 不为 "1"</td></tr>
+      <tr><td>已登录</td><td><code>#mainContainer</code></td><td><code>#loginWrap</code></td><td>登录成功或 checkLogin() 发现 kb_is_login="1"</td></tr>
+      <tr><td>重置密码</td><td><code>#resetModal</code></td><td><code>#loginWrap</code></td><td>登录成功且勾选了重置密码</td></tr>
+      <tr><td>编辑弹窗</td><td><code>#editModal</code></td><td>—</td><td>点击搜索结果"编辑"按钮</td></tr>
+      <tr><td>分类管理弹窗</td><td><code>#cateModal</code></td><td>—</td><td>点击"分类管理"按钮</td></tr>
+      <tr><td>回收站弹窗</td><td><code>#recycleModal</code></td><td>—</td><td>点击"🗑️回收站"按钮</td></tr>
+    </table>
+
+    <h3 class="sub-h">全局数据变量</h3>
+    <table>
+      <tr><th>变量</th><th>类型</th><th>作用</th><th>生命周期</th></tr>
+      <tr><td><code>cateOptions</code></td><td>Array</td><td>当前所有分类名称列表，驱动所有下拉菜单</td><td>initApp 时从 /get_cate 加载，分类保存后更新</td></tr>
+      <tr><td><code>allRecords</code></td><td>Array</td><td>当前搜索结果全量数据，前端分页切片</td><td>每次 search() 调用后更新</td></tr>
+      <tr><td><code>currentPage</code></td><td>Number</td><td>当前分页页码</td><td>search() 重置为 1，翻页时更新</td></tr>
+      <tr><td><code>pageSize</code></td><td>Number</td><td>每页显示条数（固定 10）</td><td>常量</td></tr>
+      <tr><td><code>currentEditKnowledgeId</code></td><td>Number/null</td><td>当前编辑弹窗的知识ID，上传附件时绑定使用</td><td>loadAttachments(id) 时赋值，关闭弹窗后为 null</td></tr>
+      <tr><td><code>suggestTimer</code></td><td>Number/null</td><td>联想搜索防抖 timer ID</td><td>每次 input 事件重置</td></tr>
+    </table>
+
+    <h3 class="sub-h">渲染函数调用链</h3>
+    <div class="flow">
+      <div class="flow-box gray">search() 被调用</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">fetch /search → allRecords 更新</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">currentPage = 1</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">renderListByPage()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">renderList(slice)</div>
+    </div>
+    <div class="flow" style="margin-top:6px;">
+      <div class="flow-box" style="margin-left:0;">search()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">renderPagination()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">refreshStat()</div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-box">refreshSearchClearBtn()</div>
+    </div>
+
+    <h3 class="sub-h">SQL 高亮渲染逻辑</h3>
+    <p class="desc">搜索结果渲染时，solution 字段先经过关键词高亮，再经过 SQL 关键字高亮，两个步骤串行：</p>
+    <div class="code">
+<span class="kw">let</span> a = <span class="fn">highlightSQL</span>( <span class="fn">high</span>(i.solution, key) );   <span class="cmt">// 先搜索词高亮，再 SQL 关键字高亮</span>
+
+<span class="cmt">// highlightSQL: 正则替换 SQL 关键字为蓝色 span</span>
+<span class="kw">const</span> keywords = <span class="str">/\b(SELECT|FROM|WHERE|AND|...)\b/gi</span>;
+<span class="kw">return</span> text.<span class="fn">replace</span>(keywords, <span class="str">'&lt;span style="color:#0066cc; font-weight:bold;"&gt;$1&lt;/span&gt;'</span>);
+    </div>
+
+    <div class="notice"><strong>注意：</strong>高亮结果以 innerHTML 形式写入 DOM，若数据库中存储了含 HTML 标签的内容，存在 XSS 风险。当前仅内网使用，风险可控；如需公网部署应对内容先做 HTML 转义。</div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  智行知识库 V07.5.7 · 逻辑说明文档 · 红枫 · 2026-05-10
+</div>
+
+</body>
+</html>

@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>V07.5.11 具体方案</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Microsoft YaHei', sans-serif; }
+        body { background: #f0f4f8; padding: 30px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: #165DFF; font-size: 26px; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: #86909c; font-size: 14px; margin-bottom: 28px; }
+        .card { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,.08); padding: 24px; margin-bottom: 20px; }
+        .card h2 { color: #1d2129; font-size: 18px; margin-bottom: 14px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .card h3 { color: #165DFF; font-size: 15px; margin: 14px 0 6px; }
+        .card h4 { color: #444; font-size: 14px; margin: 10px 0 4px; }
+        .card p, .card li { color: #333; line-height: 1.9; font-size: 14px; }
+        .card ul, .card ol { padding-left: 22px; }
+        .card li { margin-bottom: 5px; }
+        code { background: #f0f4f8; padding: 2px 6px; border-radius: 4px; font-size: 13px; font-family: Consolas, monospace; color: #165DFF; }
+        pre { background: #1e2330; color: #abb2bf; border-radius: 8px; padding: 16px 20px; font-size: 13px; font-family: Consolas, monospace; line-height: 1.7; overflow-x: auto; margin: 10px 0 14px; }
+        pre .kw { color: #c678dd; }
+        pre .fn { color: #61afef; }
+        pre .str { color: #98c379; }
+        pre .cm { color: #7f848e; }
+        pre .deco { color: #e5c07b; }
+        pre .num { color: #d19a66; }
+        table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+        th { background: #f7f8fa; color: #333; padding: 8px 12px; border: 1px solid #eee; text-align: left; }
+        td { padding: 8px 12px; border: 1px solid #eee; vertical-align: top; }
+        tr:nth-child(even) td { background: #fafafa; }
+        .tip { background: #f0f7ff; border-left: 4px solid #165DFF; padding: 10px 16px; border-radius: 0 6px 6px 0; margin: 8px 0; font-size: 13px; color: #333; }
+        .warn { background: #fff7e6; border-left: 4px solid #ff7d00; padding: 10px 16px; border-radius: 0 6px 6px 0; margin: 8px 0; font-size: 13px; color: #874d00; }
+        .arch-box { background: #f9f0ff; border: 1px solid #d3adf7; border-radius: 8px; padding: 16px 20px; margin: 12px 0; font-size: 14px; line-height: 1.9; }
+        .arch-box .path { color: #722ed1; font-family: Consolas, monospace; font-size: 13px; }
+        .arch-box .desc { color: #555; }
+        .flow-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; font-size: 14px; }
+        .flow-box { background: #e8f0fe; border: 1px solid #aac4f5; border-radius: 6px; padding: 4px 12px; color: #1d2c70; font-size: 13px; white-space: nowrap; }
+        .flow-arrow { color: #999; font-size: 16px; }
+        .badge { display: inline-block; background: #165DFF; color: #fff; font-size: 11px; padding: 2px 8px; border-radius: 10px; margin-left: 6px; }
+        .badge-new { background: #00b42a; }
+        .badge-opt { background: #764ba2; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 30px; padding-bottom: 20px; }
+        .diff-section { display: flex; gap: 16px; margin: 10px 0; }
+        .diff-old-block { flex: 1; border: 1px solid #ffccc7; border-radius: 6px; padding: 10px 14px; background: #fff1f0; }
+        .diff-new-block { flex: 1; border: 1px solid #b7eb8f; border-radius: 6px; padding: 10px 14px; background: #f6ffed; }
+        .diff-label { font-size: 11px; color: #999; margin-bottom: 6px; font-weight: 600; }
+        .diff-old-block .diff-label { color: #f5222d; }
+        .diff-new-block .diff-label { color: #389e0d; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <h1>📐 智行知识库 V07.5.11 具体方案</h1>
+    <div class="subtitle">红枫 · 运维知识库系统 · 2026年5月16日 · 蓝图架构重构方案</div>
+
+    <!-- 1. 整体架构 -->
+    <div class="card">
+        <h2>1. 整体架构</h2>
+        <h3>1.1 技术栈</h3>
+        <table>
+            <tr><th>层次</th><th>技术</th><th>说明</th></tr>
+            <tr><td>后端框架</td><td>Flask 2.x + Blueprint</td><td>多蓝图模块化架构，工厂函数启动</td></tr>
+            <tr><td>数据库</td><td>SQLite3</td><td>单文件嵌入式，无需独立数据库服务</td></tr>
+            <tr><td>前端</td><td>原生 HTML5 + JavaScript（无框架）</td><td>单页应用，Token 认证，Fetch API</td></tr>
+            <tr><td>AI 接口</td><td>OpenAI 兼容 REST API</td><td>配置存于数据库，支持任意兼容厂商</td></tr>
+            <tr><td>文件存储</td><td>本地 uploads/ 目录</td><td>UUID 重命名，元数据存 SQLite</td></tr>
+            <tr><td>端口</td><td>8903</td><td>可在 app.py 最后一行修改</td></tr>
+        </table>
+
+        <h3>1.2 目录结构</h3>
+        <div class="arch-box">
+            <span class="path">项目根目录/</span><br>
+            &nbsp;&nbsp;<span class="path">app.py</span> &nbsp;&nbsp;<span class="desc">— 工厂函数，蓝图注册，~46行</span><br>
+            &nbsp;&nbsp;<span class="path">index.html</span> &nbsp;&nbsp;<span class="desc">— 单页前端（所有功能集成）</span><br>
+            &nbsp;&nbsp;<span class="path">KnowledgeBase.db</span> &nbsp;&nbsp;<span class="desc">— 数据库（自动创建）</span><br>
+            &nbsp;&nbsp;<span class="path">run.bat</span> &nbsp;&nbsp;<span class="desc">— 一键启动脚本</span><br>
+            &nbsp;&nbsp;<span class="path">blueprints/</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">__init__.py</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">db.py</span> &nbsp;&nbsp;<span class="desc">— 数据库层、日志、备份、AI配置读取</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">auth.py</span> &nbsp;&nbsp;<span class="desc">— 认证装饰器、登录/登出、账号管理</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">knowledge.py</span> &nbsp;&nbsp;<span class="desc">— 知识CRUD、搜索（加权排序）、查重、统计</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">ai.py</span> &nbsp;&nbsp;<span class="desc">— AI配置管理、AI语义搜索、AI智能解析</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">attachment.py</span> &nbsp;&nbsp;<span class="desc">— 附件上传/下载/绑定/删除</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="path">category.py</span> &nbsp;&nbsp;<span class="desc">— 分类管理（含删除回迁逻辑）</span><br>
+            &nbsp;&nbsp;<span class="path">uploads/</span> &nbsp;&nbsp;<span class="desc">— 附件文件存储目录</span><br>
+            &nbsp;&nbsp;<span class="path">Backup/</span> &nbsp;&nbsp;<span class="desc">— 数据库自动备份目录</span>
+        </div>
+    </div>
+
+    <!-- 2. 蓝图架构方案 -->
+    <div class="card">
+        <h2>2. 蓝图架构方案 <span class="badge badge-new">V07.5.11 核心变化</span></h2>
+        <h3>2.1 工厂函数 app.py</h3>
+        <p>V07.5.11 的 app.py 仅负责应用创建和蓝图注册，不包含任何业务逻辑：</p>
+        <pre>
+<span class="cm"># app.py — V07.5.11 入口（约46行）</span>
+<span class="kw">def</span> <span class="fn">create_app</span>():
+    app = Flask(__name__, static_folder=<span class="str">"uploads"</span>, static_url_path=<span class="str">"/upload"</span>)
+    app.config[<span class="str">'SECRET_KEY'</span>] = <span class="str">'super-secret-key-'</span> + str(uuid.uuid4())
+    app.config[<span class="str">'UPLOAD_FOLDER'</span>] = os.path.join(BASE_DIR, <span class="str">"uploads"</span>)
+    app.config[<span class="str">'MAX_CONTENT_LENGTH'</span>] = <span class="num">16</span> * <span class="num">1024</span> * <span class="num">1024</span>
+
+    <span class="cm"># 注册蓝图</span>
+    <span class="kw">from</span> blueprints.auth <span class="kw">import</span> auth_bp
+    <span class="kw">from</span> blueprints.knowledge <span class="kw">import</span> knowledge_bp
+    <span class="kw">from</span> blueprints.ai <span class="kw">import</span> ai_bp
+    <span class="kw">from</span> blueprints.attachment <span class="kw">import</span> attachment_bp
+    <span class="kw">from</span> blueprints.category <span class="kw">import</span> category_bp
+
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(knowledge_bp)
+    app.register_blueprint(ai_bp)
+    app.register_blueprint(attachment_bp)
+    app.register_blueprint(category_bp)
+    <span class="kw">return</span> app
+        </pre>
+
+        <h3>2.2 各蓝图职责边界</h3>
+        <table>
+            <tr><th>蓝图</th><th>路由范围</th><th>依赖</th></tr>
+            <tr><td><code>auth_bp</code></td><td>/login, /logout, /reset_pwd, /user/*</td><td>db.py</td></tr>
+            <tr><td><code>knowledge_bp</code></td><td>/search, /add, /edit, /del, /get_recycle, /restore_recycle, /delete_permanent, /api/suggest, /api/log_search, /api/check_duplicate, /api/stat_counts, /api/toggle_star/*, /api/weekly_added_count</td><td>db.py, auth.py</td></tr>
+            <tr><td><code>ai_bp</code></td><td>/api/admin/ai_config (GET/POST), /api/admin/ai_config/test, /api/semantic_search, /api/ai_parse</td><td>db.py, auth.py</td></tr>
+            <tr><td><code>attachment_bp</code></td><td>/upload, /download/&lt;save_name&gt;, /bind_attachment, /get_attachments, /del_attachment</td><td>db.py, auth.py</td></tr>
+            <tr><td><code>category_bp</code></td><td>/get_cate (GET), /save_cate (POST)</td><td>db.py, auth.py</td></tr>
+        </table>
+    </div>
+
+    <!-- 3. 数据库设计 -->
+    <div class="card">
+        <h2>3. 数据库设计（与 V07.5.10 兼容）</h2>
+        <table>
+            <tr><th>表名</th><th>用途</th><th>关键字段</th></tr>
+            <tr><td><code>operation_records</code></td><td>知识记录主表</td><td>id, category, submitter, question, solution, remark, record_time, recycle_status, is_important</td></tr>
+            <tr><td><code>users</code></td><td>用户表</td><td>id, username, password(sha256), role, status, create_time</td></tr>
+            <tr><td><code>user_tokens</code></td><td>Token 表</td><td>id, username, token, expire_time（7天）</td></tr>
+            <tr><td><code>category_config</code></td><td>分类配置</td><td>id, name（唯一索引）</td></tr>
+            <tr><td><code>attachments</code></td><td>附件元数据</td><td>id, knowledge_id, origin_name, save_name(UUID), file_ext, create_time</td></tr>
+            <tr><td><code>search_history</code></td><td>搜索热词</td><td>id, keyword, count, last_time</td></tr>
+            <tr><td><code>sys_config</code></td><td>系统配置（AI配置等）</td><td>key(PK), value</td></tr>
+        </table>
+        <h3>sys_config 关键配置项</h3>
+        <table>
+            <tr><th>key</th><th>说明</th></tr>
+            <tr><td><code>ai_api_url</code></td><td>AI 接口地址（如 https://api.deepseek.com/v1/chat/completions）</td></tr>
+            <tr><td><code>ai_api_key</code></td><td>API 密钥（明文存储，前端展示时脱敏）</td></tr>
+            <tr><td><code>ai_model</code></td><td>模型名称（如 deepseek-chat）</td></tr>
+        </table>
+        <div class="tip">💡 V07.5.11 不再在初始化时预置 AI 配置，<code>get_ai_config()</code> 默认值全部为空字符串。</div>
+    </div>
+
+    <!-- 4. AI 配置实现方案 -->
+    <div class="card">
+        <h2>4. AI 配置实现方案</h2>
+        <h3>4.1 配置读取（blueprints/db.py）</h3>
+        <pre>
+<span class="kw">def</span> <span class="fn">get_ai_config</span>():
+    <span class="str">"""从数据库读取AI配置，返回dict"""</span>
+    <span class="kw">with</span> get_db_connection() <span class="kw">as</span> conn:
+        rows = conn.execute(<span class="str">"SELECT key, value FROM sys_config"</span>).fetchall()
+    cfg = {r[<span class="str">"key"</span>]: r[<span class="str">"value"</span>] <span class="kw">for</span> r <span class="kw">in</span> rows}
+    <span class="kw">return</span> {
+        <span class="str">"url"</span>: cfg.get(<span class="str">"ai_api_url"</span>, <span class="str">""</span>),   <span class="cm"># V07.5.11: 默认空，不硬编码</span>
+        <span class="str">"key"</span>: cfg.get(<span class="str">"ai_api_key"</span>, <span class="str">""</span>),
+        <span class="str">"model"</span>: cfg.get(<span class="str">"ai_model"</span>, <span class="str">""</span>)
+    }
+        </pre>
+
+        <h3>4.2 配置管理接口（blueprints/ai.py）</h3>
+        <table>
+            <tr><th>接口</th><th>方法</th><th>权限</th><th>功能</th></tr>
+            <tr><td><code>/api/admin/ai_config</code></td><td>GET</td><td>超级管理员</td><td>读取配置（Key 脱敏展示）</td></tr>
+            <tr><td><code>/api/admin/ai_config</code></td><td>POST</td><td>超级管理员</td><td>保存配置（URL+Key+Model）</td></tr>
+            <tr><td><code>/api/admin/ai_config/test</code></td><td>POST</td><td>超级管理员</td><td>先保存→从库读取→发测试请求→校验JSON响应格式</td></tr>
+        </table>
+
+        <h3>4.3 AI 语义搜索流程</h3>
+        <div class="flow-row">
+            <div class="flow-box">前端输入关键词</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">POST /api/semantic_search</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">分词拆解（2字/3字滑动窗口）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">SQL OR 查询</div>
+        </div>
+        <div class="flow-row">
+            <span class="flow-arrow" style="margin-left:20px">↓</span>
+        </div>
+        <div class="flow-row">
+            <div class="flow-box">加权评分排序（标题×0.6+内容×0.4）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">取 Top 12 构建候选文本</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">调用 AI API（有Key才调用）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">返回 {records, answer, total}</div>
+        </div>
+
+        <h3>4.4 AI 智能解析流程</h3>
+        <div class="flow-row">
+            <div class="flow-box">原始文本输入</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">POST /api/ai_parse</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">读取 category_config 分类列表</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">构建 System Prompt（含分类约束）</div>
+        </div>
+        <div class="flow-row">
+            <span class="flow-arrow" style="margin-left:20px">↓</span>
+        </div>
+        <div class="flow-row">
+            <div class="flow-box">AI 返回 JSON（分类/创建人/标题/内容）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">分类二次校验（不在列表则兜底）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">创建人兜底（空则用登录账号）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">返回给前端回填</div>
+        </div>
+    </div>
+
+    <!-- 5. 搜索算法方案 -->
+    <div class="card">
+        <h2>5. 搜索算法方案 <span class="badge badge-opt">优化</span></h2>
+        <h3>5.1 普通搜索加权排序（V07.5.11 新增）</h3>
+        <pre>
+<span class="cm"># blueprints/knowledge.py — search() 有关键词时的逻辑</span>
+<span class="kw">for</span> c <span class="kw">in</span> candidates:
+    title = (c[<span class="str">'question'</span>] <span class="kw">or</span> <span class="str">''</span>).strip()
+    content = ((c[<span class="str">'solution'</span>] <span class="kw">or</span> <span class="str">''</span>) + <span class="str">' '</span> + (c[<span class="str">'remark'</span>] <span class="kw">or</span> <span class="str">''</span>)).strip()
+    title_score = difflib.SequenceMatcher(<span class="kw">None</span>, key, title).ratio() <span class="kw">if</span> title <span class="kw">else</span> <span class="num">0</span>
+    content_score = difflib.SequenceMatcher(<span class="kw">None</span>, key, content).ratio() <span class="kw">if</span> content <span class="kw">else</span> <span class="num">0</span>
+    c[<span class="str">'_score'</span>] = title_score * <span class="num">0.6</span> + content_score * <span class="num">0.4</span>
+candidates.sort(key=<span class="kw">lambda</span> c: c[<span class="str">'_score'</span>], reverse=<span class="kw">True</span>)
+        </pre>
+        <p>排序后再执行分页截取，<code>_score</code> 字段不返回给前端。</p>
+
+        <h3>5.2 分词策略</h3>
+        <p>中文无空格，系统采用多级分词策略提升召回率：</p>
+        <ul>
+            <li>先按空格/标点符号切词</li>
+            <li>保留长度≥2 的词汇</li>
+            <li>对超过4字的纯中文词，生成2字和3字滑动窗口碎片</li>
+            <li>所有关键词拼成 OR 条件，匹配 question/solution/remark/submitter 四个字段</li>
+        </ul>
+    </div>
+
+    <!-- 6. 分类管理方案 -->
+    <div class="card">
+        <h2>6. 分类管理方案 <span class="badge badge-opt">增强</span></h2>
+        <h3>6.1 删除分类联动回迁（V07.5.11 新增）</h3>
+        <pre>
+<span class="cm"># blueprints/category.py — save_cate()</span>
+old_names = set(r[<span class="str">"name"</span>] <span class="kw">for</span> r <span class="kw">in</span> old_rows)
+new_names = set(new_list)
+
+<span class="cm"># 被删除的分类 → 记录回退为"默认分类"</span>
+removed = old_names - new_names
+<span class="kw">for</span> c <span class="kw">in</span> removed:
+    conn.execute(
+        <span class="str">"UPDATE operation_records SET category=? WHERE category=?"</span>,
+        (<span class="str">"默认分类"</span>, c)
+    )
+        </pre>
+        <div class="tip">💡 此机制保证删除分类后知识记录不丢失，管理员可放心整理分类体系。</div>
+
+        <h3>6.2 分类接口变化</h3>
+        <div class="diff-section">
+            <div class="diff-old-block">
+                <div class="diff-label">V07.5.10（旧）</div>
+                <code>POST /get_cate</code>（需携带空body）
+            </div>
+            <div class="diff-new-block">
+                <div class="diff-label">V07.5.11（新）</div>
+                <code>GET /get_cate</code>（纯查询，无body，语义正确）<br>
+                始终确保「默认分类」在列表中（接口层兜底）
+            </div>
+        </div>
+
+        <h3>6.3 sync_all_categories() 增强</h3>
+        <p>从 <code>operation_records</code> 同步分类时，使用显式 <code>MAX(id)+1</code> 控制 ID 分配，同步完成后额外校验并补全「默认分类」，确保系统分类表始终完整。</p>
+    </div>
+
+    <!-- 7. 统计接口方案 -->
+    <div class="card">
+        <h2>7. 统计接口方案 <span class="badge badge-new">增强</span></h2>
+        <h3>接口：GET /api/stat_counts</h3>
+        <pre>
+<span class="cm"># 支持 ?cate=分类名 参数</span>
+cate = request.args.get(<span class="str">'cate'</span>, <span class="str">''</span>)
+
+<span class="kw">if</span> cate <span class="kw">and</span> cate != <span class="str">'全部'</span>:
+    <span class="cm"># 按分类过滤三个指标</span>
+    total = conn.execute(
+        <span class="str">'SELECT COUNT(*) FROM operation_records WHERE recycle_status="正常" AND category=?'</span>,
+        (cate,)
+    ).fetchone()[<span class="num">0</span>]
+    <span class="cm"># weekly / monthly 同理</span>
+<span class="kw">else</span>:
+    <span class="cm"># 全库统计</span>
+    total = conn.execute(<span class="str">'SELECT COUNT(*) FROM operation_records WHERE recycle_status="正常"'</span>).fetchone()[<span class="num">0</span>]
+        </pre>
+        <p>前端切换左侧分类选择器时，调用 <code>refreshStat()</code> 将当前分类作为参数传给统计接口，实现分类维度的实时数据看板。</p>
+    </div>
+
+    <!-- 8. 认证方案 -->
+    <div class="card">
+        <h2>8. 认证与权限方案</h2>
+        <h3>8.1 Token 认证流程</h3>
+        <div class="flow-row">
+            <div class="flow-box">POST /login（账号+密码）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">SHA256 校验密码</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">生成 64位 hex Token</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">写入 user_tokens（7天有效）</div>
+            <span class="flow-arrow">→</span>
+            <div class="flow-box">返回 token + role</div>
+        </div>
+        <p style="margin-top:10px;">后续所有请求在 HTTP Header 中携带 <code>token: &lt;value&gt;</code>，由 <code>@login_required</code> 装饰器统一校验。</p>
+
+        <h3>8.2 权限层级</h3>
+        <table>
+            <tr><th>角色</th><th>说明</th><th>装饰器</th></tr>
+            <tr><td>超级管理员（admin）</td><td>仅 username=admin 且 role=admin</td><td><code>@super_admin_required</code></td></tr>
+            <tr><td>管理员</td><td>role=admin 的所有账号</td><td><code>@admin_required</code></td></tr>
+            <tr><td>普通用户</td><td>所有登录用户</td><td><code>@login_required</code></td></tr>
+        </table>
+        <div class="tip">💡 AI 配置页面仅超级管理员（username=admin）可访问，普通管理员也无法进入。</div>
+    </div>
+
+    <!-- 9. 附件方案 -->
+    <div class="card">
+        <h2>9. 附件管理方案</h2>
+        <p>附件采用「UUID 重命名 + 元数据入库」方案：</p>
+        <ul>
+            <li>上传时生成 <code>UUID + 原始扩展名</code> 作为磁盘文件名，避免冲突</li>
+            <li>元数据（知识ID、原始文件名、保存名、扩展名）写入 <code>attachments</code> 表</li>
+            <li>下载时按 <code>save_name</code> 查询原始文件名，响应头使用原始名称</li>
+            <li>知识记录永久删除时级联删除 attachments 记录和磁盘文件</li>
+        </ul>
+        <p>附件文件实际存储于 Flask 静态目录 <code>uploads/</code>，通过 <code>static_url_path="/upload"</code> 对外暴露。</p>
+    </div>
+
+    <!-- 10. 数据库备份方案 -->
+    <div class="card">
+        <h2>10. 数据库备份方案</h2>
+        <ul>
+            <li>使用 <code>shutil.copyfile()</code> 直接复制 db 文件，安全可靠</li>
+            <li>备份文件命名：<code>Backup_YYYYMMDD_HHmmss.db</code></li>
+            <li>超出 10 份时，按修改时间升序清理最旧的备份</li>
+            <li>触发时机：编辑保存、永久删除（两个高风险操作）</li>
+        </ul>
+    </div>
+
+    <!-- 11. 与 V07.5.10 对比 -->
+    <div class="card">
+        <h2>11. V07.5.11 与 V07.5.10 关键差异对照表</h2>
+        <table>
+            <tr><th>维度</th><th>V07.5.10</th><th>V07.5.11</th></tr>
+            <tr><td>后端架构</td><td>单文件 app.py（1200+行）</td><td>Blueprint 蓝图（6个模块 + 工厂 app.py）</td></tr>
+            <tr><td>普通搜索排序</td><td>ORDER BY id DESC（时间倒序）</td><td>加权评分（标题0.6+内容0.4）</td></tr>
+            <tr><td>AI语义搜索排序</td><td>ID倒序</td><td>加权相似度（标题0.6+内容0.4）</td></tr>
+            <tr><td>分类获取方法</td><td>POST /get_cate</td><td>GET /get_cate</td></tr>
+            <tr><td>删除分类行为</td><td>仅删分类表，知识记录悬空</td><td>自动将知识记录回迁为默认分类</td></tr>
+            <tr><td>统计接口</td><td>全库汇总（无过滤）</td><td>支持按分类过滤（?cate=）</td></tr>
+            <tr><td>AI硬编码配置</td><td>有 BAILIAN_API_URL 等常量</td><td>无硬编码，完全从数据库读取</td></tr>
+            <tr><td>init_database_data</td><td>预置 AI 配置到 sys_config</td><td>不预置 AI 配置，仅保证默认分类存在</td></tr>
+            <tr><td>默认端口</td><td>8901</td><td>8903</td></tr>
+            <tr><td>代码行数（后端）</td><td>~1200行（单文件）</td><td>~600行（分6个模块，均约100行）</td></tr>
+        </table>
+    </div>
+
+    <div class="footer">智行知识库 V07.5.11 具体方案 · 红枫 · 2026年5月16日</div>
+</div>
+</body>
+</html>

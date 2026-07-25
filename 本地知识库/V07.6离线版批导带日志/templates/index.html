@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>运维知识库 V07.6</title>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:Microsoft YaHei,sans-serif}
+        body{background:#f0f4f8;padding:30px 20px}
+        .wrap{max-width:1400px;margin:0 auto}
+        .title{text-align:center;color:#165DFF;font-size:28px;margin-bottom:20px;font-weight:600}
+
+        .login-wrap{
+            position:fixed;top:0;left:0;width:100%;height:100%;
+            background:#f0f4f8;display:flex;align-items:center;justify-content:center;z-index:9999;
+        }
+        .login-card{width:340px;background:#fff;padding:30px;border-radius:16px;box-shadow:0 4px 20px rgba(22,93,255,0.12);text-align:center;}
+        .login-card h2{color:#165DFF;margin-bottom:25px;font-size:22px;}
+        .login-card input{width:100%;padding:12px 14px;margin-bottom:16px;border:1px solid #dcdfe6;border-radius:8px;font-size:14px;outline:0;transition:all 0.2s ease;}
+        .login-card input:focus{border-color:#165DFF;box-shadow:0 0 0 3px rgba(22,93,255,0.15);}
+        .login-btn{width:100%;background:#165DFF;color:#fff;border:none;padding:12px;border-radius:8px;font-size:15px;cursor:pointer;transition:all 0.2s ease;}
+        .login-btn:hover{background:#0E42D2;}
+        .login-err{color:#f53f3f;font-size:13px;margin-bottom:10px;height:20px;line-height:20px;}
+
+        .logout-btn{
+            position:fixed;top:20px;right:20px;padding:6px 12px;background:#fff;border:1px solid #dcdfe6;border-radius:6px;cursor:pointer;font-size:13px;color:#666;transition:all 0.2s ease;z-index:999;
+        }
+        .logout-btn:hover{border-color:#165DFF;color:#165DFF;}
+
+        .main-container{display:none;}
+
+        .stat-box{display:flex;gap:16px;margin-bottom:24px}
+        .stat-card{
+            flex:1;background: linear-gradient(135deg, #f8fbff 0%, #ffffff 100%);border-radius:16px;padding:16px 20px;box-shadow:0 4px 16px rgba(22,93,255,0.08);border-left:4px solid #165DFF;transition:all 0.2s ease;text-align:center;
+        }
+        .stat-card:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(22,93,255,0.12)}
+        .stat-card h4{font-size:14px;color:#666;margin-bottom:6px;}
+        .stat-card .num{font-size:26px;font-weight:bold;color:#165DFF;}
+
+        .btn{
+            background:#165DFF;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;transition:all 0.2s ease;white-space: nowrap;
+        }
+        .btn:hover{background:#0E42D2;transform:translateY(-1px)}
+
+        input,textarea,select{
+            width:100%;padding:12px 14px;margin-bottom:16px;border:1px solid #dcdfe6;border-radius:8px;font-size:14px;outline:0;transition:all 0.2s ease;
+        }
+        input:hover,textarea:hover,select:hover{border-color:#165DFF;box-shadow:0 0 0 2px rgba(22,93,255,0.1)}
+        input:focus,textarea:focus,select:focus{border-color:#165DFF;box-shadow:0 0 0 3px rgba(22,93,255,0.15)}
+
+        .container{display:flex;gap:24px;flex-wrap:wrap}
+        .search-card{flex:2;min-width:500px}
+        .add-card{flex:1;min-width:320px}
+        .card{background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.08);padding:24px}
+        .card h3{color:#1d2129;font-size:18px;margin-bottom:20px;border-left:4px solid #165DFF;padding-left:12px}
+
+        .search-input-wrap{
+            position:relative;flex:2;margin-bottom:0;
+        }
+        .search-input-wrap input{width:100%;margin-bottom:0;padding-right:40px;}
+        .clear-btn{
+            position:absolute;right:10px;top:50%;transform:translateY(-50%);background:#eee;border:none;border-radius:50%;width:24px;height:24px;font-size:16px;color:#999;cursor:pointer;display:none;transition:all 0.2s ease;
+        }
+        .clear-btn:hover{background:#ddd;color:#666}
+
+        .search-row{
+            display:flex;gap:10px;margin-bottom:16px;align-items:center;flex-wrap:wrap;
+        }
+        .search-row select{flex:1;margin-bottom:0;min-width:140px;}
+        .search-row .btn{margin-bottom:0;}
+
+        .result-tip{font-size:13px;color:#666;margin-top:10px;text-align:left}
+        .result-box{margin-top:10px;max-height:calc(65vh - 60px);overflow-y:auto}
+        .item{padding:16px;border-radius:8px;background:#f7f8fa;margin-bottom:12px;position:relative;padding-bottom:60px;}
+        .item-id{color:#86909c;font-size:13px;margin-bottom:6px}
+        .item-cate{display:inline-block;background:#165DFF;color:#fff;font-size:12px;padding:2px 8px;border-radius:4px;margin-bottom:8px}
+        .item-time{color:#999;font-size:12px;margin-left:10px}
+        .item-q{color:#165DFF;font-weight:500;font-size:15px;margin-bottom:8px}
+        .item-a{color:#333;line-height:1.7;font-size:14px;margin-bottom:6px}
+        .item-r{color:#666;font-size:13px}
+        .item-btn-group{position:absolute;right:16px;bottom:16px;display:flex;gap:8px;}
+        .btn-sm{padding:6px 10px;font-size:12px;background:#6b7280;color:#fff;border:none;border-radius:4px;cursor:pointer;transition:all 0.2s ease;}
+        .btn-sm:hover{transform:translateY(-1px)}
+        .btn-del{background:#f53f3f}
+        .highlight{color:#f53f3f;font-weight:700}
+
+        .empty-box{padding:40px 20px;text-align:center;color:#888;}
+        .empty-icon{font-size:40px;margin-bottom:10px;opacity:0.3}
+        .empty-text{font-size:14px;color:#999}
+
+        .modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;z-index:999;background:rgba(0,0,0,0.5)}
+        .modal-content{width:500px;background:#fff;margin:100px auto;padding:24px;border-radius:12px}
+        .cate-list-container{max-height:300px;overflow-y:auto;margin-bottom:16px}
+        .cate-item{display:flex;gap:8px;margin-bottom:8px;align-items:center}
+        .cate-item input{flex:1;margin-bottom:0}
+        .cate-btn{width:40px;padding:4px 6px;font-size:11px}
+
+        .msg{
+            margin-top:12px;font-size:14px;color:#00b42a;opacity:1;transition: opacity 1s ease;
+        }
+        .msg.fade-out{opacity:0;}
+        .msg.error{color:#f53f3f}
+        .cate-row{display:flex;gap:10px;align-items:center;margin-bottom:16px}
+        .cate-row select{flex:1;margin-bottom:0}
+
+        .pagination{
+            display:flex;justify-content:center;align-items:center;gap:6px;margin-top:16px;padding-top:16px;border-top:1px solid #eee;flex-wrap:wrap;
+        }
+        .page-btn{
+            padding:5px 10px;border:1px solid #dcdfe6;background:#fff;border-radius:4px;cursor:pointer;font-size:13px;min-width:32px;text-align:center;transition:all 0.2s ease;
+        }
+        .page-btn:hover{transform:translateY(-1px)}
+        .page-btn.active{background:#165DFF;color:#fff;border-color:#165DFF;}
+        .page-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+        #excelFile{display:none;}
+
+        /* 只加了这个：底部日志，不影响任何原有布局 */
+        #importLog{
+            width: 100%;
+            height: 100px;
+            background: #111;
+            color: #0f0;
+            padding: 10px;
+            font-size:12px;
+            border:none;
+            border-radius:6px;
+            margin-top:20px;
+            resize:none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-wrap" id="loginWrap">
+    <div class="login-card">
+        <h2>运维知识库登录</h2>
+        <div class="login-err" id="loginErr"></div>
+        <input type="text" id="username" placeholder="请输入账号">
+        <input type="password" id="pwd" placeholder="请输入密码">
+        <button class="login-btn" onclick="login()">立即登录</button>
+    </div>
+</div>
+
+<div class="main-container" id="mainContainer">
+    <div class="logout-btn" onclick="logout()">退出登录</div>
+    <div class="wrap">
+        <h1 class="title">运维知识库 V07.6</h1>
+
+        <div class="stat-box">
+            <div class="stat-card">
+                <h4>📚 总知识条数</h4>
+                <div class="num" id="totalCount">0</div>
+            </div>
+            <div class="stat-card">
+                <h4>📁 分类总数</h4>
+                <div class="num" id="cateCount">0</div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="search-card card">
+                <h3>🔍 知识搜索</h3>
+                
+                <div class="search-row">
+                    <div class="search-input-wrap">
+                        <input type="text" id="searchKey" placeholder="关键词搜索，按回车搜索">
+                        <button class="clear-btn" id="clearBtn">×</button>
+                    </div>
+                    <select id="cateSel">
+                        <option value="全部">全部分类</option>
+                    </select>
+                    <button class="btn" onclick="search()">搜索</button>
+                    <button class="btn" onclick="document.getElementById('excelFile').click()">Excel批量导入</button>
+                    <input type="file" id="excelFile" accept=".xlsx" onchange="importExcel(this)">
+                </div>
+
+                <div class="result-tip" id="resultTip"></div>
+                <div class="result-box" id="result"></div>
+                <div class="pagination" id="pagination"></div>
+            </div>
+
+            <div class="add-card card">
+                <h3>📝 新增知识</h3>
+                <div class="cate-row">
+                    <select id="newCate"></select>
+                    <button class="btn btn-sm" onclick="openCateModal()">分类管理</button>
+                </div>
+                <input type="text" id="question" placeholder="问题描述">
+                <textarea id="solution" placeholder="处理方法"></textarea>
+                <textarea id="remark" placeholder="备注"></textarea>
+                <button class="btn" onclick="add()">保存</button>
+                <div id="msg" class="msg"></div>
+            </div>
+        </div>
+
+        <!-- 日志放在最底部，不影响任何原有界面！-->
+        <textarea id="importLog" readonly placeholder="导入日志将显示在这里..."></textarea>
+    </div>
+</div>
+
+<div class="modal" id="editModal">
+    <div class="modal-content">
+        <h3>编辑记录</h3>
+        <input type="hidden" id="editId">
+        <select id="editCate"></select>
+        <input type="text" id="editQ" placeholder="问题描述">
+        <textarea id="editA" placeholder="处理方法"></textarea>
+        <textarea id="editR" placeholder="备注"></textarea>
+        <button class="btn" onclick="saveEdit()">保存</button>
+        <button class="btn btn-del" onclick="closeModal('editModal')">取消</button>
+    </div>
+</div>
+
+<div class="modal" id="cateModal">
+    <div class="modal-content">
+        <h3>分类字典维护</h3>
+        <div class="cate-list-container" id="cateList"></div>
+        <button class="btn" onclick="addCateItem()">+ 新增分类</button>
+        <button class="btn" onclick="saveCateConfig()" style="margin-left:10px">保存</button>
+        <button class="btn btn-del" onclick="closeModal('cateModal')" style="margin-left:10px">取消</button>
+    </div>
+</div>
+
+<script>
+    const FIX_USER = "admin";
+    const FIX_PWD = "123456";
+
+    function checkLogin(){
+        let isLogin = localStorage.getItem("kb_is_login");
+        if(isLogin === "1"){
+            document.getElementById("loginWrap").style.display = "none";
+            document.getElementById("mainContainer").style.display = "block";
+            initApp();
+        }else{
+            document.getElementById("loginWrap").style.display = "flex";
+            document.getElementById("mainContainer").style.display = "none";
+        }
+    }
+
+    function login(){
+        let u = document.getElementById("username").value.trim();
+        let p = document.getElementById("pwd").value.trim();
+        let errDom = document.getElementById("loginErr");
+        if(!u || !p){
+            errDom.innerText = "请输入账号和密码";
+            return;
+        }
+        if(u === FIX_USER && p === FIX_PWD){
+            localStorage.setItem("kb_is_login","1");
+            checkLogin();
+        }else{
+            errDom.innerText = "账号或密码错误";
+        }
+    }
+
+    function logout(){
+        localStorage.removeItem("kb_is_login");
+        checkLogin();
+        document.getElementById("username").value = "";
+        document.getElementById("pwd").value = "";
+    }
+
+    let cateOptions = [];
+    let allRecords = [];
+    let pageSize = 10;
+    let currentPage = 1;
+
+    function initApp(){
+        window.onload = async function(){
+            let res = await fetch("/get_cate",{method:"POST"});
+            cateOptions = await res.json();
+            reloadCateSelect();
+            search();
+
+            document.getElementById("searchKey").addEventListener("keydown", function(e){
+                if(e.key === "Enter") search();
+            });
+
+            const searchInput = document.getElementById("searchKey");
+            const clearBtn = document.getElementById("clearBtn");
+            searchInput.addEventListener("input", function(){
+                clearBtn.style.display = this.value ? "block" : "none";
+            });
+
+            clearBtn.addEventListener("click", function(){
+                searchInput.value = "";
+                this.style.display = "none";
+                search();
+            });
+        }
+    }
+
+    // 日志输出（底部绿色日志）
+    function writeLog(text){
+        let d = new Date();
+        let time = d.toLocaleString();
+        let log = document.getElementById("importLog");
+        log.value = `[${time}] ${text}\n` + log.value;
+    }
+
+    // Excel 批量导入（不卡顿、整批提交）
+    async function importExcel(fileDom){
+        let file = fileDom.files[0];
+        if(!file) return;
+
+        writeLog("开始导入：" + file.name);
+        let reader = new FileReader();
+
+        reader.onload = async function(e){
+            try {
+                let data = new Uint8Array(e.target.result);
+                let wb = XLSX.read(data, { type: "array" });
+                let sheet = wb.Sheets[wb.SheetNames[0]];
+                let rows = XLSX.utils.sheet_to_json(sheet);
+
+                writeLog("解析完成，共 " + rows.length + " 条数据");
+
+                let res = await fetch("/batch_import", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ rows })
+                });
+
+                let ret = await res.json();
+                writeLog("导入成功：" + ret.success + " 条");
+
+                if(ret.errors && ret.errors.length > 0){
+                    ret.errors.forEach(err => {
+                        writeLog("异常：" + err);
+                    });
+                }
+
+                search();
+            } catch(e) {
+                writeLog("导入失败：" + e.message);
+                alert("导入出错：" + e.message);
+            }
+        };
+        reader.readAsArrayBuffer(file);
+        fileDom.value = "";
+    }
+
+    function showMsg(text, isError = false){
+        const el = document.getElementById("msg");
+        el.classList.remove("fade-out");
+        el.innerText = text;
+        if(isError){
+            el.classList.add("error");
+        }else{
+            el.classList.remove("error");
+        }
+        setTimeout(()=>{
+            el.classList.add("fade-out");
+            setTimeout(()=>{
+                el.innerText = "";
+            }, 1000);
+        }, 5000);
+    }
+
+    function refreshStat(){
+        document.getElementById("totalCount").innerText = allRecords.length;
+        document.getElementById("cateCount").innerText = cateOptions.length;
+    }
+
+    function reloadCateSelect(){
+        let s1 = document.getElementById("cateSel");
+        let s2 = document.getElementById("newCate");
+        let s3 = document.getElementById("editCate");
+        s1.innerHTML = '<option value="全部">全部分类</option>';
+        s2.innerHTML = s3.innerHTML = "";
+        cateOptions.forEach(c=>{
+            s1.innerHTML += `<option value="${c}">${c}</option>`;
+            s2.innerHTML += `<option value="${c}">${c}</option>`;
+            s3.innerHTML += `<option value="${c}">${c}</option>`;
+        });
+        refreshStat();
+    }
+
+    async function search(){
+        let key = document.getElementById("searchKey").value.trim();
+        let cate = document.getElementById("cateSel").value;
+        let r = await fetch("/search",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({keyword:key,cate:cate})
+        });
+        allRecords = await r.json();
+        currentPage = 1;
+        renderListByPage();
+        renderPagination();
+        refreshStat();
+    }
+
+    function high(text, key){
+        if(!key) return text;
+        return text.replace(new RegExp("("+key+")","gi"),"<span class='highlight'>$1</span>");
+    }
+
+    function renderListByPage(){
+        let start = (currentPage - 1) * pageSize;
+        let end = start + pageSize;
+        let list = allRecords.slice(start, end);
+        renderList(list, document.getElementById("searchKey").value.trim());
+    }
+
+    function renderList(list, key){
+        document.getElementById("resultTip").innerText = allRecords.length > 0 ? `共 ${allRecords.length} 条记录` : "";
+        let html = "";
+        if(list.length === 0){
+            html = `<div class="empty-box"><div class="empty-icon">📂</div><div class="empty-text">暂无匹配的数据</div></div>`;
+        }else{
+            list.forEach(i=>{
+                let q = high(i["问题描述"], key);
+                let a = high(i["处理方法"], key);
+                let r = high(i["备注"]||"", key);
+                html += `
+                <div class="item">
+                    <div class="item-id">ID:${i.ID} <span class="item-time">${i.记录时间}</span></div>
+                    <div class="item-cate">${i.分类}</div>
+                    <div class="item-q">${q}</div>
+                    <div class="item-a">${a}</div>
+                    <div class="item-r">备注：${r||"无"}</div>
+                    <div class="item-btn-group">
+                        <button class="btn-sm" onclick="editRecord(${i.ID})">编辑</button>
+                        <button class="btn-sm btn-del" onclick="delRecord(${i.ID})">删除</button>
+                    </div>
+                </div>`;
+            });
+        }
+        document.getElementById("result").innerHTML = html;
+    }
+
+    function renderPagination(){
+        let total = allRecords.length;
+        let totalPage = Math.ceil(total / pageSize);
+        let box = document.getElementById("pagination");
+        box.innerHTML = "";
+        if(totalPage <= 1) return;
+        let prev = document.createElement("button");
+        prev.className = "page-btn"; prev.innerText = "上一页"; prev.disabled = currentPage <= 1;
+        prev.onclick = ()=>{ currentPage--; renderListByPage(); renderPagination(); }
+        box.appendChild(prev);
+        let startPage = Math.max(1, currentPage - 2);
+        let endPage = Math.min(totalPage, currentPage + 2);
+        for(let i=startPage; i<=endPage; i++){
+            let btn = document.createElement("button");
+            btn.className = "page-btn "+(i===currentPage?"active":"");
+            btn.innerText = i;
+            btn.onclick = ()=>{ currentPage = i; renderListByPage(); renderPagination(); }
+            box.appendChild(btn);
+        }
+        let next = document.createElement("button");
+        next.className = "page-btn"; next.innerText = "下一页"; next.disabled = currentPage >= totalPage;
+        next.onclick = ()=>{ currentPage++; renderListByPage(); renderPagination(); }
+        box.appendChild(next);
+    }
+
+    async function add(){
+        let cate = document.getElementById("newCate").value;
+        let q = document.getElementById("question").value.trim();
+        let a = document.getElementById("solution").value.trim();
+        let r = document.getElementById("remark").value.trim();
+        if(!q||!a){ showMsg("必填项不能为空", true); return; }
+        let res = await fetch("/add",{
+            method:"POST",headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({cate,question:q,solution:a,remark:r})
+        });
+        let d = await res.json();
+        if(d.status === "error"){ showMsg(d.msg, true);
+        }else{ showMsg("保存成功"); document.getElementById("question").value=""; document.getElementById("solution").value=""; document.getElementById("remark").value=""; }
+        search();
+    }
+
+    async function delRecord(id){
+        if(!confirm("确定删除？")) return;
+        await fetch("/del",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id})});
+        search();
+    }
+
+    function editRecord(id){
+        let r = allRecords.find(x=>x.ID==id);
+        document.getElementById("editId").value = r.ID;
+        document.getElementById("editCate").value = r.分类;
+        document.getElementById("editQ").value = r.问题描述;
+        document.getElementById("editA").value = r.处理方法;
+        document.getElementById("editR").value = r.备注;
+        openModal('editModal');
+    }
+
+    async function saveEdit(){
+        let id = document.getElementById("editId").value;
+        let cate = document.getElementById("editCate").value;
+        let q = document.getElementById("editQ").value;
+        let a = document.getElementById("editA").value;
+        let r = document.getElementById("editR").value;
+        await fetch("/edit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,cate,question:q,solution:a,remark:r})});
+        closeModal('editModal'); search(); showMsg("编辑保存成功");
+    }
+
+    function openModal(id){ document.getElementById(id).style.display="block"; }
+    function closeModal(id){ document.getElementById(id).style.display="none"; }
+
+    function openCateModal(){
+        let box = document.getElementById("cateList"); box.innerHTML = "";
+        cateOptions.forEach((c,i)=>{
+            box.innerHTML += `
+            <div class="cate-item">
+                <button class="btn btn-sm cate-btn" onclick="moveTop(${i})">置顶</button>
+                <button class="btn btn-sm cate-btn" onclick="moveUp(${i})">↑</button>
+                <button class="btn btn-sm cate-btn" onclick="moveDown(${i})">↓</button>
+                <input value="${c}" onchange="updateCate(${i},this.value)">
+                <button class="btn btn-sm btn-del cate-btn" onclick="delCate(${i})">删除</button>
+            </div>`;
+        });
+        openModal('cateModal');
+    }
+
+    function updateCate(index, val){ cateOptions[index] = val; }
+    function addCateItem(){ cateOptions.push("新分类"); openCateModal(); }
+    function delCate(index){ cateOptions.splice(index,1); openCateModal(); }
+    function moveTop(index){ if(index===0)return; let item=cateOptions.splice(index,1)[0]; cateOptions.unshift(item); openCateModal(); }
+    function moveUp(index){ if(index===0)return; [cateOptions[index-1],cateOptions[index]]=[cateOptions[index],cateOptions[index-1]]; openCateModal(); }
+    function moveDown(index){ if(index===cateOptions.length-1)return; [cateOptions[index],cateOptions[index+1]]=[cateOptions[index+1],cateOptions[index]]; openCateModal(); }
+    
+    async function saveCateConfig(){
+        await fetch("/save_cate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:cateOptions})});
+        reloadCateSelect(); closeModal('cateModal'); showMsg("分类配置保存成功");
+    }
+
+    checkLogin();
+</script>
+</body>
+</html>

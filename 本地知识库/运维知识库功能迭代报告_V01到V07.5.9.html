@@ -1,0 +1,1692 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>运维知识库系统 · 功能迭代报告 V01→V07.5.9</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Microsoft YaHei",sans-serif;background:#f0f4f8;color:#1d2129;font-size:14px;line-height:1.7;}
+  
+  /* Banner */
+  .banner{
+    background:linear-gradient(135deg,#165DFF 0%,#0E42D2 60%,#0a2ea0 100%);
+    color:#fff;padding:48px 60px 40px;
+  }
+  .banner h1{font-size:34px;font-weight:700;margin-bottom:10px;letter-spacing:1px;}
+  .banner .sub{font-size:15px;opacity:.82;letter-spacing:.5px;}
+  .banner .meta{margin-top:16px;display:flex;gap:32px;font-size:13px;opacity:.7;flex-wrap:wrap;}
+  .banner .badge{
+    display:inline-block;background:rgba(255,255,255,.18);border-radius:12px;
+    padding:4px 14px;font-size:12px;margin-left:10px;vertical-align:middle;
+  }
+
+  /* Nav */
+  .nav-wrap{
+    background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.08);
+    padding:20px 28px;margin:-20px 60px 0;position:relative;z-index:2;
+  }
+  .nav-title{font-size:15px;font-weight:700;color:#165DFF;margin-bottom:12px;
+    border-left:4px solid #165DFF;padding-left:10px;}
+  .nav-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  .nav-item{
+    display:inline-block;padding:6px 14px;background:#f4f7ff;border-radius:8px;
+    color:#165DFF;text-decoration:none;font-size:13px;font-weight:600;
+    transition:all .2s;border:1px solid transparent;
+  }
+  .nav-item:hover{background:#165DFF;color:#fff;border-color:#165DFF;}
+  .nav-item.current{background:#165DFF;color:#fff;}
+
+  /* Main */
+  .main{padding:28px 60px 60px;}
+  .section{
+    background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.08);
+    margin-bottom:24px;overflow:hidden;
+  }
+  .section-header{
+    background:linear-gradient(90deg,#165DFF,#3d7bff);
+    color:#fff;padding:14px 24px;font-size:16px;font-weight:700;
+    display:flex;align-items:center;gap:10px;
+  }
+  .section-body{padding:24px 28px;}
+
+  /* Version card */
+  .ver-card{margin-bottom:28px;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;}
+  .ver-card-header{
+    background:linear-gradient(90deg,#f8fbff,#fff);
+    padding:16px 20px;display:flex;align-items:baseline;gap:12px;
+    border-bottom:2px solid #165DFF;
+  }
+  .ver-num{font-size:22px;font-weight:800;color:#165DFF;}
+  .ver-date{font-size:12px;color:#999;background:#f5f5f5;padding:2px 10px;border-radius:10px;}
+  .ver-tag{font-size:12px;padding:3px 10px;border-radius:10px;font-weight:700;}
+  .ver-tag.prototype{background:#e8f0ff;color:#165DFF;}
+  .ver-tag.feature{background:#e8f8f0;color:#00b42a;}
+  .ver-tag.ui{background:#fff8e6;color:#ff7d00;}
+  .ver-tag.security{background:#fff0f0;color:#f53f3f;}
+  .ver-tag.stability{background:#f8f0ff;color:#7b61ff;}
+  .ver-tag.product{background:#e6fffb;color:#0fc6c2;}
+  .ver-summary{font-size:13px;color:#666;margin-left:auto;}
+
+  .ver-body{padding:16px 20px;}
+  .ver-section{margin-bottom:14px;}
+  .ver-section h4{font-size:14px;color:#165DFF;margin-bottom:8px;padding-left:10px;border-left:3px solid #165DFF;}
+  .ver-list{list-style:none;padding-left:0;}
+  .ver-list li{font-size:13px;color:#333;line-height:1.8;padding-left:20px;position:relative;}
+  .ver-list li:before{content:"•";color:#165DFF;font-weight:bold;position:absolute;left:0;}
+  .ver-list li .tag-inline{
+    display:inline-block;font-size:11px;padding:1px 6px;border-radius:3px;margin-right:4px;font-weight:700;
+  }
+  .ver-list li .tag-new{background:#e8f8f0;color:#00b42a;}
+  .ver-list li .tag-opt{background:#e8f0ff;color:#165DFF;}
+  .ver-list li .tag-fix{background:#fff0e6;color:#ff6600;}
+  .ver-list li .tag-sec{background:#fff0f0;color:#f53f3f;}
+
+  /* Compare table */
+  .compare-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;}
+  .compare-table th{background:#165DFF;color:#fff;padding:10px 14px;text-align:left;font-size:13px;}
+  .compare-table td{padding:10px 14px;border-bottom:1px solid #f0f0f0;vertical-align:top;}
+  .compare-table tr:hover td{background:#f8fbff;}
+  .compare-old{background:#fff8f0;}
+  .compare-new{background:#f0faf0;}
+
+  /* Timeline */
+  .timeline{position:relative;padding-left:30px;}
+  .timeline:before{content:'';position:absolute;left:10px;top:0;bottom:0;width:2px;background:#dde5ff;}
+  .timeline-item{position:relative;margin-bottom:20px;}
+  .timeline-dot{
+    position:absolute;left:-25px;top:4px;width:12px;height:12px;border-radius:50%;
+    background:#165DFF;border:2px solid #fff;box-shadow:0 0 0 2px #165DFF;
+  }
+  .timeline-dot.major{background:#00b42a;box-shadow:0 0 0 2px #00b42a;width:14px;height:14px;left:-26px;top:3px;}
+  .timeline-content{background:#f8fbff;border-radius:8px;padding:12px 16px;border-left:3px solid #165DFF;}
+  .timeline-content.major{border-left-color:#00b42a;}
+  .timeline-content h4{font-size:14px;color:#1d2129;margin-bottom:6px;}
+  .timeline-content p{font-size:13px;color:#555;margin:0;}
+
+  /* Summary table */
+  .summary-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:13px;}
+  .summary-table th{background:#165DFF;color:#fff;padding:10px 12px;text-align:center;font-size:13px;}
+  .summary-table td{padding:9px 12px;border-bottom:1px solid #f0f0f0;text-align:center;font-size:12px;vertical-align:middle;}
+  .summary-table tr:hover td{background:#f8fbff;}
+  .summary-table .ver-name{font-weight:700;color:#165DFF;text-align:left;}
+  .dot-y{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ffcc00;margin:0 1px;}
+  .dot-g{display:inline-block;width:8px;height:8px;border-radius:50%;background:#00b42a;margin:0 1px;}
+  .dot-r{display:inline-block;width:8px;height:8px;border-radius:50%;background:#e5e5e5;margin:0 1px;}
+
+  /* Footer */
+  .footer{text-align:center;padding:24px;color:#999;font-size:12px;background:#fff;border-top:1px solid #eee;margin-top:20px;}
+
+  /* Responsive */
+  @media(max-width:768px){
+    .banner{padding:28px 20px 24px;}
+    .banner h1{font-size:24px;}
+    .nav-wrap{margin-left:20px;margin-right:20px;}
+    .main{padding:20px;}
+    .summary-table{font-size:11px;}
+    .summary-table th,.summary-table td{padding:6px 4px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- Banner -->
+<div class="banner">
+  <h1>运维知识库系统<span class="badge">功能迭代报告</span></h1>
+  <div class="sub">从 V01 原型到 V07.5.9 标准产品 —— 完整功能演进路线</div>
+  <div class="meta">
+    <span>📅 报告日期：2026年05月10日</span>
+    <span>🏗️ 技术栈：Flask + SQLite + HTML5 + pandas</span>
+    <span>👤 负责人：红枫</span>
+  </div>
+</div>
+
+<!-- Nav -->
+<div class="nav-wrap">
+  <div class="nav-title">📋 版本导航（点击跳转）</div>
+  <div class="nav-grid">
+    <a class="nav-item" href="#v01">V01 原型</a>
+    <a class="nav-item" href="#v02">V02 删除</a>
+    <a class="nav-item" href="#v03">V03 分类+编辑</a>
+    <a class="nav-item" href="#v05">V05 排序</a>
+    <a class="nav-item" href="#v051">V05.1 稳定</a>
+    <a class="nav-item" href="#v06">V06 部署</a>
+    <a class="nav-item" href="#v061">V06.1 交互</a>
+    <a class="nav-item" href="#v07">V07 统计</a>
+    <a class="nav-item" href="#v071">V07.1 动效</a>
+    <a class="nav-item" href="#v072">V07.2 分页</a>
+    <a class="nav-item" href="#v073">V07.3 打磨</a>
+    <a class="nav-item" href="#v074">V07.4 细节</a>
+    <a class="nav-item" href="#v075">V07.5 登录</a>
+    <a class="nav-item" href="#v0751">V07.5.1 日志</a>
+    <a class="nav-item" href="#v0752">V07.5.2 回收站</a>
+    <a class="nav-item" href="#v0754">V07.5.4 搜索</a>
+    <a class="nav-item" href="#v0761">V07.6.1 批导</a>
+    <a class="nav-item" href="#v0762">V07.6.2 日志</a>
+    <a class="nav-item" href="#v0755">V07.5.5 迭代</a>
+    <a class="nav-item" href="#v0756">V07.5.6 智行</a>
+    <a class="nav-item" href="#v0757">V07.5.7 附件</a>
+    <a class="nav-item" href="#v0758">V07.5.8 权限管理</a>
+    <a class="nav-item" href="#v0759">V07.5.9 角色细化</a>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- 演进总览 -->
+<div class="section" id="overview">
+  <div class="section-header">📈 演进总览</div>
+  <div class="section-body">
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot major"></div>
+        <div class="timeline-content major">
+          <h4>第一阶段：功能验证期（V01 → V03）</h4>
+          <p>从零搭建 Flask + Excel 原型，完成增删改查核心闭环，引入分类管理和自动备份机制，确立产品基础架构。</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第二阶段：稳定性增强期（V05 → V06.1）</h4>
+          <p>分类排序、异常处理、类型安全、绝对路径修复，产品从"能跑"升级到"稳定可靠"，达到生产部署标准。</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第三阶段：体验优化期（V07 → V07.4）</h4>
+          <p>统计面板、分页机制、微动效体系、交互细节打磨，产品从"功能完整"升级到"体验精致"。</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第四阶段：安全加固期（V07.5 → V07.5.2）</h4>
+          <p>登录认证（前端→后端）、回收站软删除、操作日志、自动备份，产品具备基本数据安全保护能力。</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-content">
+          <h4>第五阶段：搜索与数据增强期（V07.5.4 → V07.5.6）</h4>
+          <p>搜索联想、搜索历史、日期筛选、SQL高亮、分页、提交人字段，搜索体验和数据管理能力全面提升。</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot major"></div>
+        <div class="timeline-content major">
+          <h4>第六阶段：标准化产品期（V07.5.7 → V07.6.2）</h4>
+          <p>附件管理闭环、批导自动分类、进程生命周期管理、完整操作日志，产品达到可标准化交付的完整形态。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V01 -->
+<div class="section" id="v01">
+  <div class="section-header">📦 V01 — 原型验证版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V01</span>
+        <span class="ver-date">2026年5月（初版）</span>
+        <span class="ver-tag prototype">原型验证</span>
+        <span class="ver-summary">确立 Flask + Excel 技术路线</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>核心功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>知识搜索</strong>：关键词模糊搜索（问题描述/处理方法/备注三列），不区分大小写</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>新增知识</strong>：表单录入，ID自动递增，保存到 Excel</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>技术架构</h4>
+          <ul class="ver-list">
+            <li>后端：Flask + pandas 读写 Excel（运维记录.xlsx）</li>
+            <li>前端：原生 HTML + JavaScript，左右分栏布局（Flexbox）</li>
+            <li>数据：4字段 —— ID、问题描述、处理方法、备注</li>
+            <li>无缓存机制，每次操作强制读取最新 Excel</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>缺失功能（后续迭代方向）</h4>
+          <ul class="ver-list">
+            <li>❌ 编辑/删除操作</li>
+            <li>❌ 分类管理</li>
+            <li>❌ 数据校验/去重</li>
+            <li>❌ 批量导入</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f8fbff;border-radius:8px;border-left:3px solid #165DFF;">
+          <strong style="color:#165DFF;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">验证了"Flask + Excel + 前后端分离"技术可行性，是最基础的原型版本，为后续所有迭代奠定基础。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V02 -->
+<div class="section" id="v02">
+  <div class="section-header">✅ V02 — 功能补全版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V02</span>
+        <span class="ver-tag feature">功能补全</span>
+        <span class="ver-summary">增删查闭环完成</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V01 新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>删除知识</strong>：每条搜索结果带"删除本条"按钮，二次确认弹窗防误删，后端 /del 接口支持按 ID 删除</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>优化改进</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span>布局调整：搜索区占 2/3，新增区占 1/3（原各 1/2）</li>
+            <li><span class="tag-inline tag-opt">优化</span>UI 升级：配色改为企业蓝（#165DFF），卡片阴影/圆角优化</li>
+            <li><span class="tag-inline tag-opt">优化</span>响应式：小屏幕自动换行（@media 查询）</li>
+            <li><span class="tag-inline tag-opt">优化</span>标题修正："运维知识知识库" → "红枫ERP运维知识库"</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0faf0;border-radius:8px;border-left:3px solid #00b42a;">
+          <strong style="color:#00b42a;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">验证了"增删查"完整闭环，为后续版本打下基础。从 V02 起，知识库的 basic CRUD 中的"增删查"已全部实现。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V03 -->
+<div class="section" id="v03">
+  <div class="section-header">⭐ V03 — 重大功能升级版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V03</span>
+        <span class="ver-tag feature">重大升级</span>
+        <span class="ver-summary">增删改查+分类+备份 完整闭环</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V02 新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>分类管理</strong>：顶部"分类管理"按钮→弹窗维护，支持新增/编辑/删除分类，配置存储在 category_config.json</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>编辑功能</strong>：每条记录新增"编辑"按钮，弹窗修改，后端 /edit 接口支持按 ID 更新</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>自动备份</strong>：每次新增/编辑/删除前自动备份 Excel，备份文件带时间戳（运维记录_备份_20260505_002418.xlsx），存储在 备份记录/ 文件夹</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>Excel 结构升级</h4>
+          <ul class="ver-list">
+            <li>原字段：ID、问题描述、处理方法、备注</li>
+            <li>新字段：ID、<strong>分类</strong>、问题描述、处理方法、备注、<strong>记录时间</strong></li>
+            <li>记录时间：新增时自动生成（格式：2026年05月05日 00时24分18秒）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>UI 优化</h4>
+          <ul class="ver-list">
+            <li>搜索区新增分类筛选下拉框</li>
+            <li>每条记录显示分类标签（蓝色 badge）</li>
+            <li>每条记录显示记录时间</li>
+            <li>搜索关键词红色高亮显示</li>
+            <li>搜索结果按 ID 倒序排列（最新记录在前）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>后端新增接口</h4>
+          <ul class="ver-list">
+            <li>/get_cate — 获取分类列表</li>
+            <li>/save_cate — 保存分类配置</li>
+            <li>/edit — 编辑记录</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0faf0;border-radius:8px;border-left:3px solid #00b42a;">
+          <strong style="color:#00b42a;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"增删查"升级为"增删改查+分类+备份"的完整运维知识库系统。V03 是第一个功能上"完整"的版本，后续版本均在此基础上迭代。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V05 -->
+<div class="section" id="v05">
+  <div class="section-header">📊 V05 — 分类排序增强版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V05</span>
+        <span class="ver-tag ui">体验优化</span>
+        <span class="ver-summary">分类管理支持排序</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V03 新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>分类排序</strong>：分类管理弹窗新增"置顶"、"↑上移"、"↓下移"按钮，排序结果保存到 category_config.json，影响分类在下拉框中的显示顺序</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>优化改进</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span>弹窗交互：所有弹窗统一使用 openModal(id)/closeModal(id) 函数，分类管理弹窗新增"取消"按钮</li>
+            <li><span class="tag-inline tag-opt">优化</span>搜索结果区域高度改为 65vh（原固定 550px），更好的响应式适配</li>
+            <li><span class="tag-inline tag-opt">优化</span>编辑/删除按钮组改为 flex 布局，记录卡片增加 padding-bottom 避免内容遮挡</li>
+            <li><span class="tag-inline tag-opt">优化</span>响应式：搜索栏在小屏幕自动换行，弹窗宽度自适应（90%宽度）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>技术细节</h4>
+          <ul class="ver-list">
+            <li>后端代码与 V03 完全一致，纯前端优化版本</li>
+            <li>前端新增3个排序函数：moveTop(index)、moveUp(index)、moveDown(index)</li>
+            <li>分类顺序保存在 category_config.json（数组顺序=显示顺序）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff8e6;border-radius:8px;border-left:3px solid #ff7d00;">
+          <strong style="color:#ff7d00;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">分类管理从"增删改"升级为"增删改+排序"，用户可自定义分类显示顺序，体验显著提升。V05 是纯前端优化版本，后端零变更。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V05.1 -->
+<div class="section" id="v051">
+  <div class="section-header">🔧 V05.1 — 稳定性增强版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V05.1</span>
+        <span class="ver-tag stability">稳定性</span>
+        <span class="ver-summary">异常处理+类型安全，生产就绪</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V05 核心改进（后端 app.py）</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-fix">修复</span><strong>全面异常处理</strong>：所有接口增加 try-except，所有文件操作都有异常捕获，错误时返回详细错误消息给前端</li>
+            <li><span class="tag-inline tag-fix">修复</span><strong>ID 列类型安全</strong>：df["ID"] = pd.to_numeric(df["ID"], errors='coerce').fillna(0).astype(int)，解决 Excel 中 ID 列类型不一致导致的 bug</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>分类保存增强</strong>：cate_list = [c.strip() for c in cate_list if c.strip()]，自动去重+过滤空分类名</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>备份容错</strong>：备份失败不再中断主流程，只打印错误日志，不影响用户操作</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>前端改进（index.html）</h4>
+          <ul class="ver-list">
+            <li>新增知识时，错误消息显示红色样式，成功时自动移除错误样式</li>
+            <li>分类管理弹窗增加半透明背景遮罩</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f8f0ff;border-radius:8px;border-left:3px solid #7b61ff;">
+          <strong style="color:#7b61ff;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"功能可用"升级为"稳定可靠"，为生产环境部署打下基础。V05.1 是稳定性增强版本，解决了类型不安全、异常未捕获等生产环境的隐患。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V06 -->
+<div class="section" id="v06">
+  <div class="section-header">🚀 V06 — 正式部署版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V06</span>
+        <span class="ver-tag product">部署就绪</span>
+        <span class="ver-summary">绝对路径修复，可在任意目录启动</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V05.1 核心修复</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-fix">修复</span><strong>绝对路径强制化</strong>：
+              <div style="margin-top:6px;background:#1e2433;color:#e8f0fe;border-radius:6px;padding:10px 14px;font-family:Consolas,monospace;font-size:12px;line-height:1.8;">
+                BASE_DIR = os.path.dirname(os.path.abspath(__file__))<br>
+                EXCEL_FILE = os.path.join(BASE_DIR, "运维记录.xlsx")<br>
+                BACKUP_DIR = os.path.join(BASE_DIR, "备份记录")<br>
+                CATEGORY_CONFIG = os.path.join(BASE_DIR, "category_config.json")
+              </div>
+            </li>
+            <li>问题场景（V05及以前）：从其他目录启动 Flask 服务时，相对路径导致找不到文件</li>
+            <li>修复效果：无论在哪里启动服务，都从 app.py 所在目录查找文件，生产环境部署时不会因路径问题失败</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>其他改进</h4>
+          <ul class="ver-list">
+            <li>日志增强：分类保存时打印成功/失败日志</li>
+            <li>前端无变化：index.html 与 V05.1 完全相同</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#e6fffb;border-radius:8px;border-left:3px solid #0fc6c2;">
+          <strong style="color:#0fc6c2;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"开发测试"到"生产就绪"的关键跨越。V06 是第一个真正可以生产部署的版本，可以在任何目录启动服务，双击 app.py 运行也能正常工作。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V06.1 -->
+<div class="section" id="v061">
+  <div class="section-header">🎨 V06.1 — UI/UX 优化版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V06.1</span>
+        <span class="ver-tag ui">UX优化</span>
+        <span class="ver-summary">分类管理按钮位置优化</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V06 改进（纯前端）</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span><strong>分类管理按钮位置优化</strong>：从右上角独立工具栏移入新增知识区域，与分类下拉框同一行，操作更直观，减少鼠标移动距离</li>
+            <li><span class="tag-inline tag-opt">优化</span>新增 .cate-row CSS 类：display:flex; gap:10px; align-items:center;</li>
+            <li><span class="tag-inline tag-fix">修复</span>标题修正：从"运维知识库 V05.2"改为"运维知识库 V06.1"</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>后端对比</h4>
+          <ul class="ver-list">
+            <li>app.py 完全相同 —— V06.1 没有后端代码变更</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff8e6;border-radius:8px;border-left:3px solid #ff7d00;">
+          <strong style="color:#ff7d00;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"功能完整"到"用户体验优化"，分类管理从"全局工具栏"改为"上下文相关按钮"，操作流程更符合直觉。V06.1 是纯前端优化版本。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07 -->
+<div class="section" id="v07">
+  <div class="section-header">📊 V07 — 数据可视化版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07</span>
+        <span class="ver-tag feature">数据可视化</span>
+        <span class="ver-summary">新增统计面板，实时显示数据概览</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V06.1 新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>统计面板（.stat-box）</strong>：实时显示总知识条数、分类总数，让用户一眼了解知识库规模</li>
+            <li>统计数据通过前端 JavaScript 动态计算（从已加载的记录数据中提取）</li>
+            <li>样式设计与现有 UI 风格一致（保持简洁专业的设计语言）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>代码变化</h4>
+          <ul class="ver-list">
+            <li>后端 app.py：保持 213 行，与 V06.1 相同，没有新增接口</li>
+            <li>前端 index.html：从 305 行增加到 333 行（新增 28 行）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0faf0;border-radius:8px;border-left:3px solid #00b42a;">
+          <strong style="color:#00b42a;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">运维知识库从纯功能型工具向数据可视化工具的演进。虽然功能简单，但为后续更复杂的数据分析功能（图表展示、趋势分析等）奠定了基础。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.1 -->
+<div class="section" id="v071">
+  <div class="section-header">✨ V07.1 — 视觉与交互升级版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.1</span>
+        <span class="ver-tag ui">视觉升级</span>
+        <span class="ver-summary">统计卡片美化 + 回车搜索</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07 新增/优化</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span><strong>统计卡片视觉升级</strong>：大圆角、左侧 5px 蓝色主题边框、padding 增加到 24px 20px</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>交互动效</strong>：悬浮上移微动效（transition:all 0.2s ease），悬停时卡片轻微上移 2px，阴影同步加深</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>键盘回车搜索</strong>：在 window.onload 中给搜索框添加 keydown 事件监听器，检测 Enter 键触发 search() 函数</li>
+            <li>搜索框 placeholder 更新为"关键词搜索，按回车搜索"</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>代码变化</h4>
+          <ul class="ver-list">
+            <li>后端 app.py：完全保持 213 行，与 V07 完全一致</li>
+            <li>前端 index.html：从 333 行增加到 346 行（新增 13 行）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff8e6;border-radius:8px;border-left:3px solid #ff7d00;">
+          <strong style="color:#ff7d00;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">产品从"功能实现"到"体验打磨"的演进思路。统计卡片从"能用"升级到"好看"，回车搜索补齐了交互短板。虽然功能没有新增，但产品质感显著提升。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.2 -->
+<div class="section" id="v072">
+  <div class="section-header">📄 V07.2 — 性能优化版（分页）</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.2</span>
+        <span class="ver-tag feature">性能优化</span>
+        <span class="ver-summary">前端分页机制，解决大数据量卡顿</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.1 新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>前端分页机制</strong>：每页显示 10 条记录，搜索结果返回后在前端进行 slice 分段，每次只渲染当前页的 10 条数据</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>极简数字型分页样式</strong>：智能截断设计（只显示当前页前后 2 页），总页数≤1 时分页栏自动隐藏</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>分页智能重置</strong>：搜索和筛选操作后，分页自动回到第 1 页</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>响应式适配</strong>：屏幕宽度<992px 时，分页按钮间距缩小，允许分页栏换行</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>性能价值</h4>
+          <ul class="ver-list">
+            <li>假设有 1000 条记录，V07.1 会一次性渲染 1000 个 DOM 节点导致页面卡顿</li>
+            <li>V07.2 只渲染 10 个 DOM 节点，页面流畅度提升显著</li>
+            <li>纯前端分页，后端无需修改，降低升级成本</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>代码变化</h4>
+          <ul class="ver-list">
+            <li>后端 app.py：完全保持 213 行，与 V07.1 完全一致</li>
+            <li>前端 index.html：从 346 行增加到 399 行（新增 53 行）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0faf0;border-radius:8px;border-left:3px solid #00b42a;">
+          <strong style="color:#00b42a;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"功能完善"走向"性能优化"，为后续大规模数据应用奠定了基础。分页样式的"极简数字型+智能截断"设计，避免了传统分页组件页码过多的常见问题。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.3 -->
+<div class="section" id="v073">
+  <div class="section-header">🎯 V07.3 — UI/UX 精细化打磨版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.3</span>
+        <span class="ver-tag ui">精细打磨</span>
+        <span class="ver-summary">微动效全面升级，搜索栏一行布局</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.2 新增/优化</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span><strong>微动效全面升级</strong>：所有按钮、输入框、分页按钮统一添加 transition:all 0.2s ease，Hover 状态轻微上移 1-2px</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>输入框交互动效</strong>：Hover 状态边框变蓝+外部光晕，Focus 状态光晕加深</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索栏一行布局</strong>：搜索框、分类下拉、搜索按钮三个元素一行显示（V07.2 是搜索框+下拉一行，按钮在下方）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索结果数量提示</strong>：显示"共 X 条记录"，无匹配结果时不显示提示</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>空状态美化</strong>：📂 图标 + "暂无匹配的数据"提示，避免空白页面给用户造成"系统出错"的错觉</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>消息提示自动清空</strong>：showMsg() 函数统一管理，消息显示 10 秒后自动清空</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>代码变化</h4>
+          <ul class="ver-list">
+            <li>后端 app.py：完全保持 213 行，与 V07.2 完全一致</li>
+            <li>前端 index.html：从 399 行增加到 469 行（新增 70 行）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff8e6;border-radius:8px;border-left:3px solid #ff7d00;">
+          <strong style="color:#ff7d00;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">产品从"功能完善"走向"体验精细化"。微动效、布局优化、反馈优化，用户体验全面提升，产品质感从"能用"升级到"好用"。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.4 -->
+<div class="section" id="v074">
+  <div class="section-header">💎 V07.4 — 交互细节优化版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.4</span>
+        <span class="ver-tag ui">细节优化</span>
+        <span class="ver-summary">搜索框清空按钮+渐变背景+渐隐动画</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.3 新增/优化</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索框清空按钮</strong>：× 符号圆形按钮，位于搜索框右侧内部，默认隐藏，仅当搜索框有内容时显示；点击后清除输入框内容、隐藏按钮、自动触发搜索</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>统计卡片微渐变背景</strong>：背景从纯白色改为 135° 微渐变（linear-gradient），边框粗细从 5px 调整为 4px，更精致</li>
+            <li><span class="tag-inline tag-opt">优化</span><strong>消息提示渐隐动画</strong>：从"突然消失"升级为"平滑渐隐"，5秒停留+1秒渐隐，总时长6秒但体验更流畅</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>代码变化</h4>
+          <ul class="ver-list">
+            <li>后端 app.py：完全保持 213 行，与 V07.3 完全一致</li>
+            <li>前端 index.html：从 469 行增加到 529 行（新增 60 行）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff8e6;border-radius:8px;border-left:3px solid #ff7d00;">
+          <strong style="color:#ff7d00;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">产品从"好用"走向"精致"。搜索框清空按钮补齐了搜索流程的最后一块拼图，微渐变让页面更有层次，渐隐动画让系统反馈更柔和。体现了产品经理对细节的敏感度。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5 -->
+<div class="section" id="v075">
+  <div class="section-header">🔐 V07.5 — 安全功能升级版（登录认证）</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5</span>
+        <span class="ver-tag security">安全升级</span>
+        <span class="ver-summary">前端登录认证+双层UI架构+一键启动</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.4 新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>前端登录认证系统</strong>：全屏遮罩登录层，居中登录卡片，硬编码账号密码（admin/123456），登录校验通过后写入 localStorage（kb_is_login = "1"）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>退出登录功能</strong>：主界面右上角"退出登录"按钮，清除 localStorage 登录状态</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>双层 UI 架构</strong>：登录层（.login-wrap）+ 主业务层（.main-container），通过 CSS 控制显隐</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>一键启动脚本（run.bat）</strong>：双击即可启动 Flask 服务，降低部署门槛</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>初始化流程改造</h4>
+          <ul class="ver-list">
+            <li>将原有的 window.onload 逻辑封装到 initApp() 函数中</li>
+            <li>页面加载先调用 checkLogin() 检查登录状态，已登录才初始化业务逻辑</li>
+            <li>避免未授权访问触发 API 请求</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>代码变化</h4>
+          <ul class="ver-list">
+            <li>后端 app.py：完全保持 213 行，登录验证是纯前端实现</li>
+            <li>前端 index.html：从 529 行增加到 680 行（新增 151 行）</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff0f0;border-radius:8px;border-left:3px solid #f53f3f;">
+          <strong style="color:#f53f3f;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"个人工具"走向"团队工具"，开始具备基本的安全性和易用性特征。登录机制虽然是前端实现，但对于单机使用的内部工具来说已经足够防止误操作。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.1 -->
+<div class="section" id="v0751">
+  <div class="section-header">📝 V07.5.1 — 运维增强版（备份清理+日志）</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.1</span>
+        <span class="ver-tag stability">运维增强</span>
+        <span class="ver-summary">备份自动清理+操作日志+搜索清空</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5 新增功能（后端变更）</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>备份自动清理</strong>：clean_old_backups 函数，每次备份完成后自动检查备份目录，只保留最近 10 个备份文件，多余的旧备份按时间顺序自动删除</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>操作日志</strong>：所有关键操作写入 operation.log 日志文件（格式："时间 | 操作类型 | 详细内容"），日志文件上限 10MB，超过后自动切割，最多保留 3 个备份日志</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索一键清空</strong>：前端"清空"按钮，点击后同时清空关键词和重置分类为"全部"，调用后端新增的 /clear_search 接口返回全量数据</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f8f0ff;border-radius:8px;border-left:3px solid #7b61ff;">
+          <strong style="color:#7b61ff;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">解决长期运行的数据安全问题（备份不能无限积累）和可追溯性问题（出了问题能查日志）。V07.5.1 没有改变核心业务功能，主要解决运维层面的隐患。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.2 -->
+<div class="section" id="v0752">
+  <div class="section-header">🗑️ V07.5.2 — 安全加固版（后端认证+回收站）</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.2</span>
+        <span class="ver-tag security">安全加固</span>
+        <span class="ver-summary">登录后端化+回收站机制</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5.1 核心升级</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-sec">安全</span><strong>登录认证后端化</strong>：新增 user_config.json 持久化存储账号密码（默认 admin/123456），首次启动自动创建；新增 /login 接口服务端校验；新增 /reset_pwd 接口支持验证旧密码后修改新密码（≥6位）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>回收站机制（软删除）</strong>：Excel 增加"回收站状态"列，删除操作只把状态从"正常"改为"回收站"，数据实际还在；前端日常展示只查"正常"状态的记录</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>回收站接口</strong>：/get_recycle（查看回收站）、/restore_recycle（恢复记录）、/delete_permanent（永久删除）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>保留功能</h4>
+          <ul class="ver-list">
+            <li>备份自动清理（保留最近10个）、操作日志（RotatingFileHandler）、搜索按 ID 精确查找、一键清空搜索</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff0f0;border-radius:8px;border-left:3px solid #f53f3f;">
+          <strong style="color:#f53f3f;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">登录密码可以被用户自主修改（不再是改源代码才能换密码），删除操作有了反悔机会（回收站），产品安全性和数据保护能力显著提升。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.4 -->
+<div class="section" id="v0754">
+  <div class="section-header">🔍 V07.5.4 — 搜索增强版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.4</span>
+        <span class="ver-tag feature">搜索增强</span>
+        <span class="ver-summary">搜索联想+搜索历史+日期筛选+SQL高亮</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5.2 新增功能（基于 V07.5.6 版本说明反推）</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索联想提示</strong>：输入关键词时自动弹出历史匹配的问题描述建议（最多6条），提升搜索体验</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索历史记录</strong>：后端自动记录搜索关键词及次数，支持后续热词分析（search_history 表）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>日期范围筛选</strong>：搜索支持开始日期和结束日期筛选，精确到天，含快速清除按钮</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>SQL 语法高亮</strong>：处理方法字段中的 SQL 关键词自动高亮显示（蓝色加粗），便于识别代码块</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索结果分页</strong>：搜索结果每页显示 10 条，支持上一页/下一页及页码跳转</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>提交人显示</strong>：搜索结果和新增表单均支持"提交人"字段，便于追踪知识来源</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>记住密码功能</strong>：登录页"记住密码"复选框，浏览器本地保存账号密码（localStorage）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>回收站统计</strong>：回收站弹窗底部显示当前回收站记录总数</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>自动备份机制</strong>：编辑保存和永久删除操作前自动备份数据库至"备份"文件夹，最多保留 10 个备份</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0faf0;border-radius:8px;border-left:3px solid #00b42a;">
+          <strong style="color:#00b42a;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">搜索体验和数据管理能力全面提升。搜索从"能搜"升级到"好搜"，联想、历史、日期筛选、高亮等功能让搜索真正成为知识库的核心入口。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.6.1 -->
+<div class="section" id="v0761">
+  <div class="section-header">📥 V07.6.1 — 批导增强版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.6.1</span>
+        <span class="ver-tag feature">批导增强</span>
+        <span class="ver-summary">Excel批导自动增加分类+进程生命周期管理</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较上一版新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>Excel 模板导入自动适配分类</strong>：自动读取 Excel「分类」列，系统不存在的分类自动新建，分类全局自动去重，无需手动维护分类字典</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>导入日志可查看</strong>：本次自动新增了哪些分类在日志中可见</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>网页关闭自动销毁后台进程</strong>：关闭浏览器页面/标签时自动请求关闭 Flask 服务，无残留进程、不占用端口</li>
+            <li><span class="tag-inline tag-fix">修复</span><strong>Excel 整批导入不卡顿</strong>：解决卡在 2% 停止的问题（Flask 的 use_reloader 改为 False）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>技术实现</h4>
+          <ul class="ver-list">
+            <li>后端 /batch_import 接口重写分类处理逻辑：先遍历所有待导入行，收集分类到 excel_cate_set 集合，与系统分类对比，自动 append 新分类</li>
+            <li>前端 importExcel() 函数导入完成后立即调用 reloadCateSelect() 刷新所有分类下拉框</li>
+            <li>新增 /close_server 接口：window.addEventListener('beforeunload', ...) 监听页面关闭事件</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#e6fffb;border-radius:8px;border-left:3px solid #0fc6c2;">
+          <strong style="color:#0fc6c2;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"能批量导入"进化到"导入全程无需人工干预"，桌面离线版达到真正可用的完整体验。进程生命周期管理的加入，让桌面版的使用体验接近原生应用。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.6.2 -->
+<div class="section" id="v0762">
+  <div class="section-header">📒 V07.6.2 — 离线版完整版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.6.2</span>
+        <span class="ver-tag product">离线完整版</span>
+        <span class="ver-summary">回收站+完整操作日志+自动备份</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较上一版新增功能</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>回收站机制</strong>：删除记录不再直接物理删除，自动移入回收站并标记删除时间；支持单条记录恢复与永久删除；入口：界面右下角 🗑️ 固定按钮</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>全量操作日志</strong>：自动创建 logs/ 目录，按天生成日志文件；记录登录/登出、增删改查、导入、恢复、永久删除、系统退出等</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>自动备份机制</strong>：触发时机：新增、编辑、删除、批量导入、分类修改、回收站操作时自动备份一次；自动创建 backup/ 目录，文件名带时间戳；自动保留最近 10 份备份</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>优化改进</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span>搜索结果按 ID 倒序展示，最新添加的记录默认在最上方</li>
+            <li><span class="tag-inline tag-opt">优化</span>搜索能力增强：支持直接搜索 ID 精准定位</li>
+            <li><span class="tag-inline tag-opt">优化</span>界面精简：移除右下角「操作日志」按钮，日志保留后台记录</li>
+            <li><span class="tag-inline tag-fix">修复</span>进程残留问题：关闭网页/退出系统后后台 Python 进程立即强制结束</li>
+            <li><span class="tag-inline tag-fix">修复</span>回收站不可用问题：统一数据结构字段，删除记录真实进入回收站</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#e6fffb;border-radius:8px;border-left:3px solid #0fc6c2;">
+          <strong style="color:#0fc6c2;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">离线版功能达到完整形态，具备回收站、操作日志、自动备份三大运维保障能力，可以作为独立产品交付使用。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.5 -->
+<div class="section" id="v0755">
+  <div class="section-header">🔄 V07.5.5 — 线上版迭代</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.5</span>
+        <span class="ver-tag feature">线上版迭代</span>
+        <span class="ver-summary">在V07.5.4基础上持续迭代优化</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>版本定位</h4>
+          <ul class="ver-list">
+            <li>V07.5.5 是线上版持续迭代版本，在 V07.5.4 的基础上进一步优化</li>
+            <li>根据 V07.5.6 版本说明反推，V07.5.5 与 V07.5.4 同属一个迭代阶段</li>
+            <li>目录中包含 5 个 .py 文件、4 个 .html 文件，说明前后端均有迭代</li>
+            <li>12 个 .db 文件说明进行了多次数据库结构调整和测试</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f8fbff;border-radius:8px;border-left:3px solid #165DFF;">
+          <strong style="color:#165DFF;">说明：</strong>
+          <span style="color:#555;font-size:13px;">V07.5.5 的详细版本说明文件未找到，根据 V07.5.6 的版本说明反推，本版本与 V07.5.4 同属搜索增强迭代阶段，为 V07.5.6 的"智行知识库"品牌化版本奠定了基础。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.6 -->
+<div class="section" id="v0756">
+  <div class="section-header">🏷️ V07.5.6 — 智行知识库品牌版</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.6</span>
+        <span class="ver-tag product">品牌标准化</span>
+        <span class="ver-summary">智行知识库品牌化+数据库迁移至SQLite</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5.5/V07.5.4 升级情况</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索联想提示</strong>：输入关键词时自动弹出历史匹配的问题描述建议（最多6条）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索历史记录</strong>：后端自动记录搜索关键词及次数（search_history 表）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>日期范围筛选</strong>：搜索支持开始日期和结束日期筛选，含快速清除按钮</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>SQL 语法高亮</strong>：处理方法字段中的 SQL 关键词自动高亮显示</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索结果分页</strong>：每页显示10条，支持上一页/下一页及页码跳转</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>提交人显示</strong>：搜索结果和新增表单均支持"提交人"字段</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>记住密码功能</strong>：登录页"记住密码"复选框</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>回收站统计</strong>：回收站弹窗底部显示当前回收站记录总数</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>自动备份机制</strong>：编辑保存和永久删除操作前自动备份数据库</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>技术架构升级</h4>
+          <ul class="ver-list">
+            <li>后端：Flask + <strong>SQLite 数据库</strong> + Pandas（Excel导入），从 Excel 存储迁移到 SQLite</li>
+            <li>首次启动时自动从 Excel 导入历史数据，平滑迁移</li>
+            <li>新增 operation_records、user_config、category_config、search_history 四张表</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>品牌化</h4>
+          <ul class="ver-list">
+            <li>系统名称从"运维知识库"升级为"智行知识库"</li>
+            <li>版权信息：红枫 © 2026</li>
+            <li>版本号：V07.5.6</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#e6fffb;border-radius:8px;border-left:3px solid #0fc6c2;">
+          <strong style="color:#0fc6c2;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">从"运维知识库"到"智行知识库"的品牌化升级，数据库从 Excel 迁移到 SQLite，系统稳定性、并发能力、数据完整性均得到提升，达到可标准化交付的产品形态。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.7 -->
+<div class="section" id="v0757">
+  <div class="section-header">📎 V07.5.7 — 附件管理完整版（标准产品）</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.7</span>
+        <span class="ver-tag product">标准产品</span>
+        <span class="ver-summary">附件管理闭环，功能完全完整</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5.6 核心新增（附件功能完整闭环）</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>独立 attachments 数据表</strong>：附件与知识条目通过 knowledge_id 关联，彻底脱离 remark 字段存储附件信息的旧方式，实现附件管理的数据库规范化</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>附件上传</strong>：编辑弹窗内新增附件区，支持文件上传（含实时进度条），文件以 UUID 重命名存储于 uploads/ 目录</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>附件下载</strong>：点击文件名触发下载，后端动态查回原始文件名，使用 download_name 参数返回，彻底解决 UUID 文件名下载问题</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>附件删除</strong>：每条附件右侧 ✕ 按钮，确认后删除服务器文件及数据库记录，无法恢复</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>搜索列表附件标识</strong>：搜索结果卡片底部新增附件提示，通过 has_attachment 字段在后端一次性判断，前端零额外请求</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>优化改进</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span>搜索框一键清除：输入内容时浮现 × 按钮，点击清空并自动触发搜索</li>
+            <li><span class="tag-inline tag-opt">优化</span>日期范围筛选：搜索区新增开始日期/结束日期选择器</li>
+            <li><span class="tag-inline tag-opt">优化</span>SQL 关键字高亮：搜索结果"核心内容"字段内 SQL 关键词自动渲染为蓝色加粗</li>
+            <li><span class="tag-inline tag-opt">优化</span>编辑区备注字段解耦：编辑保存时自动剔除 remark 中残留的旧式附件标记</li>
+            <li><span class="tag-inline tag-opt">优化</span>创建人字段显示：搜索结果卡片新增"创建人"展示行</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>Bug 修复</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-fix">修复</span>附件下载 404：下载接口从数据库动态查回原始文件名</li>
+            <li><span class="tag-inline tag-fix">修复</span>回收站弹窗布局：改为 flex 列布局，列表区域独立滚动</li>
+            <li><span class="tag-inline tag-fix">修复</span>联想搜索框回车关闭：按下 Enter 键搜索时同步强制隐藏联想下拉框</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>数据库变更</h4>
+          <ul class="ver-list">
+            <li>新增 <code>attachments</code> 表：id / knowledge_id / origin_name / save_name / file_ext / create_time</li>
+            <li>operation_records 表：attachments 字段废弃，附件信息迁移至 attachments 表</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0faf0;border-radius:8px;border-left:3px solid #00b42a;">
+          <strong style="color:#00b42a;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">附件功能完整闭环，知识库从"纯文本管理"升级到"文本+附件"的多媒体知识管理工具。配合 V07.6.2 的回收站、操作日志、自动备份，产品达到功能完全完整的可标准化交付形态——这就是"标准产品"。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.8 -->
+<div class="section" id="v0758">
+  <div class="section-header">🔐 V07.5.8 — 账号权限管理系统</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.8</span>
+        <span class="ver-tag product">权限管理</span>
+        <span class="ver-summary">多账号体系 + 角色权限控制</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5.7 核心新增（账号权限管理）</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>用户表（users）</strong>：支持多账号体系，字段含 username、password、role（admin/user）、status（启用/禁用）、create_time，首次启动自动创建 admin/123456 超级管理员</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>登录 Token 机制</strong>：user_tokens 表存储 token 及 expire_time，登录成功返回 token（有效期7天），所有接口通过请求头 <code>token</code> 字段校验身份</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>login_required 装饰器</strong>：统一校验请求头 token 有效性、是否过期、账号是否被禁用，未登录返回401</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>admin_required 装饰器</strong>：在 login_required 基础上二次校验 role=admin，非管理员返回403</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>前端登录页</strong>：独立登录弹窗（login-wrap），输入账号密码后调用 /login 接口，token 存储于 localStorage，刷新页面自动校验登录状态</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>账号管理模块</strong>（仅管理员可见）：用户列表查询、新增账号（默认密码123456）、重置密码、禁用/启用账号、删除账号（禁止删除 admin）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>自我密码重置</strong>：普通用户通过 /reset_pwd 接口修改自己的密码（最少6位）</li>
+            <li><span class="tag-inline tag-new">新增</span><strong>登出功能</strong>：/logout 接口删除当前 token，前端清除 localStorage 并刷新至登录页</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>优化改进</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span>所有API接口增加 @login_required 装饰器，未登录无法调用任何接口，系统安全性大幅提升</li>
+            <li><span class="tag-inline tag-opt">优化</span>删除/编辑/分类保存/回收站操作仅管理员可操作（@admin_required），普通用户只读</li>
+            <li><span class="tag-inline tag-opt">优化</span>前端顶部栏动态显示当前登录用户名，管理员显示"账号管理"入口按钮</li>
+            <li><span class="tag-inline tag-opt">优化</span>token 过期或账号被禁用时，前端自动跳转至登录页并提示原因</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>数据库变更</h4>
+          <ul class="ver-list">
+            <li>新增 <code>users</code> 表：id / username / password / role / status / create_time</li>
+            <li>新增 <code>user_tokens</code> 表：id / username / token / expire_time</li>
+            <li>operation_records 表：无结构变更，通过 token 校验替代原有前端认证</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>API 接口变更</h4>
+          <ul class="ver-list">
+            <li><code>POST /login</code> <span class="tag-inline tag-new">新增</span>：账号密码登录，返回 token + role</li>
+            <li><code>POST /logout</code> <span class="tag-inline tag-new">新增</span>：登出，清除 token</li>
+            <li><code>POST /reset_pwd</code> <span class="tag-inline tag-new">新增</span>：修改当前用户密码</li>
+            <li><code>GET /user/list</code> <span class="tag-inline tag-new">新增</span>：获取所有账号列表（仅管理员）</li>
+            <li><code>POST /user/add</code> <span class="tag-inline tag-new">新增</span>：新增账号（仅管理员）</li>
+            <li><code>POST /user/reset</code> <span class="tag-inline tag-new">新增</span>：管理员重置用户密码为123456</li>
+            <li><code>POST /user/status</code> <span class="tag-inline tag-new">新增</span>：禁用/启用账号（仅管理员）</li>
+            <li><code>POST /user/delete</code> <span class="tag-inline tag-new">新增</span>：删除账号，同时清除该用户 token（仅管理员，禁止删 admin）</li>
+            <li>所有原有接口（/search、/add、/edit、/del 等）增加 @login_required 或 @admin_required 装饰器</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#f0f5ff;border-radius:8px;border-left:3px solid #165DFF;">
+          <strong style="color:#165DFF;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">V07.5.8 完成了从"单用户工具"到"多用户系统"的跨越。账号权限管理体系使知识库具备企业级部署能力：不同用户使用同一系统，管理员统一管理账号权限，操作行为可审计。配合 V07.5.7 的附件管理，产品达到可多用户协作的知识管理平台标准。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- V07.5.9 -->
+<div class="section" id="v0759">
+  <div class="section-header">👥 V07.5.9 — 编辑员角色 + 权限细化</div>
+  <div class="section-body">
+    <div class="ver-card">
+      <div class="ver-card-header">
+        <span class="ver-num">V07.5.9</span>
+        <span class="ver-tag product">权限细化</span>
+        <span class="ver-summary">editor角色 + 编辑权限开放 + 服务端口优化</span>
+      </div>
+      <div class="ver-body">
+        <div class="ver-section">
+          <h4>较 V07.5.8 核心变更</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-new">新增</span><strong>编辑员（editor）角色</strong>：权限体系从二级（admin/user）升级为三级（admin/editor/user），编辑员拥有知识记录新增和编辑权限，但不能删除、不能管理账号</li>
+            <li><span class="tag-inline tag-opt">权限开放</span><strong>编辑接口权限下放</strong>：/edit 编辑知识记录接口从 @admin_required 降级为 @login_required，editor 角色即可编辑已有知识条目</li>
+            <li><span class="tag-inline tag-opt">权限开放</span><strong>分类管理权限下放</strong>：/save_cate 分类保存接口从 @admin_required 降级为 @login_required，但 editor 角色限制为仅可新增/修改分类名称，<strong>禁止删除分类</strong>（通过前后数量对比校验实现）</li>
+            <li><span class="tag-inline tag-opt">权限保留</span>删除（/del）、永久删除（/delete_permanent）、账号管理（/user/*）仍为 @admin_required，仅管理员可操作</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>优化改进</h4>
+          <ul class="ver-list">
+            <li><span class="tag-inline tag-opt">优化</span>用户删除接口增加异常处理（try/except/finally），删除失败时返回具体错误信息而非静默失败，连接资源确保关闭</li>
+            <li><span class="tag-inline tag-opt">优化</span>服务端口从 <code>5000</code> 改为 <code>8901</code>，避免与其他常见服务端口冲突，提升部署灵活性</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>数据库变更</h4>
+          <ul class="ver-list">
+            <li>users 表结构无变更，role 字段新增可选值 <code>editor</code>（原：admin/user）</li>
+          </ul>
+        </div>
+        <div class="ver-section">
+          <h4>API 接口变更</h4>
+          <ul class="ver-list">
+            <li><code>POST /edit</code> <span class="tag-inline tag-opt">权限变更</span>：@admin_required → @login_required，editor 可编辑</li>
+            <li><code>POST /save_cate</code> <span class="tag-inline tag-opt">权限变更</span>：@admin_required → @login_required，editor 可编辑但禁止删分类</li>
+            <li><code>POST /user/delete</code> <span class="tag-inline tag-opt">优化</span>：增加 try/except/finally 异常处理和 conn.rollback() 回滚</li>
+          </ul>
+        </div>
+        <div class="ver-section" style="margin-top:12px;padding:12px;background:#fff7e6;border-radius:8px;border-left:3px solid #ff7d00;">
+          <strong style="color:#ff7d00;">版本意义：</strong>
+          <span style="color:#555;font-size:13px;">V07.5.9 将权限体系从"管理员/普通用户"的二元模型细化为"管理员/编辑员/普通用户"三级模型。编辑员角色的引入使知识库具备分工协作能力：管理员把控全局，编辑员维护内容，普通用户只读查询。这标志着产品从"多人使用"进化到"多人协作"，为团队知识共建提供了权限基础。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 版本功能汇总对比表 -->
+<div class="section" id="comparison">
+  <div class="section-header">📊 版本功能汇总对比表</div>
+  <div class="section-body">
+    <div style="overflow-x:auto;">
+    <table class="summary-table">
+      <thead>
+        <tr>
+          <th style="text-align:left;">版本</th>
+          <th>搜索</th>
+          <th>新增</th>
+          <th>编辑</th>
+          <th>删除</th>
+          <th>分类</th>
+          <th>备份</th>
+          <th>日志</th>
+          <th>登录</th>
+          <th>权限</th>
+          <th>回收站</th>
+          <th>分页</th>
+          <th>统计</th>
+          <th>附件</th>
+          <th>批导</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="ver-name">V01</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V02</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V03</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V05</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span>+排序</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V05.1</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V06</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V06.1</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr style="background:#f8fbff;">
+          <td colspan="15" style="text-align:left;color:#165DFF;font-weight:700;font-size:13px;">—— 以下为 V07 体验优化阶段 ——</td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.1</td>
+          <td><span class="dot-g"></span>+回车</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span>+美化</td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.2</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.3</td>
+          <td><span class="dot-g"></span>+数量提示</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.4</td>
+          <td><span class="dot-g"></span>+清空按钮</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span>+渐变</td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr style="background:#fff0f0;">
+          <td colspan="15" style="text-align:left;color:#f53f3f;font-weight:700;font-size:13px;">—— 以下为安全加固阶段 ——</td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.5</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span>前端</td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.5.1</td>
+          <td><span class="dot-g"></span>+清空</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span>+清理</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.5.2</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span>软删</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span>后端</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr style="background:#f0faf0;">
+          <td colspan="15" style="text-align:left;color:#00b42a;font-weight:700;font-size:13px;">—— 以下为搜索增强与标准化阶段 ——</td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.5.4</td>
+          <td><span class="dot-g"></span>+联想+高亮</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.5.5</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.5.6</td>
+          <td><span class="dot-g"></span>+历史</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-r"></span></td>
+        <td><span class="dot-r"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.6.1</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span>+自动</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+        </tr>
+        <tr>
+          <td class="ver-name">V07.6.2</td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-g"></span></td>
+          <td><span class="dot-r"></span></td>
+          <td><span class="dot-g"></span></td>
+        </tr>
+        <tr style="background:#e6fffb;">
+          <td colspan="15" style="text-align:left;color:#0fc6c2;font-weight:700;font-size:13px;">—— 标准产品最终版 ——</td>
+        </tr>
+        <tr style="background:#f0faf0;font-weight:700;">
+          <td class="ver-name">V07.5.7 ✅</td>
+          <td><span class="dot-g"></span>完整</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-r"></span></td>
+        </tr>
+        <tr style="background:#f0f5ff;font-weight:700;">
+          <td class="ver-name">V07.5.8 🔐</td>
+          <td><span class="dot-g"></span>完整</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅二级</td>
+        </tr>
+        <tr style="background:#fff7e6;font-weight:700;">
+          <td class="ver-name">V07.5.9 👥</td>
+          <td><span class="dot-g"></span>完整</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅</td>
+          <td><span class="dot-g"></span>✅三级</td>
+        </tr>
+      </tbody>
+    </table>
+    </div>
+    <div style="margin-top:12px;font-size:12px;color:#888;">
+      <span class="dot-g"></span> 功能存在 &nbsp;&nbsp;
+      <span class="dot-y"></span> 部分支持 &nbsp;&nbsp;
+      <span class="dot-r"></span> 功能缺失 &nbsp;&nbsp;
+      ✅ 完整支持
+    </div>
+  </div>
+</div>
+
+<!-- 总结 -->
+<div class="section" id="conclusion">
+  <div class="section-header">🏆 总结：从0到1，成为标准产品的完整路径</div>
+  <div class="section-body">
+    <div style="margin-bottom:20px;">
+      <h4 style="color:#165DFF;font-size:15px;margin-bottom:12px;border-left:4px solid #165DFF;padding-left:10px;">核心演进路线</h4>
+      <div style="background:#f8fbff;border-radius:8px;padding:16px 20px;border-left:3px solid #165DFF;">
+        <p style="margin-bottom:8px;"><strong>第一阶段（V01-V03）：可行性验证</strong> —— 从零搭建，完成增删改查+分类+备份核心闭环，确立技术路线。</p>
+        <p style="margin-bottom:8px;"><strong>第二阶段（V05-V06.1）：生产就绪</strong> —— 分类排序、异常处理、绝对路径修复，产品从"能跑"升级到"稳定可靠"。</p>
+        <p style="margin-bottom:8px;"><strong>第三阶段（V07-V07.4）：体验打磨</strong> —— 统计面板、分页、微动效、交互细节，产品从"功能完整"升级到"体验精致"。</p>
+        <p style="margin-bottom:8px;"><strong>第四阶段（V07.5-V07.5.2）：安全加固</strong> —— 登录认证、回收站、操作日志，产品具备基本数据安全保护能力。</p>
+        <p style="margin-bottom:8px;"><strong>第五阶段（V07.5.4-V07.5.6）：搜索增强+品牌化</strong> —— 搜索联想、历史、高亮、分页，数据库迁移 SQLite，"智行知识库"品牌化。</p>
+        <p style="margin-bottom:0;"><strong>第六阶段（V07.5.7+V07.6.2）：标准产品</strong> —— 附件管理闭环、批导自动分类、进程生命周期管理，功能完全完整，达到可标准化交付的产品形态。</p>
+        <p style="margin-bottom:0;margin-top:8px;"><strong>第七阶段（V07.5.8-V07.5.9）：多用户权限管理</strong> —— 账号体系（users表）、Token登录机制、三级角色权限（admin/editor/user）、编辑员角色引入，从"单用户工具"升级到"多人协作平台"，具备企业级部署能力。</p>
+      </div>
+    </div>
+
+    <div style="margin-bottom:20px;">
+      <h4 style="color:#165DFF;font-size:15px;margin-bottom:12px;border-left:4px solid #165DFF;padding-left:10px;">技术架构演进</h4>
+      <table class="compare-table">
+        <tr>
+          <th>阶段</th><th>数据存储</th><th>认证方式</th><th>部署方式</th>
+        </tr>
+        <tr>
+          <td><strong>V01-V05.1</strong></td>
+          <td>Excel（运维记录.xlsx）</td>
+          <td>无认证</td>
+          <td>python app.py，需注意启动目录</td>
+        </tr>
+        <tr>
+          <td><strong>V06-V07.4</strong></td>
+          <td>Excel（绝对路径修复）</td>
+          <td>无认证（V07.5起加登录）</td>
+          <td>可在任意目录启动，run.bat 一键启动</td>
+        </tr>
+        <tr>
+          <td><strong>V07.5-V07.5.6</strong></td>
+          <td>SQLite（V07.5.6起）+ Excel导入</td>
+          <td>前端认证（V07.5）→ 后端认证（V07.5.2）</td>
+          <td>支持0.0.0.0访问，适合内网部署</td>
+        </tr>
+        <tr>
+          <td><strong>V07.5.7（标准产品）</strong></td>
+          <td>SQLite + 附件（uploads/）</td>
+          <td>后端认证 + 密码重置</td>
+          <td>支持桌面离线版（exe）+ 线上部署</td>
+        </tr>
+        <tr>
+          <td><strong>V07.5.8（多用户）</strong></td>
+          <td>SQLite + 附件 + 多账号（users/）</td>
+          <td>Token认证 + 角色权限（admin/user）</td>
+          <td>多用户协作，管理员统一账号管理</td>
+        </tr>
+        <tr>
+          <td><strong>V07.5.9（角色细化）</strong></td>
+          <td>SQLite + 附件 + 多账号（users/）</td>
+          <td>三级角色权限（admin/editor/user）</td>
+          <td>团队协作分工，editor可编辑+新增</td>
+        </tr>
+      </table>
+    </div>
+
+    <div>
+      <h4 style="color:#165DFF;font-size:15px;margin-bottom:12px;border-left:4px solid #165DFF;padding-left:10px;">成为标准产品的关键节点</h4>
+      <div style="background:#f0faf0;border-radius:8px;padding:16px 20px;border-left:3px solid #00b42a;">
+        <p style="margin-bottom:8px;">✅ <strong>V06</strong>：第一个真正可以生产部署的版本（绝对路径修复）</p>
+        <p style="margin-bottom:8px;">✅ <strong>V07.2</strong>：分页机制解决大数据量卡顿，具备实用价值</p>
+        <p style="margin-bottom:8px;">✅ <strong>V07.5.2</strong>：登录后端化+回收站，数据安全得到保障</p>
+        <p style="margin-bottom:8px;">✅ <strong>V07.5.6</strong>：数据库迁移 SQLite + 品牌化，达到可交付形态</p>
+        <p style="margin-bottom:8px;">✅ <strong>V07.5.7</strong>：附件管理闭环，功能完全完整，<strong>成为标准产品</strong></p>
+        <p style="margin-bottom:8px;">✅ <strong>V07.5.8</strong>：多账号权限管理体系，从"单用户工具"升级到"多用户协作平台"</p>
+        <p style="margin-bottom:0;">✅ <strong>V07.5.9</strong>：editor编辑员角色引入，三级权限体系，从"多人使用"进化到"多人协作"</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  运维知识库系统 · 功能迭代报告 V01 → V07.5.9<br>
+  红枫 · 2026-05-11 &nbsp;|&nbsp; 由馋猫生成 &nbsp;|&nbsp; Flask + SQLite + HTML5
+</div>
+
+</body>
+</html>

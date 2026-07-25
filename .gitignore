@@ -5,6 +5,8 @@ node_modules/
 jwt-secret.txt
 *.env
 .env
+# db_config.ini 含数据库明文密码，全局不入库
+db_config.ini
 
 # 数据库备份
 backend/backup/
@@ -28,13 +30,11 @@ __pycache__/
 *.log
 
 # V07.5.12_5.24 项目内的敏感/二进制/备份内容
-# db_config.ini 含数据库明文密码，不入库
-V07.5.12_5.24/db_config.ini
-# 用户上传的二进制图片，非源码
-V07.5.12_5.24/uploads/
+# 用户上传的二进制附件（png/docx/xlsx 等），非源码，全局不入库
+uploads/
 
-# 工作记忆目录不入库（本地保留）
-.workbuddy/memory/
+# 工作记忆目录不入库（本地保留），任意层级
+**/.workbuddy/memory/
 
 # 归档包 / 备份目录 / 日志 / Office 临时锁文件
 *.7z
@@ -44,3 +44,14 @@ V07.5.12_5.24/uploads/
 backup/
 logs/
 ~$*
+
+# 编译产物 / 构建 / 媒体二进制（不入库）
+*.exe
+*.mp4
+*.pkg
+build/
+dist/
+# Windows 设备名文件，git 无法提交
+nul
+# 本地知识库自带的工作记忆目录不入库
+本地知识库/.workbuddy/

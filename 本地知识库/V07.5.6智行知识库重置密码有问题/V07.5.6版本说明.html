@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智行知识库 V07.5.6 版本说明</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: Microsoft YaHei, sans-serif; background: #f0f4f8; padding: 40px 20px; }
+        .wrap { max-width: 1200px; margin: 0 auto; }
+        .header { text-align: center; margin-bottom: 40px; }
+        .header h1 { color: #165DFF; font-size: 32px; margin-bottom: 10px; }
+        .header .version { color: #666; font-size: 16px; }
+        .section { background: #fff; border-radius: 12px; box-shadow: 0 4px 16px rgba(22,93,255,0.08); padding: 30px; margin-bottom: 24px; }
+        .section h2 { color: #1d2129; font-size: 22px; margin-bottom: 20px; border-left: 4px solid #165DFF; padding-left: 12px; }
+        .section h3 { color: #165DFF; font-size: 17px; margin: 20px 0 12px 0; }
+        .section p { color: #333; line-height: 1.8; margin-bottom: 10px; font-size: 14px; }
+        .section ul { list-style: none; padding-left: 0; }
+        .section li { color: #333; line-height: 1.8; margin-bottom: 8px; padding-left: 20px; position: relative; font-size: 14px; }
+        .section li:before { content: "•"; color: #165DFF; font-weight: bold; position: absolute; left: 0; }
+        .feature-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+        .feature-card { background: #f8fbff; border-radius: 8px; padding: 16px; border-left: 3px solid #165DFF; }
+        .feature-card h4 { color: #165DFF; font-size: 15px; margin-bottom: 8px; }
+        .feature-card p { color: #666; font-size: 13px; margin: 0; }
+        .upgrade-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        .upgrade-table th { background: #165DFF; color: #fff; padding: 12px; text-align: left; font-size: 14px; }
+        .upgrade-table td { padding: 12px; border-bottom: 1px solid #eee; font-size: 14px; vertical-align: top; }
+        .upgrade-table tr:hover { background: #f8fbff; }
+        .tag-new { display: inline-block; background: #00b42a; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 6px; }
+        .tag-fix { display: inline-block; background: #f53f3f; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 6px; }
+        .tag-opt { display: inline-block; background: #ff7d00; color: #fff; padding: 2px 8px; border-radius: 4px; font-size: 12px; margin-right: 6px; }
+        .step { display: flex; gap: 12px; margin-bottom: 16px; align-items: flex-start; }
+        .step-num { background: #165DFF; color: #fff; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+        .step-content { flex: 1; }
+        .step-content h4 { color: #1d2129; font-size: 15px; margin-bottom: 6px; }
+        .step-content p { color: #666; font-size: 13px; margin: 0; }
+        .code-block { background: #f5f5f5; border-radius: 6px; padding: 12px; font-family: Consolas, monospace; font-size: 13px; color: #333; margin: 10px 0; overflow-x: auto; }
+        .footer { text-align: center; color: #999; font-size: 13px; margin-top: 40px; }
+        @media (max-width: 768px) {
+            .feature-grid { grid-template-columns: 1fr; }
+            .upgrade-table { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <div class="header">
+            <h1>智行知识库</h1>
+            <div class="version">版本号：V07.5.6 | 发布日期：2026年5月 | 版权：红枫 © 2026</div>
+        </div>
+
+        <!-- 版本说明 -->
+        <div class="section">
+            <h2>📋 版本说明</h2>
+            <p>智行知识库 V07.5.6 是基于 Flask + HTML5 架构的运维知识管理系统，面向IT运维团队提供知识记录、检索、分类管理和回收站等核心功能。</p>
+            
+            <h3>核心特性</h3>
+            <div class="feature-grid">
+                <div class="feature-card">
+                    <h4>🔐 用户认证</h4>
+                    <p>支持账号密码登录、记住密码、密码重置功能，保障系统安全</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🔍 智能搜索</h4>
+                    <p>支持关键词、ID、分类、日期范围多维搜索，含搜索联想和SQL高亮</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📝 知识管理</h4>
+                    <p>新增、编辑、删除知识记录，支持提交人、分类、问题描述、处理方法、备注字段</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📁 分类管理</h4>
+                    <p>自定义分类字典，支持置顶、上移、下移排序，实时同步</p>
+                </div>
+                <div class="feature-card">
+                    <h4>🗑️ 回收站</h4>
+                    <p>软删除机制，支持恢复和永久删除，操作前自动备份数据库</p>
+                </div>
+                <div class="feature-card">
+                    <h4>💾 自动备份</h4>
+                    <p>编辑或永久删除时自动备份数据库，最多保留10个备份文件</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📊 统计面板</h4>
+                    <p>实时显示总知识条数和分类总数，直观掌握系统数据</p>
+                </div>
+                <div class="feature-card">
+                    <h4>📥 Excel导入</h4>
+                    <p>首次启动时自动从Excel导入历史数据，平滑迁移</p>
+                </div>
+            </div>
+
+            <h3>技术架构</h3>
+            <ul>
+                <li><strong>后端：</strong>Flask 框架 + SQLite 数据库 + Pandas (Excel导入)</li>
+                <li><strong>前端：</strong>原生 HTML5 + CSS3 + JavaScript (无框架依赖)</li>
+                <li><strong>部署：</strong>单机部署，端口5000，支持0.0.0.0访问</li>
+                <li><strong>日志：</strong>RotatingFileHandler，按10MB分割，保留3个备份</li>
+            </ul>
+        </div>
+
+        <!-- 操作说明 -->
+        <div class="section">
+            <h2>📖 操作说明</h2>
+
+            <h3>1. 登录系统</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>首次登录</h4>
+                    <p>默认账号：admin，默认密码：123456。登录时可勾选"记住密码"，浏览器将保存登录状态。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>重置密码</h4>
+                    <p>登录页勾选"重置密码"后登录，按提示输入≥6位新密码并确认，即可完成重置。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>退出登录</h4>
+                    <p>点击右上角"退出登录"按钮，清除当前会话，返回登录页。</p>
+                </div>
+            </div>
+
+            <h3>2. 知识搜索</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>关键词搜索</h4>
+                    <p>在搜索框输入关键词（支持问题描述、处理方法、备注、提交人模糊匹配），按回车或点击"搜索"按钮。输入ID可精准定位记录。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>分类筛选</h4>
+                    <p>选择下拉框中的分类，仅显示该分类下的记录；选择"全部分类"取消筛选。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>日期范围筛选</h4>
+                    <p>设置开始日期和结束日期，筛选指定时间范围内的记录。点击"清除日期"清空筛选条件。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">4</div>
+                <div class="step-content">
+                    <h4>搜索联想</h4>
+                    <p>输入关键词时会自动弹出联想建议（最多6条），点击建议项可直接搜索。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">5</div>
+                <div class="step-content">
+                    <h4>清除搜索</h4>
+                    <p>搜索框有内容时，右侧出现"×"按钮，点击可快速清除并重新搜索。</p>
+                </div>
+            </div>
+
+            <h3>3. 新增知识</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>填写信息</h4>
+                    <p>选择分类（若无合适分类可点击"分类管理"新建），填写提交人、问题描述、处理方法、备注，点击"保存"。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>保存成功</h4>
+                    <p>保存后表单自动清空，右侧搜索结果实时刷新。处理方法支持SQL语法高亮显示。</p>
+                </div>
+            </div>
+
+            <h3>4. 编辑/删除知识</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>编辑记录</h4>
+                    <p>在搜索结果中点击"编辑"按钮，修改信息后点击"保存"。编辑操作会触发自动备份。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>删除记录</h4>
+                    <p>点击"删除"按钮，记录移入回收站（非永久删除），删除前无需确认备份（编辑/永久删除才备份）。</p>
+                </div>
+            </div>
+
+            <h3>5. 分类管理</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>打开分类管理</h4>
+                    <p>在"新增知识"卡片点击"分类管理"按钮，或编辑时也可进入。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>调整分类</h4>
+                    <p>支持"置顶"、"↑上移"、"↓下移"、"删除"操作。修改分类名称后点击"保存"生效。新增分类需先填写完上一项，不允许重复或空分类。</p>
+                </div>
+            </div>
+
+            <h3>6. 回收站</h3>
+            <div class="step">
+                <div class="step-num">1</div>
+                <div class="step-content">
+                    <h4>查看回收站</h4>
+                    <p>点击右下角"🗑️ 回收站"按钮，弹窗显示所有已删除记录，含统计条数。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">2</div>
+                <div class="step-content">
+                    <h4>恢复记录</h4>
+                    <p>点击"恢复"按钮，记录恢复到主列表，状态变为"正常"。</p>
+                </div>
+            </div>
+            <div class="step">
+                <div class="step-num">3</div>
+                <div class="step-content">
+                    <h4>永久删除</h4>
+                    <p>点击"永久删除"按钮，记录从数据库彻底清除（不可恢复），操作前会触发自动备份。</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 升级情况 -->
+        <div class="section">
+            <h2>🔄 较上一版升级情况</h2>
+            <p>以下为 V07.5.6 相对上一版本（V07.5.4/V07.5.5）的主要变更说明：</p>
+
+            <h3>新增功能</h3>
+            <table class="upgrade-table">
+                <thead>
+                    <tr>
+                        <th style="width:120px;">类型</th>
+                        <th>功能描述</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>搜索联想提示</strong>：输入关键词时自动弹出历史匹配的问题描述建议（最多6条），提升搜索体验</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>搜索历史记录</strong>：后端自动记录搜索关键词及次数，支持后续热词分析（search_history表）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>日期范围筛选</strong>：搜索支持开始日期和结束日期筛选，精确到天，含快速清除按钮</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>SQL语法高亮</strong>：处理方法字段中的SQL关键词自动高亮显示（蓝色加粗），便于识别代码块</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>搜索结果分页</strong>：搜索结果每页显示10条，支持上一页/下一页及页码跳转，大数量时体验更佳</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>提交人显示</strong>：搜索结果和新增表单均支持"提交人"字段，便于追踪知识来源</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>记住密码功能</strong>：登录页"记住密码"复选框，浏览器本地保存账号密码（localStorage）</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>分类排序功能</strong>：分类管理支持"置顶"、"上移"、"下移"操作，灵活调整分类展示顺序</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>回收站统计</strong>：回收站弹窗底部显示当前回收站记录总数，一目了然</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-new">新增</span></td>
+                        <td><strong>自动备份机制</strong>：编辑保存和永久删除操作前自动备份数据库至"备份"文件夹，最多保留10个备份</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>优化改进</h3>
+            <table class="upgrade-table">
+                <thead>
+                    <tr>
+                        <th style="width:120px;">类型</th>
+                        <th>优化描述</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>登录流程</strong>：登录状态改为localStorage持久化，关闭浏览器后状态保持，无需重复登录</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>搜索框交互</strong>：搜索框增加"×"清除按钮，有内容时自动显示，点击快速清空</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>回收站弹窗布局</strong>：标题固定顶部，列表区域可滚动，底部统计和关闭按钮固定，大批量回收数据时体验更佳</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>分类管理校验</strong>：新增分类时强制校验空值和重复值，防止数据不规范</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>提示信息自动消失</strong>：操作成功/失败提示、登录错误提示均支持3秒后自动淡出，界面更清爽</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>编辑框高度调整</strong>：处理方法编辑框高度增至150px，备注编辑框80px，更便于编辑长文本</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-opt">优化</span></td>
+                        <td><strong>知识搜索分类下拉宽度</strong>：限制分类下拉框最大宽度180px，防止长分类名撑破布局</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>问题修复</h3>
+            <table class="upgrade-table">
+                <thead>
+                    <tr>
+                        <th style="width:120px;">类型</th>
+                        <th>修复描述</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="tag-fix">修复</span></td>
+                        <td><strong>回收站变量未定义</strong>：修复openRecycleModal函数中变量名错误（r未定义），导致回收站无法正常加载</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-fix">修复</span></td>
+                        <td><strong>日期筛选格式问题</strong>：修复日期筛选SQL中日期格式解析错误，改用substr函数正确提取年月日进行比较</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-fix">修复</span></td>
+                        <td><strong>删除刷新时序问题</strong>：删除记录后增加300ms延迟再刷新列表，确保后端状态更新完成</td>
+                    </tr>
+                    <tr>
+                        <td><span class="tag-fix">修复</span></td>
+                        <td><strong>分类下拉同步问题</strong>：新增/编辑/删除后实时同步分类配置，确保三处下拉框（搜索、新增、编辑）数据一致</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>数据库变更</h3>
+            <table class="upgrade-table">
+                <thead>
+                    <tr>
+                        <th>表名</th>
+                        <th>变更说明</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>operation_records</strong></td>
+                        <td>新增 <code>submitter</code> 字段（提交人），原有数据该字段为空</td>
+                    </tr>
+                    <tr>
+                        <td><strong>search_history</strong></td>
+                        <td>新增表：记录搜索关键词、搜索次数、最后搜索时间</td>
+                    </tr>
+                    <tr>
+                        <td><strong>user_config</strong></td>
+                        <td>结构不变，密码重置功能依赖此表</td>
+                    </tr>
+                    <tr>
+                        <td><strong>category_config</strong></td>
+                        <td>结构不变，新增排序功能（前端维护顺序）</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>部署说明</h3>
+            <div class="code-block"># 启动命令（在项目目录下）
+C:\Program Files\Python312\python.exe app.py
+
+# 访问地址
+http://localhost:5000
+
+# 所需文件
+app.py          Flask后端主程序
+index.html     前端页面
+运维记录.db      SQLite数据库（自动创建）
+运维记录.xlsx    Excel历史数据（首次自动导入，可删除）
+备份/           自动备份目录（自动创建，最多10个）
+server.log     运行日志（自动创建，按10MB轮转）</div>
+            <p>⚠️ <strong>注意：</strong>从旧版升级时，请确保 <code>运维记录.db</code> 文件在同一目录下，系统会自动维护表结构，原有数据不受影响。</p>
+        </div>
+
+        <div class="footer">
+            红枫 · 智行知识库 © 2026 &nbsp;|&nbsp; V07.5.6 &nbsp;|&nbsp; 由馋猫生成
+        </div>
+    </div>
+</body>
+</html>

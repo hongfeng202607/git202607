@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>智行知识库 V07.5.7 · 版本说明文档</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:"Microsoft YaHei",sans-serif;background:#f0f4f8;color:#1d2129;font-size:14px;}
+  /* ===== 顶部Banner ===== */
+  .banner{
+    background:linear-gradient(135deg,#165DFF 0%,#0E42D2 60%,#0a2ea0 100%);
+    color:#fff;padding:40px 60px 36px;
+  }
+  .banner h1{font-size:30px;font-weight:700;margin-bottom:8px;}
+  .banner .sub{font-size:15px;opacity:.85;letter-spacing:.5px;}
+  .banner .meta{margin-top:14px;display:flex;gap:28px;font-size:13px;opacity:.75;}
+  .badge{
+    display:inline-block;background:rgba(255,255,255,.18);
+    border-radius:12px;padding:3px 12px;font-size:12px;margin-left:10px;
+  }
+  /* ===== 导航目录 ===== */
+  .toc-wrap{
+    background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.08);
+    padding:24px 32px;margin:28px 60px 0;
+  }
+  .toc-title{font-size:16px;font-weight:700;color:#165DFF;margin-bottom:14px;border-left:4px solid #165DFF;padding-left:10px;}
+  .toc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;}
+  .toc-item{
+    display:block;padding:8px 14px;background:#f4f7ff;border-radius:8px;
+    color:#165DFF;text-decoration:none;font-size:13px;transition:all .2s;
+  }
+  .toc-item:hover{background:#165DFF;color:#fff;}
+  /* ===== 主体内容 ===== */
+  .main{padding:28px 60px 60px;}
+  .section{
+    background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(22,93,255,.08);
+    margin-bottom:28px;overflow:hidden;
+  }
+  .section-header{
+    background:linear-gradient(90deg,#165DFF,#3d7bff);
+    color:#fff;padding:14px 24px;font-size:16px;font-weight:700;
+    display:flex;align-items:center;gap:8px;
+  }
+  .section-body{padding:24px 28px;}
+  /* ===== 升级亮点卡片 ===== */
+  .upgrade-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin-bottom:8px;}
+  .upgrade-card{
+    border-radius:10px;padding:16px 18px;border-left:4px solid;
+  }
+  .upgrade-card.new{background:#f0faf0;border-color:#00b42a;}
+  .upgrade-card.fix{background:#fff8f0;border-color:#ff9f0a;}
+  .upgrade-card.opt{background:#f0f4ff;border-color:#165DFF;}
+  .upgrade-card h4{font-size:14px;font-weight:700;margin-bottom:6px;}
+  .upgrade-card.new h4{color:#00b42a;}
+  .upgrade-card.fix h4{color:#ff6600;}
+  .upgrade-card.opt h4{color:#165DFF;}
+  .upgrade-card p{font-size:13px;line-height:1.7;color:#444;}
+  /* ===== 功能模块表格 ===== */
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{background:#f4f7ff;color:#165DFF;font-weight:700;padding:10px 14px;text-align:left;border-bottom:2px solid #dde5ff;}
+  td{padding:10px 14px;border-bottom:1px solid #f0f0f0;vertical-align:top;line-height:1.7;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafbff;}
+  /* ===== API路由列表 ===== */
+  .api-list{display:flex;flex-direction:column;gap:10px;}
+  .api-item{
+    display:flex;align-items:flex-start;gap:12px;
+    background:#f7f8fa;border-radius:8px;padding:12px 14px;
+  }
+  .api-method{
+    flex-shrink:0;font-size:11px;font-weight:700;padding:2px 8px;
+    border-radius:4px;font-family:Consolas,monospace;margin-top:2px;
+  }
+  .api-method.post{background:#e8f3ff;color:#165DFF;}
+  .api-method.get{background:#e8faf0;color:#00b42a;}
+  .api-path{font-family:Consolas,monospace;color:#333;font-size:13px;flex-shrink:0;min-width:220px;}
+  .api-desc{color:#555;font-size:13px;line-height:1.6;}
+  /* ===== 操作步骤 ===== */
+  .steps{counter-reset:step;display:flex;flex-direction:column;gap:16px;}
+  .step{display:flex;gap:16px;align-items:flex-start;}
+  .step-num{
+    flex-shrink:0;width:30px;height:30px;border-radius:50%;
+    background:#165DFF;color:#fff;font-weight:700;font-size:14px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .step-body{flex:1;}
+  .step-body strong{display:block;margin-bottom:4px;font-size:14px;color:#1d2129;}
+  .step-body p{color:#555;font-size:13px;line-height:1.7;}
+  /* ===== 代码块 ===== */
+  .code-block{
+    background:#1e2433;color:#e8f0fe;border-radius:8px;
+    padding:14px 18px;font-family:Consolas,monospace;font-size:13px;
+    line-height:1.7;margin:8px 0;overflow-x:auto;
+  }
+  .code-block .kw{color:#7ec8e3;}
+  .code-block .str{color:#a8d8a8;}
+  .code-block .cmt{color:#888;font-style:italic;}
+  /* ===== 数据库结构 ===== */
+  .db-table{margin-bottom:20px;}
+  .db-table-name{
+    font-weight:700;color:#165DFF;font-size:14px;
+    margin-bottom:8px;padding:6px 12px;background:#f0f4ff;border-radius:6px;
+    display:inline-block;
+  }
+  /* ===== 注意事项 ===== */
+  .notice{
+    background:#fff8e6;border:1px solid #ffe066;border-radius:8px;
+    padding:14px 18px;margin:8px 0;font-size:13px;color:#7a5c00;line-height:1.7;
+  }
+  .notice strong{color:#b25900;}
+  /* ===== 版本对比 ===== */
+  .compare-row{display:flex;gap:0;margin-bottom:12px;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;}
+  .compare-old{flex:1;background:#fff8f0;padding:12px 16px;font-size:13px;color:#666;border-right:2px solid #ddd;}
+  .compare-new{flex:1;background:#f0faf0;padding:12px 16px;font-size:13px;color:#333;}
+  .compare-old .label{font-size:11px;color:#f53f3f;font-weight:700;margin-bottom:4px;}
+  .compare-new .label{font-size:11px;color:#00b42a;font-weight:700;margin-bottom:4px;}
+  /* ===== 标签 ===== */
+  .tag{
+    display:inline-block;font-size:11px;padding:1px 8px;border-radius:4px;
+    margin-right:4px;font-weight:700;
+  }
+  .tag-new{background:#e8f8f0;color:#00b42a;}
+  .tag-fix{background:#fff0e8;color:#ff6600;}
+  .tag-opt{background:#e8f0ff;color:#165DFF;}
+  .tag-keep{background:#f4f4f5;color:#888;}
+  /* ===== footer ===== */
+  .footer{
+    text-align:center;padding:20px;color:#999;font-size:12px;
+    background:#fff;border-top:1px solid #eee;margin-top:20px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Banner ===== -->
+<div class="banner">
+  <h1>智行知识库 <span class="badge">V07.5.7</span></h1>
+  <div class="sub">运维知识管理系统 · 版本说明文档</div>
+  <div class="meta">
+    <span>📅 发布日期：2026年05月10日</span>
+    <span>🏗️ 架构：Flask + SQLite + HTML5</span>
+    <span>👤 维护人：红枫</span>
+  </div>
+</div>
+
+<!-- ===== 目录 ===== -->
+<div class="toc-wrap">
+  <div class="toc-title">📋 文档目录</div>
+  <div class="toc-grid">
+    <a class="toc-item" href="#upgrade">🚀 V07.5.7 升级说明</a>
+    <a class="toc-item" href="#overview">📌 系统概述</a>
+    <a class="toc-item" href="#features">✅ 功能模块总览</a>
+    <a class="toc-item" href="#operation">📖 操作说明</a>
+    <a class="toc-item" href="#api">🔌 API 接口一览</a>
+    <a class="toc-item" href="#database">🗄️ 数据库结构</a>
+    <a class="toc-item" href="#deploy">⚙️ 部署方案</a>
+    <a class="toc-item" href="#notes">⚠️ 注意事项</a>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ===== 1. 升级说明 ===== -->
+<div class="section" id="upgrade">
+  <div class="section-header">🚀 V07.5.7 升级说明（相较 V07.5.6）</div>
+  <div class="section-body">
+
+    <div class="upgrade-grid">
+
+      <div class="upgrade-card new">
+        <h4>📎 附件功能完整闭环</h4>
+        <p>新增独立 <code>attachments</code> 数据表，附件与知识条目通过 <code>knowledge_id</code> 关联，彻底脱离 remark 字段存储附件信息的旧方式，实现附件管理的数据库规范化。</p>
+      </div>
+
+      <div class="upgrade-card new">
+        <h4>📎 附件上传、下载、删除</h4>
+        <p>编辑弹窗内新增完整附件区：支持文件上传（含实时进度条）、点击下载原始文件名、单独删除。文件以 UUID 重命名存储于 <code>uploads/</code>，下载时还原原始名称。</p>
+      </div>
+
+      <div class="upgrade-card new">
+        <h4>📎 搜索列表附件标识</h4>
+        <p>搜索结果卡片底部新增"<strong>&lt;📎附件在编辑中下载&gt;</strong>"提示，通过 <code>has_attachment</code> 字段在后端一次性判断，前端零额外请求，性能最优。</p>
+      </div>
+
+      <div class="upgrade-card new">
+        <h4>🔍 搜索框一键清除</h4>
+        <p>搜索输入框右侧新增 <strong>×</strong> 清除按钮，输入内容时浮现，点击清空并自动触发搜索，交互更便捷。</p>
+      </div>
+
+      <div class="upgrade-card new">
+        <h4>🗓️ 日期范围筛选</h4>
+        <p>搜索区新增开始日期 / 结束日期选择器，支持按记录时间区间过滤，配合"清除日期"按钮一键重置，后端 SQL 动态拼接日期条件。</p>
+      </div>
+
+      <div class="upgrade-card opt">
+        <h4>🔤 SQL 关键字高亮</h4>
+        <p>搜索结果的"核心内容"字段内，SQL 关键词（SELECT / FROM / WHERE 等）自动渲染为蓝色加粗，代码可读性显著提升。</p>
+      </div>
+
+      <div class="upgrade-card opt">
+        <h4>📄 编辑区备注字段解耦</h4>
+        <p>编辑保存时，<code>edit</code> 接口自动剔除 remark 中残留的旧式附件标记（<code>[附件:...]</code>），确保干净存储，兼容旧数据迁移。</p>
+      </div>
+
+      <div class="upgrade-card opt">
+        <h4>🏷️ 创建人字段显示</h4>
+        <p>搜索结果卡片新增"创建人"展示行（submitter），来源高亮关键词同步生效，信息更完整。</p>
+      </div>
+
+      <div class="upgrade-card fix">
+        <h4>🐛 附件下载404修复</h4>
+        <p>下载接口 <code>/download/&lt;save_name&gt;</code> 从数据库动态查回原始文件名，使用 <code>download_name</code> 参数返回，彻底解决 UUID 文件名下载问题。</p>
+      </div>
+
+      <div class="upgrade-card fix">
+        <h4>🐛 回收站弹窗布局修复</h4>
+        <p>回收站弹窗改为 flex 列布局，列表区域独立滚动，标题与底部关闭按钮固定不随列表滚动，<code>recycle-footer</code> 展示记录总数。</p>
+      </div>
+
+      <div class="upgrade-card fix">
+        <h4>🐛 联想搜索框回车关闭</h4>
+        <p>按下 Enter 键搜索时，同步强制隐藏联想下拉框，避免联想框残留遮挡搜索结果。</p>
+      </div>
+
+    </div>
+
+    <p style="margin-top:16px;font-size:13px;color:#888;">注：附件功能为本版本核心增量，其余条目为交互优化与缺陷修复。</p>
+
+    <div style="margin-top:20px;">
+      <h4 style="font-size:14px;color:#333;margin-bottom:12px;">版本差异对比（核心变更）</h4>
+
+      <div class="compare-row">
+        <div class="compare-old"><div class="label">V07.5.6 旧方式</div>附件信息通过 <code>[附件:xxx]</code> 标记写入 remark 字段，没有独立表，无法单独管理</div>
+        <div class="compare-new"><div class="label">V07.5.7 新方式</div>独立 <code>attachments</code> 表，字段：knowledge_id / origin_name / save_name / file_ext / create_time，数据规范化</div>
+      </div>
+
+      <div class="compare-row">
+        <div class="compare-old"><div class="label">V07.5.6 旧方式</div>搜索结果没有附件标识，用户无法在列表中感知哪条有附件</div>
+        <div class="compare-new"><div class="label">V07.5.7 新方式</div>后端 search 接口一次性返回 <code>has_attachment</code>，前端卡片底部显示 &lt;📎附件在编辑中下载&gt;</div>
+      </div>
+
+      <div class="compare-row">
+        <div class="compare-old"><div class="label">V07.5.6 旧方式</div>下载接口返回 UUID 文件名（如 <code>a1b2c3.pdf</code>），用户无法辨识</div>
+        <div class="compare-new"><div class="label">V07.5.7 新方式</div>下载接口查库还原原始文件名，<code>download_name=origin_name</code>，对用户透明</div>
+      </div>
+
+      <div class="compare-row">
+        <div class="compare-old"><div class="label">V07.5.6 旧方式</div>搜索框无清除按钮，日期筛选功能缺失，联想框回车不自动关闭</div>
+        <div class="compare-new"><div class="label">V07.5.7 新方式</div>× 清除按钮 + 日期区间筛选 + 清除日期按钮 + 回车强制关闭联想框</div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== 2. 系统概述 ===== -->
+<div class="section" id="overview">
+  <div class="section-header">📌 系统概述</div>
+  <div class="section-body">
+    <table>
+      <tr><th style="width:140px;">项目</th><th>说明</th></tr>
+      <tr><td>系统名称</td><td>智行知识库（红枫运维知识库）</td></tr>
+      <tr><td>当前版本</td><td>V07.5.7（2026-05-10）</td></tr>
+      <tr><td>技术栈</td><td>Python 3.12 · Flask · SQLite3 · HTML5 · 原生 JavaScript（无前端框架依赖）</td></tr>
+      <tr><td>运行端口</td><td>5000（可在 app.py 末尾修改）</td></tr>
+      <tr><td>数据文件</td><td><code>运维记录.db</code>（SQLite）· <code>运维记录.xlsx</code>（首次自动导入源）</td></tr>
+      <tr><td>附件存储</td><td><code>uploads/</code> 目录，UUID 重命名存储</td></tr>
+      <tr><td>日志文件</td><td><code>server.log</code>（RotatingFileHandler，最大 10MB × 3 份）</td></tr>
+      <tr><td>备份目录</td><td><code>备份/</code>，按时间戳命名，最多保留 10 份，自动清理超出部分</td></tr>
+      <tr><td>单文件上传限制</td><td>16 MB</td></tr>
+      <tr><td>支持附件格式</td><td>txt · pdf · png · jpg · jpeg · gif · doc · docx · xls · xlsx</td></tr>
+      <tr><td>默认账号</td><td>admin / 123456（首次运行自动创建，可在登录页面重置）</td></tr>
+      <tr><td>分页大小</td><td>每页 10 条（前端 pageSize 变量）</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 3. 功能模块总览 ===== -->
+<div class="section" id="features">
+  <div class="section-header">✅ 功能模块总览</div>
+  <div class="section-body">
+    <table>
+      <tr>
+        <th style="width:120px;">模块</th>
+        <th style="width:200px;">功能点</th>
+        <th style="width:60px;">状态</th>
+        <th>说明</th>
+      </tr>
+      <tr>
+        <td rowspan="3"><strong>登录 / 安全</strong></td>
+        <td>账号密码登录</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>对比数据库 user_config 表，错误提示 3s 后淡出</td>
+      </tr>
+      <tr>
+        <td>记住密码</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>localStorage 持久化，勾选时存储密码</td>
+      </tr>
+      <tr>
+        <td>重置密码</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>勾选"重置密码"后，验证通过进入重置弹窗，≥6位</td>
+      </tr>
+      <tr>
+        <td rowspan="5"><strong>搜索</strong></td>
+        <td>关键词全文搜索</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>匹配问题/方案/备注/提交人，纯数字按 ID 精确查找</td>
+      </tr>
+      <tr>
+        <td>分类筛选</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>下拉选择分类，支持"全部"</td>
+      </tr>
+      <tr>
+        <td>日期区间筛选</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>开始/结束日期选择器，清除按钮一键重置</td>
+      </tr>
+      <tr>
+        <td>搜索框一键清除</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>× 按钮浮现于输入框右侧，点击清空并搜索</td>
+      </tr>
+      <tr>
+        <td>联想补全</td>
+        <td><span class="tag tag-fix">优化</span></td>
+        <td>300ms 防抖，回车时强制关闭联想框，点击选中后自动搜索</td>
+      </tr>
+      <tr>
+        <td rowspan="3"><strong>搜索结果展示</strong></td>
+        <td>SQL 关键字高亮</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>核心内容字段中 SQL 关键词自动蓝色加粗显示</td>
+      </tr>
+      <tr>
+        <td>创建人显示</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>卡片内新增创建人行，支持关键词高亮</td>
+      </tr>
+      <tr>
+        <td>附件标识</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>有附件的记录卡片底部显示"&lt;📎附件在编辑中下载&gt;"</td>
+      </tr>
+      <tr>
+        <td><strong>分页</strong></td>
+        <td>前端分页</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>每页10条，上下页+页码按钮，显示总页数</td>
+      </tr>
+      <tr>
+        <td rowspan="3"><strong>新增知识</strong></td>
+        <td>表单录入</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>分类/创建人/标题/核心内容/补充说明，保存后自动同步分类</td>
+      </tr>
+      <tr>
+        <td>统计数</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>总知识条数和分类总数实时展示</td>
+      </tr>
+      <tr>
+        <td>版权信息</td>
+        <td><span class="tag tag-opt">更新</span></td>
+        <td>底部版权标识更新为 V07.5.7 / 20260510</td>
+      </tr>
+      <tr>
+        <td rowspan="4"><strong>附件管理</strong></td>
+        <td>附件上传</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>编辑弹窗内点击"上传附件"，XHR 上传带实时进度条，成功后自动绑定</td>
+      </tr>
+      <tr>
+        <td>附件下载</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>点击附件名称触发下载，还原原始文件名，无 UUID 暴露</td>
+      </tr>
+      <tr>
+        <td>附件删除</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>每条附件右侧 ✕ 按钮，确认后删除文件+数据库记录</td>
+      </tr>
+      <tr>
+        <td>附件列表加载</td>
+        <td><span class="tag tag-new">新增</span></td>
+        <td>打开编辑弹窗时自动调用 /get_attachments 加载当前知识的所有附件</td>
+      </tr>
+      <tr>
+        <td rowspan="2"><strong>编辑记录</strong></td>
+        <td>字段编辑</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>弹窗内编辑分类/创建人/标题/核心内容/备注</td>
+      </tr>
+      <tr>
+        <td>备注清洗</td>
+        <td><span class="tag tag-fix">修复</span></td>
+        <td>保存时自动移除 remark 中的旧式 [附件:...] 标记</td>
+      </tr>
+      <tr>
+        <td rowspan="2"><strong>回收站</strong></td>
+        <td>软删除/恢复</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>删除操作仅标记 recycle_status='回收站'，可恢复</td>
+      </tr>
+      <tr>
+        <td>弹窗布局</td>
+        <td><span class="tag tag-fix">修复</span></td>
+        <td>flex 列布局，列表独立滚动，标题/底部固定，显示记录总数</td>
+      </tr>
+      <tr>
+        <td><strong>分类管理</strong></td>
+        <td>排序/增删/保存</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>支持置顶、上移、下移、删除、新增，保存写入数据库</td>
+      </tr>
+      <tr>
+        <td><strong>数据备份</strong></td>
+        <td>自动备份</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>编辑/永久删除后自动触发，备份目录最多保留10份</td>
+      </tr>
+      <tr>
+        <td><strong>数据导入</strong></td>
+        <td>Excel 自动导入</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>首次启动时若数据库为空则从运维记录.xlsx自动导入</td>
+      </tr>
+      <tr>
+        <td><strong>搜索历史</strong></td>
+        <td>关键词统计</td>
+        <td><span class="tag tag-keep">保留</span></td>
+        <td>search_history 表记录每次搜索关键词和频次</td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== 4. 操作说明 ===== -->
+<div class="section" id="operation">
+  <div class="section-header">📖 操作说明</div>
+  <div class="section-body">
+
+    <h4 style="font-size:14px;color:#165DFF;margin-bottom:14px;margin-top:4px;">🔐 登录</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>打开浏览器访问 http://localhost:5000</strong><p>系统展示登录界面，输入账号（默认 admin）和密码（默认 123456）。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>勾选"记住密码"</strong><p>下次打开浏览器自动填充密码，通过 localStorage 本地存储，不向服务端发送。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>重置密码</strong><p>勾选"重置密码"后点击登录，验证通过后弹出重置弹窗，新密码需 ≥ 6 位。</p></div></div>
+    </div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid #eee;">
+
+    <h4 style="font-size:14px;color:#165DFF;margin-bottom:14px;">🔍 搜索知识</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>关键词搜索</strong><p>在搜索框输入关键词，按 Enter 或点击"搜索"按钮。输入纯数字时按 ID 精确查找。输入过程中会弹出联想下拉框，可点击选中。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>分类筛选</strong><p>下拉选择具体分类，配合关键词组合过滤。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>日期区间筛选（V07.5.7新增）</strong><p>在"开始日期"和"结束日期"选择器中设定范围，点击搜索生效；点击"清除日期"按钮重置日期范围并刷新搜索结果。</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>清除搜索（V07.5.7新增）</strong><p>搜索框有内容时，右侧显示 × 按钮，点击一键清空并自动触发全量搜索。</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><strong>查看搜索结果</strong><p>结果卡片展示：ID、分类标签、创建人、标题（关键词红色高亮）、核心内容（SQL关键字蓝色高亮）、备注。有附件的记录底部显示 &lt;📎附件在编辑中下载&gt;。</p></div></div>
+    </div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid #eee;">
+
+    <h4 style="font-size:14px;color:#165DFF;margin-bottom:14px;">📝 新增知识</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>填写表单</strong><p>在右侧"新增知识"卡片中选择分类，填写创建人、标题（必填）、核心内容（必填）、补充说明。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>保存</strong><p>点击"保存"按钮，成功后表单自动清空，左侧搜索结果刷新。如需添加附件，保存后通过"编辑"入口上传。</p></div></div>
+    </div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid #eee;">
+
+    <h4 style="font-size:14px;color:#165DFF;margin-bottom:14px;">✏️ 编辑记录 & 管理附件</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>点击"编辑"按钮</strong><p>搜索结果卡片右下角点击"编辑"，弹出编辑弹窗，字段自动填入当前值。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>编辑字段</strong><p>修改分类、创建人、标题、核心内容、备注等字段，点击"保存"提交。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>上传附件（V07.5.7新增）</strong><p>编辑弹窗底部"附件管理"区，点击"📎 上传附件"选择文件，实时进度条显示上传百分比，上传完成后自动绑定到当前知识条目并刷新附件列表。</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>下载附件（V07.5.7新增）</strong><p>附件列表中点击蓝色文件名链接，浏览器自动下载并还原原始文件名。</p></div></div>
+      <div class="step"><div class="step-num">5</div><div class="step-body"><strong>删除附件（V07.5.7新增）</strong><p>附件名称右侧 ✕ 按钮，确认后删除服务器文件及数据库记录，无法恢复。</p></div></div>
+    </div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid #eee;">
+
+    <h4 style="font-size:14px;color:#165DFF;margin-bottom:14px;">🗑️ 回收站操作</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>删除记录</strong><p>点击搜索结果卡片"删除"按钮，记录进入回收站（软删除），不影响搜索结果。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>查看回收站</strong><p>页面右下角"🗑️ 回收站"按钮，展示所有待回收记录及总数统计。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>恢复记录</strong><p>点击"恢复"按钮将记录还原为正常状态，重新出现在搜索结果中。</p></div></div>
+      <div class="step"><div class="step-num">4</div><div class="step-body"><strong>永久删除</strong><p>点击"永久删除"并确认，物理删除记录及所有关联附件（文件+数据库），触发自动备份。</p></div></div>
+    </div>
+
+    <hr style="margin:20px 0;border:none;border-top:1px solid #eee;">
+
+    <h4 style="font-size:14px;color:#165DFF;margin-bottom:14px;">📁 分类管理</h4>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><div class="step-body"><strong>打开分类管理</strong><p>点击新增知识区"分类管理"按钮，弹出分类字典维护弹窗。</p></div></div>
+      <div class="step"><div class="step-num">2</div><div class="step-body"><strong>管理分类</strong><p>支持新增分类、修改名称、置顶、上移、下移、删除操作。分类名称不允许为空或重复。</p></div></div>
+      <div class="step"><div class="step-num">3</div><div class="step-body"><strong>保存</strong><p>点击"保存"将分类列表写入数据库，全局下拉菜单同步刷新。</p></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 5. API 接口 ===== -->
+<div class="section" id="api">
+  <div class="section-header">🔌 API 接口一览</div>
+  <div class="section-body">
+    <div class="api-list">
+      <div class="api-item"><span class="api-method get">GET</span><span class="api-path">/</span><span class="api-desc">返回 index.html 前端页面</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/login</span><span class="api-desc">账号密码登录验证，返回 success / error</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/reset_pwd</span><span class="api-desc">重置管理员密码（≥6位）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/get_cate</span><span class="api-desc">获取全部分类列表（按 id 排序）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/save_cate</span><span class="api-desc">保存分类列表（全量覆盖 category_config 表）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/search</span><span class="api-desc">搜索知识记录，支持关键词/分类/日期区间过滤，返回 has_attachment 字段（V07.5.7增强）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/add</span><span class="api-desc">新增知识记录</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/del</span><span class="api-desc">软删除记录（移入回收站）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/edit</span><span class="api-desc">编辑保存记录，自动清理旧式附件标记，触发数据库备份</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/get_recycle</span><span class="api-desc">获取回收站全部记录</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/restore_recycle</span><span class="api-desc">恢复回收站记录到正常状态</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/delete_permanent</span><span class="api-desc">永久删除记录及关联附件（物理文件 + 数据库），触发备份</span></div>
+      <div class="api-item"><span class="api-method get">GET</span><span class="api-path">/api/suggest?q=</span><span class="api-desc">联想搜索，模糊匹配 question 字段，最多返回6条</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/api/log_search</span><span class="api-desc">记录搜索关键词到 search_history 表（频次累加）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/upload</span><span class="api-desc">上传文件，UUID 重命名存储，返回 origin_name / save_name / url / file_ext（V07.5.7新增）</span></div>
+      <div class="api-item"><span class="api-method get">GET</span><span class="api-path">/download/&lt;save_name&gt;</span><span class="api-desc">按 UUID 文件名下载，查库还原原始文件名返回（V07.5.7修复）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/bind_attachment</span><span class="api-desc">绑定已上传文件到知识条目（form-data：knowledge_id / origin_name / save_name / file_ext）（V07.5.7新增）</span></div>
+      <div class="api-item"><span class="api-method get">GET</span><span class="api-path">/get_attachments?knowledge_id=</span><span class="api-desc">获取指定知识条目的所有附件列表（V07.5.7新增）</span></div>
+      <div class="api-item"><span class="api-method post">POST</span><span class="api-path">/del_attachment</span><span class="api-desc">删除指定附件（物理文件 + attachments 表记录）（V07.5.7新增）</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 6. 数据库结构 ===== -->
+<div class="section" id="database">
+  <div class="section-header">🗄️ 数据库结构</div>
+  <div class="section-body">
+
+    <div class="db-table">
+      <div class="db-table-name">operation_records（知识记录主表）</div>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        <tr><td>id</td><td>INTEGER PK AUTOINCREMENT</td><td>唯一标识</td></tr>
+        <tr><td>category</td><td>TEXT NOT NULL</td><td>分类名称</td></tr>
+        <tr><td>submitter</td><td>TEXT</td><td>创建人</td></tr>
+        <tr><td>question</td><td>TEXT NOT NULL</td><td>标题/问题描述</td></tr>
+        <tr><td>solution</td><td>TEXT NOT NULL</td><td>核心内容/处理方法</td></tr>
+        <tr><td>remark</td><td>TEXT</td><td>补充说明（已清洗旧式附件标记）</td></tr>
+        <tr><td>record_time</td><td>TEXT NOT NULL</td><td>记录时间（格式：YYYY年MM月DD日 HH时mm分ss秒）</td></tr>
+        <tr><td>recycle_status</td><td>TEXT DEFAULT '正常'</td><td>正常 / 回收站</td></tr>
+        <tr><td>attachments</td><td>TEXT DEFAULT ''</td><td>旧式附件标记（已废弃，迁移至 attachments 表）</td></tr>
+      </table>
+    </div>
+
+    <div class="db-table" style="margin-top:20px;">
+      <div class="db-table-name">attachments（附件表，V07.5.7新增）</div>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        <tr><td>id</td><td>INTEGER PK AUTOINCREMENT</td><td>附件唯一标识</td></tr>
+        <tr><td>knowledge_id</td><td>INTEGER NOT NULL</td><td>关联的知识记录 ID（外键）</td></tr>
+        <tr><td>origin_name</td><td>TEXT NOT NULL</td><td>原始文件名（用户上传时的名称）</td></tr>
+        <tr><td>save_name</td><td>TEXT NOT NULL</td><td>服务器存储文件名（UUID + 扩展名）</td></tr>
+        <tr><td>file_ext</td><td>TEXT</td><td>文件扩展名（pdf / docx 等）</td></tr>
+        <tr><td>create_time</td><td>TEXT NOT NULL</td><td>上传时间（格式：YYYY-MM-DD HH:mm:ss）</td></tr>
+      </table>
+    </div>
+
+    <div class="db-table" style="margin-top:20px;">
+      <div class="db-table-name">user_config（用户配置）</div>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        <tr><td>username</td><td>TEXT PK</td><td>用户名（默认 admin）</td></tr>
+        <tr><td>password</td><td>TEXT NOT NULL</td><td>密码（明文，建议后续加密）</td></tr>
+      </table>
+    </div>
+
+    <div class="db-table" style="margin-top:20px;">
+      <div class="db-table-name">category_config（分类配置）</div>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        <tr><td>id</td><td>INTEGER PK AUTOINCREMENT</td><td>排序依据</td></tr>
+        <tr><td>name</td><td>TEXT NOT NULL UNIQUE</td><td>分类名称</td></tr>
+      </table>
+    </div>
+
+    <div class="db-table" style="margin-top:20px;">
+      <div class="db-table-name">search_history（搜索历史）</div>
+      <table>
+        <tr><th>字段</th><th>类型</th><th>说明</th></tr>
+        <tr><td>id</td><td>INTEGER PK AUTOINCREMENT</td><td></td></tr>
+        <tr><td>keyword</td><td>TEXT UNIQUE</td><td>搜索关键词</td></tr>
+        <tr><td>count</td><td>INTEGER DEFAULT 1</td><td>搜索频次</td></tr>
+        <tr><td>last_time</td><td>TEXT NOT NULL</td><td>最后搜索时间</td></tr>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 7. 部署方案 ===== -->
+<div class="section" id="deploy">
+  <div class="section-header">⚙️ 部署方案</div>
+  <div class="section-body">
+
+    <h4 style="font-size:14px;color:#333;margin-bottom:10px;">方式一：双击运行（推荐）</h4>
+    <div class="code-block">
+<span class="cmt"># 双击 run.bat，等待控制台出现以下信息即启动成功</span>
+<span class="kw">* Running on</span> <span class="str">http://0.0.0.0:5000</span>
+<span class="kw">* Running on</span> <span class="str">http://127.0.0.1:5000</span>
+    </div>
+
+    <h4 style="font-size:14px;color:#333;margin-bottom:10px;margin-top:20px;">方式二：命令行运行</h4>
+    <div class="code-block">
+<span class="cmt"># 进入项目目录</span>
+cd "C:\Users\Administrator\Desktop\本地知识库\V07.5.7含附件版本"
+
+<span class="cmt"># 安装依赖（首次需要）</span>
+pip install flask pandas openpyxl
+
+<span class="cmt"># 启动服务</span>
+python app.py
+    </div>
+
+    <h4 style="font-size:14px;color:#333;margin-bottom:10px;margin-top:20px;">文件目录说明</h4>
+    <table>
+      <tr><th>文件/目录</th><th>用途</th></tr>
+      <tr><td><code>app.py</code></td><td>Flask 后端主程序</td></tr>
+      <tr><td><code>index.html</code></td><td>前端页面（单文件，无框架依赖）</td></tr>
+      <tr><td><code>运维记录.db</code></td><td>SQLite 数据库（自动创建）</td></tr>
+      <tr><td><code>运维记录.xlsx</code></td><td>初始数据源（数据库为空时自动导入）</td></tr>
+      <tr><td><code>uploads/</code></td><td>附件存储目录（自动创建）</td></tr>
+      <tr><td><code>备份/</code></td><td>自动备份目录（最多10份）</td></tr>
+      <tr><td><code>server.log</code></td><td>运行日志（轮转，最大10MB×3）</td></tr>
+      <tr><td><code>run.bat</code></td><td>Windows 启动脚本</td></tr>
+    </table>
+
+    <div class="notice" style="margin-top:16px;">
+      <strong>依赖清单：</strong> flask · pandas · openpyxl · Python ≥ 3.8（项目使用 Python 3.12.8）<br>
+      <strong>浏览器要求：</strong> Chrome / Edge / Firefox 最新版本，IE 不支持。
+    </div>
+  </div>
+</div>
+
+<!-- ===== 8. 注意事项 ===== -->
+<div class="section" id="notes">
+  <div class="section-header">⚠️ 注意事项</div>
+  <div class="section-body">
+    <div class="notice">
+      <strong>附件存储：</strong>附件以 UUID 命名存储于 <code>uploads/</code> 目录，请勿手动删除目录内文件，否则下载时将返回 404。删除附件请通过页面"✕"按钮操作，系统会同步删除物理文件和数据库记录。
+    </div>
+    <div class="notice" style="margin-top:10px;">
+      <strong>数据迁移：</strong>由 V07.5.6 升级后，原 remark 字段中的 <code>[附件:...]</code> 标记不再生效；如需保留附件，需重新通过编辑弹窗上传文件绑定。
+    </div>
+    <div class="notice" style="margin-top:10px;">
+      <strong>密码安全：</strong>当前版本密码以明文存储于数据库 user_config 表，建议在内网环境使用；如需公网部署应先实施密码哈希加密。
+    </div>
+    <div class="notice" style="margin-top:10px;">
+      <strong>备份机制：</strong>仅备份 <code>.db</code> 数据库文件，<code>uploads/</code> 附件目录需额外手动备份，建议定期将 uploads 整个文件夹复制存档。
+    </div>
+    <div class="notice" style="margin-top:10px;">
+      <strong>上传限制：</strong>单个文件最大 16 MB，支持格式：txt / pdf / png / jpg / jpeg / gif / doc / docx / xls / xlsx。其他格式将被服务端拒绝。
+    </div>
+    <div class="notice" style="margin-top:10px;">
+      <strong>并发限制：</strong>当前以 Flask 开发服务器运行（debug=True），仅适合单机/内网小团队使用。生产环境建议改用 Waitress 或 Gunicorn 部署。
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<div class="footer">
+  智行知识库 V07.5.7 · 红枫 · 2026-05-10 &nbsp;|&nbsp; Flask + SQLite + HTML5
+</div>
+
+</body>
+</html>
