@@ -25,6 +25,8 @@ Thumbs.db
 # Python 缓存
 __pycache__/
 *.pyc
+# Python 虚拟环境（等同 node_modules，体积巨大，不入库）
+.venv/
 
 # 日志
 *.log
@@ -55,3 +57,5 @@ dist/
 nul
 # 本地知识库自带的工作记忆目录不入库
 本地知识库/.workbuddy/
+# markitdown 运行输出目录（批量转换产物，非源码）
+markitdown/outputs/
