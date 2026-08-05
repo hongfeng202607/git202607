@@ -1,0 +1,17 @@
+{
+  "version": "1.0",
+  "users": [
+    {
+      "username": "admin",
+      "salt": "4ee73e9fb1599af7aaa723f34a4da3b6",
+      "passwordHash": "c611c3035c7d4cb2eeba816903ba761f6bdad3a2e357102527284d3af5810e43",
+      "createdAt": 1785606601386
+    },
+    {
+      "username": "ytc",
+      "salt": "f68b13e00dd7342f0b2f65e44f053685",
+      "passwordHash": "44eeca044a455400c083788feaa40818f1c71e8458c69722aff7b7360a94b882",
+      "createdAt": 1785608711265
+    }
+  ]
+}

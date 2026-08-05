@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房源管理系统 - 部署文档</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+  --danger: #dc2626;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font-size: 28px; margin-bottom: 4px; }
+.lead { color: var(--text-secondary); font-size: 14px; margin-bottom: 28px; }
+h2 {
+  font-size: 21px;
+  margin: 40px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary);
+}
+h3 { font-size: 16px; margin: 20px 0 10px; }
+p { font-size: 14px; margin: 8px 0; color: var(--text-secondary); }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; margin: 14px 0; }
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13px; background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+th { background: #f1f5f9; text-align: left; padding: 10px 14px; font-weight: 600; border-bottom: 1px solid var(--border); }
+td { padding: 9px 14px; border-bottom: 1px solid #f1f5f9; color: var(--text-secondary); }
+tr:last-child td { border-bottom: none; }
+code.inline { background: #f1f5f9; color: var(--primary); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+pre {
+  background: #0f172a; color: #e2e8f0; padding: 14px 18px;
+  border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 12px 0;
+}
+.note { padding: 13px 16px; border-radius: 8px; margin: 14px 0; font-size: 13px; border-left: 4px solid; }
+.note-info { background: var(--primary-light); border-color: var(--primary); color: #1e40af; }
+.note-warn { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.note-success { background: var(--success-light); border-color: var(--success); color: #166534; }
+.step { display: flex; gap: 14px; margin: 16px 0; align-items: flex-start; }
+.step-num { flex: 0 0 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; font-weight: 700; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.step-body { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 20px; }
+.step-body h4 { font-size: 15px; margin-bottom: 6px; color: var(--text); }
+ol, ul { padding-left: 20px; }
+li { font-size: 13px; color: var(--text-secondary); margin: 4px 0; }
+.toc { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 24px; margin: 20px 0; }
+.toc h3 { margin: 0 0 10px; }
+.toc ul { list-style: none; padding: 0; columns: 2; }
+.toc a { color: var(--primary); text-decoration: none; font-size: 13px; }
+.toc a:hover { text-decoration: underline; }
+.kbd { display: inline-block; background: #f1f5f9; border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🖥️ 房源管理系统 · 部署文档</h1>
+<p class="lead">面向部署人员：在新电脑上安装、配置、启动系统的完整操作步骤。版本：V1.0 · 2026-08-02</p>
+
+<div class="toc">
+  <h3>📋 目录</h3>
+  <ul>
+    <li><a href="#d1">1. 环境要求</a></li>
+    <li><a href="#d2">2. 准备安装包</a></li>
+    <li><a href="#d3">3. 安装 Node.js</a></li>
+    <li><a href="#d4">4. 拷贝系统文件</a></li>
+    <li><a href="#d5">5. 首次启动与验证</a></li>
+    <li><a href="#d6">6. 设置开机自启动（可选）</a></li>
+    <li><a href="#d7">7. 局域网共享访问</a></li>
+    <li><a href="#d8">8. 迁移旧数据</a></li>
+    <li><a href="#d9">9. 常见问题排查</a></li>
+    <li><a href="#d10">10. 日常维护</a></li>
+  </ul>
+</div>
+
+<h2 id="d1">1. 环境要求</h2>
+<table>
+  <tr><th>项目</th><th>要求</th><th>说明</th></tr>
+  <tr><td>操作系统</td><td>Windows 10 / 11（64位）</td><td>本部署文档以Windows为例</td></tr>
+  <tr><td>Node.js</td><td>v18 或更高版本</td><td>系统服务运行环境（必装）</td></tr>
+  <tr><td>浏览器</td><td>Chrome / Edge / 手机浏览器</td><td>推荐Chrome或Edge</td></tr>
+  <tr><td>内存/硬盘</td><td>≥4GB内存，≥500MB可用空间</td><td>图片较多时预留更多空间</td></tr>
+  <tr><td>网络</td><td>可访问互联网（仅导出Excel需要）</td><td>局域网使用无需公网</td></tr>
+</table>
+<div class="note note-info">💡 系统本身零npm依赖（server.js仅用Node内置模块），无需安装数据库、无需配置环境变量。</div>
+
+<h2 id="d2">2. 准备安装包</h2>
+<div class="card">
+  <p>将整个项目文件夹（例如 <code class="inline">E:\Desktop\地图</code>）复制到新电脑，需要这些文件：</p>
+  <pre>
+项目文件夹/
+├── 房源管理系统.html   ← 主程序
+├── server.js          ← 服务端
+├── 启动系统.bat        ← 一键启动脚本
+├── 项目文档.html       ← 项目文档（可选）
+├── 用户操作手册.html    ← 用户手册（可选）
+├── 部署文档.html        ← 本文档（可选）
+├── data/              ← 数据（首次部署可为空，会自动创建）
+└── images/            ← 图片（首次部署可为空）
+  </pre>
+  <div class="note note-warn">⚠️ 拷贝方式建议：U盘复制、网盘下载或共享文件夹。文件夹名建议使用<strong>英文或数字</strong>（如 <code class="inline">D:\HouseRental</code>），避免个别环境中文路径异常。若使用中文路径，确保 <code class="inline">启动系统.bat</code> 已按GBK编码保存（随包提供的就是）。</div>
+</div>
+
+<h2 id="d3">3. 安装 Node.js</h2>
+<div class="step"><div class="step-num">1</div><div class="step-body"><h4>下载安装包</h4><p>打开 <code class="inline">https://nodejs.org/zh-cn</code>，下载 LTS 长期支持版（如 20.x 或 22.x）Windows 安装包（.msi）。</p></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><h4>安装</h4><p>双击安装包，一路"下一步"（保持默认选项即可），完成安装。</p></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><h4>验证安装</h4><p>按 <span class="kbd">Win</span>+<span class="kbd">R</span>，输入 <code class="inline">cmd</code> 回车，在黑窗口中输入：</p>
+<pre>node -v</pre>
+<p>如果能显示版本号（如 <code class="inline">v22.12.0</code>），说明安装成功。</p>
+<div class="note note-success">✅ 验证命令：<code class="inline">node -v</code> 和 <code class="inline">npm -v</code> 都能输出版本号即为成功。</div>
+</div></div>
+
+<h2 id="d4">4. 拷贝系统文件</h2>
+<div class="card">
+  <p>把 <strong>第2节</strong> 列出的项目文件夹整体拷贝到新电脑，建议放在 <code class="inline">D:\HouseRental</code> 或桌面等固定位置（<strong>拷贝后不要再移动</strong>，否则启动脚本路径会失效）。</p>
+  <p>最终结构示例：</p>
+  <pre>
+D:\HouseRental\
+├── 房源管理系统.html
+├── server.js
+├── 启动系统.bat
+├── data\
+├── images\
+└── ...（文档文件）</pre>
+</div>
+
+<h2 id="d5">5. 首次启动与验证</h2>
+<div class="step"><div class="step-num">1</div><div class="step-body"><h4>启动服务</h4><p><strong>双击</strong> <code class="inline">启动系统.bat</code>，黑窗口依次显示：</p>
+<pre>[1/3] 检测端口 3000 是否已被占用...
+[2/3] 正在启动服务...
+[3/3] 正在打开浏览器...
+服务已启动！访问地址: http://localhost:3000</pre>
+<p>浏览器自动打开系统页面即成功。</p>
+<div class="note note-warn">⚠️ 黑窗口<strong>不要关闭</strong>，关闭即停止服务。退出系统时再关。</div>
+</div></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><h4>首次登录</h4><p>默认管理员账号：<code class="inline">admin</code> / 密码：<code class="inline">admin123</code>。登录后建议立即创建其他账号并<strong>修改admin密码</strong>。</p></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><h4>验证数据</h4><p>如果新电脑是全新部署，房源列表为空属正常；可点"➕新增房源"测试录入一条，确认地图站点变绿点。</p></div></div>
+<div class="note note-info">💡 手动启动备用方式：打开黑窗口，进入文件夹执行 <code class="inline">node server.js</code> 同样可启动。</div>
+
+<h2 id="d6">6. 设置开机自启动（可选）</h2>
+<div class="card">
+  <p>想让系统开机自动运行、无需每次双击，可把启动脚本放入"启动"文件夹：</p>
+  <ol>
+    <li>按 <span class="kbd">Win</span>+<span class="kbd">R</span>，输入 <code class="inline">shell:startup</code> 回车，打开"启动"文件夹</li>
+    <li>在 <code class="inline">启动系统.bat</code> 上<strong>右键 → 创建快捷方式</strong></li>
+    <li>把快捷方式剪切到"启动"文件夹</li>
+  </ol>
+  <div class="note note-warn">⚠️ 自启动后黑窗口会一直显示；若希望开机静默启动（不弹黑窗口），可改用 <code class="inline">node server.js</code> 的计划任务方式（需额外配置），非必须。</div>
+</div>
+
+<h2 id="d7">7. 局域网共享访问（让手机/同事电脑访问）</h2>
+<div class="step"><div class="step-num">1</div><div class="step-body"><h4>查询本机IP</h4><p>打开黑窗口（<span class="kbd">Win</span>+<span class="kbd">R</span> → <code class="inline">cmd</code>），输入：</p>
+<pre>ipconfig</pre>
+<p>找到"无线局域网适配器 WLAN"或"以太网适配器"下的 <code class="inline">IPv4 地址</code>，例如 <code class="inline">192.168.1.100</code>。</p></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><h4>放行防火墙端口3000</h4><p>第一次被外部访问时，Windows 会弹出防火墙提示——勾选"专用网络"后点"允许访问"。</p>
+<p>如果没有弹窗或访问仍失败，手动放行：</p>
+<pre>以管理员身份打开 cmd，输入：
+netsh advfirewall firewall add rule name="HouseRental3000" dir=in action=allow protocol=TCP localport=3000</pre></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><h4>访问方式</h4><p>同一WiFi下的手机/电脑，浏览器打开：<code class="inline">http://192.168.1.100:3000</code>（换成你的IP）。手机自动进入手机版。</p></div></div>
+<div class="note note-warn">⚠️ 跨网络（如人在公司、系统在家）无法直接访问，需要内网穿透工具，本部署不包含。</div>
+
+<h2 id="d8">8. 迁移旧数据</h2>
+<div class="card">
+  <p>如果旧电脑已有数据，迁移到新电脑：</p>
+  <table>
+    <tr><th>方式</th><th>步骤</th></tr>
+    <tr><td>方式一（推荐）</td><td>在旧电脑点"💾备份"下载JSON → 拷贝到新电脑 → 在新系统点"备份"→"恢复数据"选择该文件</td></tr>
+    <tr><td>方式二</td><td>直接把旧电脑的 <code class="inline">data</code> 和 <code class="inline">images</code> 文件夹整体拷贝覆盖到新电脑同目录</td></tr>
+  </table>
+  <div class="note note-info">💡 方式二需在系统<strong>未启动</strong>时拷贝；若服务在运行，先关闭黑窗口再拷贝。</div>
+</div>
+
+<h2 id="d9">9. 常见问题排查</h2>
+<table>
+  <tr><th style="width:200px;">问题</th><th>排查步骤</th></tr>
+  <tr><td>双击bat报"node不是内部或外部命令"</td><td>1) 确认已安装Node.js（第3节）<br>2) 重启电脑后再试<br>3) bat会自动检测WorkBuddy内置node，若都没有请安装Node后重试</td></tr>
+  <tr><td>端口3000被占用</td><td>启动系统.bat会自动停止旧服务再启动；若仍有问题，黑窗口输入 <code class="inline">netstat -ano | findstr :3000</code> 查看占用进程</td></tr>
+  <tr><td>浏览器打不开页面</td><td>确认黑窗口显示"服务已启动"；地址必须是 <code class="inline">http://localhost:3000</code>（不要直接双击html文件）</td></tr>
+  <tr><td>手机无法访问</td><td>1) 同一WiFi<br>2) 防火墙放行3000（第7节）<br>3) 电脑IP是否正确</td></tr>
+  <tr><td>数据丢失/空</td><td>检查 <code class="inline">data\houses.json</code> 是否存在且有内容；用备份文件恢复（第8节）</td></tr>
+  <tr><td>导出Excel无反应</td><td>需联网加载表格库；断网时不可用，其他功能正常</td></tr>
+  <tr><td>忘记admin密码</td><td>编辑 <code class="inline">data\users.json</code> 无法直接改（密码是哈希）；联系技术人员重置，或删掉该文件让系统重建默认admin（会丢失所有账号，需重新创建）</td></tr>
+</table>
+
+<h2 id="d10">10. 日常维护</h2>
+<div class="card">
+  <ul>
+    <li><strong>每日/每周</strong>：用"💾备份"导出JSON保存到U盘/网盘</li>
+    <li><strong>数据位置</strong>：所有数据在 <code class="inline">data</code>（房源/账号/设置）和 <code class="inline">images</code>（图片），备份这两个文件夹即备份全部</li>
+    <li><strong>升级</strong>：新版只覆盖 <code class="inline">房源管理系统.html</code> 和 <code class="inline">server.js</code>，<code class="inline">data</code> 和 <code class="inline">images</code> 保留即可</li>
+    <li><strong>关机前</strong>：关闭黑窗口即停止服务，数据已实时保存，不会丢</li>
+  </ul>
+</div>
+
+<footer>房源管理系统 · 部署文档 V1.0 · 2026-08-02 · 作者：九哥</footer>
+</div>
+</body>
+</html>

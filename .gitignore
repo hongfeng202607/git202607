@@ -59,3 +59,7 @@ nul
 本地知识库/.workbuddy/
 # markitdown 运行输出目录（批量转换产物，非源码）
 markitdown/outputs/
+# 房源管理系统：用户要求全部入库（含 .bak 备份 / .log 日志），仅排除工具运行记忆目录
+房源管理系统/.workbuddy/
+!房源管理系统/**/*.bak
+!房源管理系统/**/*.log

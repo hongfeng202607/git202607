@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>房源管理系统 - 用户操作手册</title>
+<style>
+:root {
+  --primary: #2563eb;
+  --primary-light: #dbeafe;
+  --success: #16a34a;
+  --success-light: #f0fdf4;
+  --warning: #d97706;
+  --warning-light: #fffbeb;
+  --danger: #dc2626;
+  --bg: #f8fafc;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-muted: #94a3b8;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.7;
+}
+.container { max-width: 960px; margin: 0 auto; padding: 32px 20px 60px; }
+h1 { font-size: 28px; margin-bottom: 4px; }
+.lead { color: var(--text-secondary); font-size: 14px; margin-bottom: 28px; }
+h2 {
+  font-size: 21px;
+  margin: 40px 0 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--primary);
+}
+h3 { font-size: 16px; margin: 20px 0 10px; color: var(--text); }
+p { font-size: 14px; margin: 8px 0; color: var(--text-secondary); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 14px 0;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-size: 13px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+th { background: #f1f5f9; text-align: left; padding: 10px 14px; font-weight: 600; border-bottom: 1px solid var(--border); }
+td { padding: 9px 14px; border-bottom: 1px solid #f1f5f9; color: var(--text-secondary); }
+tr:last-child td { border-bottom: none; }
+code.inline { background: #f1f5f9; color: var(--primary); padding: 2px 6px; border-radius: 4px; font-size: 12px; }
+pre {
+  background: #0f172a; color: #e2e8f0; padding: 14px 18px;
+  border-radius: 8px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 12px 0;
+}
+.note {
+  padding: 13px 16px; border-radius: 8px; margin: 14px 0; font-size: 13px;
+  border-left: 4px solid;
+}
+.note-info { background: var(--primary-light); border-color: var(--primary); color: #1e40af; }
+.note-warn { background: var(--warning-light); border-color: var(--warning); color: #92400e; }
+.note-success { background: var(--success-light); border-color: var(--success); color: #166534; }
+.step {
+  display: flex; gap: 14px; margin: 14px 0; align-items: flex-start;
+}
+.step-num {
+  flex: 0 0 32px; height: 32px; border-radius: 50%;
+  background: var(--primary); color: #fff; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; font-size: 15px;
+}
+.step-body { flex: 1; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; }
+.step-body h4 { font-size: 14px; margin-bottom: 6px; color: var(--text); }
+ol, ul { padding-left: 20px; }
+li { font-size: 13px; color: var(--text-secondary); margin: 4px 0; }
+.toc {
+  background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+  padding: 18px 24px; margin: 20px 0;
+}
+.toc h3 { margin: 0 0 10px; }
+.toc ul { list-style: none; padding: 0; columns: 2; }
+.toc a { color: var(--primary); text-decoration: none; font-size: 13px; }
+.toc a:hover { text-decoration: underline; }
+.kbd {
+  display: inline-block; background: #f1f5f9; border: 1px solid var(--border);
+  border-bottom-width: 2px; border-radius: 4px; padding: 1px 6px; font-size: 12px;
+}
+footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🏠 房源管理系统 · 用户操作手册</h1>
+<p class="lead">本手册面向日常使用人员，介绍系统的全部常用操作。版本：V1.0 · 2026-08-02</p>
+
+<div class="toc">
+  <h3>📋 目录</h3>
+  <ul>
+    <li><a href="#s1">1. 登录与退出</a></li>
+    <li><a href="#s2">2. 认识主界面</a></li>
+    <li><a href="#s3">3. 新增房源</a></li>
+    <li><a href="#s4">4. 编辑与删除房源</a></li>
+    <li><a href="#s5">5. 查看房源详情</a></li>
+    <li><a href="#s6">6. 地图使用</a></li>
+    <li><a href="#s7">7. 筛选房源</a></li>
+    <li><a href="#s8">8. 上传与管理图片</a></li>
+    <li><a href="#s9">9. 导入与导出Excel</a></li>
+    <li><a href="#s10">10. 数据备份与恢复</a></li>
+    <li><a href="#s11">11. 账号与密码</a></li>
+    <li><a href="#s12">12. 手机端使用</a></li>
+    <li><a href="#s13">13. 常见问题</a></li>
+  </ul>
+</div>
+
+<h2 id="s1">1. 登录与退出</h2>
+<div class="step">
+  <div class="step-num">1</div>
+  <div class="step-body">
+    <h4>打开系统</h4>
+    <p>双击桌面/文件夹中的 <code class="inline">启动系统.bat</code>，等待浏览器自动打开系统页面。</p>
+    <p>也可以手动在浏览器地址栏输入：<code class="inline">http://localhost:3000</code> 或 <code class="inline">http://电脑IP:3000</code>（手机访问用）</p>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">2</div>
+  <div class="step-body">
+    <h4>登录</h4>
+    <p>输入账号和密码，点击"登 录"或按回车。</p>
+    <ul>
+      <li>勾选<strong>记住密码</strong>：下次自动填入账号密码（公共电脑建议不勾）</li>
+      <li>账号密码由管理员创建/告知；忘记密码请联系管理员重置</li>
+    </ul>
+  </div>
+</div>
+<div class="step">
+  <div class="step-num">3</div>
+  <div class="step-body">
+    <h4>退出</h4>
+    <p>点击页面右上角 <code class="inline">🚪 退出</code> 按钮即可退出登录。</p>
+  </div>
+</div>
+
+<h2 id="s2">2. 认识主界面</h2>
+<div class="card">
+  <p>登录后主界面分为两大部分：</p>
+  <table>
+    <tr><th style="width:140px;">区域</th><th>内容</th></tr>
+    <tr><td>顶部导航</td><td>系统名称+版本号 | 💾备份 📥导出 📋模板 📤导入 👥用户管理 | 用户名 🔑改密码 🚪退出</td></tr>
+    <tr><td>左侧（地铁图区）</td><td>到期提醒条 → 统计看板（总数/空置/已租/各区分布）→ 线路选择 → 北京地铁图</td></tr>
+    <tr><td>右侧（列表区）</td><td>搜索/筛选栏 → 房源列表（卡片）→ 分页</td></tr>
+  </table>
+  <div class="note note-info">📱 手机访问时自动切换为"手机版"：不显示地图，直接显示筛选和列表，右下角有"＋"悬浮按钮。</div>
+</div>
+
+<h2 id="s3">3. 新增房源</h2>
+<div class="step"><div class="step-num">1</div><div class="step-body"><h4>点击新增</h4><p>点击右侧房源列表上方筛选栏里的 <code class="inline">➕ 新增房源</code>（手机端点右下角"＋"），弹出表单。</p></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><h4>填写信息</h4><p>依次填写：地址（必填）、所属行政区、就近地铁站、户型、面积、朝向、楼层、配套设施、租金、状态、租赁起止日期、房主姓名/电话、标签。</p>
+<ul>
+  <li><strong>就近地铁站</strong>：点"选择地铁站"弹窗；若已选行政区，弹窗自动只显示该区站点；还可用线路下拉和搜索快速找站，可多选</li>
+  <li><strong>状态</strong>：空置 / 已租（已租建议填租赁截止日期，用于到期提醒）</li>
+</ul></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><h4>上传图片（可选）</h4><p>点"上传图片"，可一次选择多张（JPG/PNG，每张≤5MB，最多8张）。</p></div></div>
+<div class="step"><div class="step-num">4</div><div class="step-body"><h4>保存</h4><p>点"保存房源"，成功后自动返回列表，地图上对应站点变为<strong>绿色发光点</strong>。</p></div></div>
+<div class="note note-info">💡 表单填写中途，打开站点选择器、上传/删除图片，已填内容都会自动保留，不会丢失。</div>
+
+<h2 id="s4">4. 编辑与删除房源</h2>
+<div class="card">
+  <p>每张房源卡片右侧有操作按钮：</p>
+  <table>
+    <tr><th>按钮</th><th>说明</th></tr>
+    <tr><td>查看详情</td><td>查看完整信息（含创建人/变更人记录）</td></tr>
+    <tr><td>编辑</td><td>修改房源信息，保存后更新</td></tr>
+    <tr><td>删除</td><td>删除房源（需确认），同时自动清理该房源图片文件夹</td></tr>
+  </table>
+  <div class="note note-warn">⚠️ 删除不可恢复，请谨慎操作！</div>
+</div>
+
+<h2 id="s5">5. 查看房源详情</h2>
+<div class="card">
+  <p>点"查看详情"弹出详情窗口，包含：基本信息、绑定地铁站、房源图片，以及底部<strong>📋 记录信息</strong>（创建人/创建时间/变更人/变更时间）。</p>
+</div>
+
+<h2 id="s6">6. 地图使用</h2>
+<div class="note note-info">💡 PC端界面分左右两栏：左侧为地铁线路图，右侧为房源筛选与列表。<strong>默认左右各占一半</strong>；鼠标拖动中间分隔条可调整左右宽度，调整后自动记住，刷新页面不复位。</div>
+<div class="card">
+  <table>
+    <tr><th>操作</th><th>效果</th></tr>
+    <tr><td>🖱️ 鼠标滚轮</td><td>以鼠标为中心放大/缩小（30%~500%）</td></tr>
+    <tr><td>✋ 按住拖拽</td><td>平移查看地图任意区域</td></tr>
+    <tr><td>＋/－ 按钮</td><td>手动缩放；百分比按钮点一下恢复100%</td></tr>
+    <tr><td>⛶ 按钮</td><td>全屏查看地图，铺满整个屏幕，再点退出</td></tr>
+    <tr><td>点击绿色/圆点</td><td>选中该站点（变蓝点），右侧列表自动过滤；再点取消</td></tr>
+    <tr><td>线路标签</td><td>点击只看某条线路的站点</td></tr>
+  </table>
+  <div class="note note-success">🟢 <strong>绿色发光点（会呼吸）</strong>= 该站点有房源；蓝色点 = 当前选中的筛选站点。</div>
+</div>
+
+<h2 id="s7">7. 筛选房源</h2>
+<div class="card">
+  <p>右侧筛选栏提供多种条件，可组合使用：</p>
+  <table>
+    <tr><th>条件</th><th>操作</th></tr>
+    <tr><td>🚇 站点</td><td>点"🚇站点"按钮，弹窗多选站点（支持搜索/线路筛选）</td></tr>
+    <tr><td>行政区 / 户型 / 状态</td><td>下拉选择</td></tr>
+    <tr><td>租金</td><td>填最低/最高租金</td></tr>
+    <tr><td>搜索框</td><td>按地址、房主姓名关键词搜索</td></tr>
+    <tr><td>🔄 重置</td><td>清空全部筛选条件</td></tr>
+    <tr><td>⚙️ 显示设置</td><td>勾选列表卡片要显示的字段（PC端可设，全端生效）</td></tr>
+  </table>
+  <p>选中的站点会以蓝色标签显示在筛选栏下方，点标签上的 × 取消单个站点。</p>
+</div>
+
+<h2 id="s8">8. 上传与管理图片</h2>
+<div class="card">
+  <ul>
+    <li><strong>上传</strong>：新增/编辑房源时，点"上传图片"一次可选多张</li>
+    <li><strong>格式/大小</strong>：仅 JPG、PNG，每张不超过 5MB，最多 8 张</li>
+    <li><strong>删除</strong>：鼠标移到缩略图，点右上角 × 删除（图片文件也会从服务器删除）</li>
+    <li><strong>存储位置</strong>：图片保存在 <code class="inline">项目目录/images/房源ID/</code> 文件夹</li>
+  </ul>
+</div>
+
+<h2 id="s9">9. 导入与导出Excel</h2>
+<div class="step"><div class="step-num">1</div><div class="step-body"><h4>导出</h4><p>点顶部 <code class="inline">📥 导出Excel</code>，把<strong>当前筛选结果</strong>导出为Excel文件（15列）。</p></div></div>
+<div class="step"><div class="step-num">2</div><div class="step-body"><h4>下载模板</h4><p>点 <code class="inline">📋 模板下载</code>，得到带下拉选项的模板（行政区/户型/朝向下拉，防填错）。</p></div></div>
+<div class="step"><div class="step-num">3</div><div class="step-body"><h4>导入</h4><p>点 <code class="inline">📤 导入Excel</code> 选择填好的文件。按<strong>地址</strong>查重：已存在的房源<strong>覆盖更新</strong>，不存在的自动新增。导入后提示"新增N条，更新M条"。</p></div></div>
+
+<h2 id="s10">10. 数据备份与恢复</h2>
+<div class="card">
+  <p>点顶部 <code class="inline">💾 备份</code> 打开备份面板：</p>
+  <ul>
+    <li><strong>备份</strong>：下载当前全部数据为JSON文件，建议定期备份到U盘/网盘</li>
+    <li><strong>恢复</strong>：选择备份文件恢复（会覆盖当前数据，需确认）</li>
+  </ul>
+  <div class="note note-warn">⚠️ 恢复会覆盖现有数据！恢复前请确认备份文件是你要的版本。</div>
+  <p style="margin-top:12px;">📝 <strong>操作日志</strong>：所有增删改操作会自动记录到系统根目录 <code class="inline">log.txt</code>（含操作人、时间、IP），可直接用记事本打开查看操作历史，便于追溯。</p>
+</div>
+
+<h2 id="s11">11. 账号与密码</h2>
+<div class="card">
+  <table>
+    <tr><th>操作</th><th>入口</th><th>说明</th></tr>
+    <tr><td>创建账号</td><td>👥 用户管理</td><td>管理员（admin）可创建新账号（2-20位），暂不区分权限</td></tr>
+    <tr><td>删除账号</td><td>👥 用户管理</td><td>仅admin可删除其他账号；admin账号本身不可删</td></tr>
+    <tr><td>修改密码</td><td>🔑 改密码</td><td>任何账号可自行修改：填当前密码+新密码（≥6位）+确认</td></tr>
+  </table>
+  <div class="note note-info">🔑 忘记密码时，由管理员在服务端 <code class="inline">data/users.json</code> 重置，或重新创建账号。</div>
+</div>
+
+<h2 id="s12">12. 手机端使用</h2>
+<div class="card">
+  <ul>
+    <li><strong>访问</strong>：手机连同一WiFi，浏览器打开 <code class="inline">http://电脑IP:3000</code>（IP在部署文档中查询）</li>
+    <li><strong>自动适配</strong>：手机屏幕自动进入"手机版"——无地图，直接显示筛选+列表</li>
+    <li><strong>新增</strong>：右下角"＋"悬浮按钮</li>
+    <li><strong>筛选</strong>：搜索框+行政区/户型/租金/状态+🚇站点弹窗</li>
+    <li><strong>详情留白</strong>：查看详情时，顶部标题与底部按钮已做留白，不会贴屏幕边缘</li>
+    <li><strong>电脑上看地图</strong>：用电脑打开同一地址即显示完整版</li>
+  </ul>
+</div>
+
+<h2 id="s13">13. 常见问题</h2>
+<table>
+  <tr><th style="width:180px;">问题</th><th>解决办法</th></tr>
+  <tr><td>页面打不开/无法访问</td><td>确认已双击 <code class="inline">启动系统.bat</code> 启动服务；确认地址是 http://localhost:3000</td></tr>
+  <tr><td>登录提示"账号或密码错误"</td><td>检查账号密码；忘记密码联系管理员</td></tr>
+  <tr><td>上传图片失败</td><td>确认图片是JPG/PNG、≤5MB、未超过8张；确认服务在运行</td></tr>
+  <tr><td>导入Excel失败</td><td>确认表头与模板一致；检查行政区/状态等下拉列是否填了合法值</td></tr>
+  <tr><td>导出Excel没反应</td><td>导出依赖联网加载表格库，断网时不可用（其他功能不受影响）</td></tr>
+  <tr><td>数据丢了怎么办</td><td>用之前导出的JSON备份或Excel导出文件恢复（见第9、10节）</td></tr>
+  <tr><td>手机访问不了</td><td>确认手机和电脑在同一WiFi；电脑防火墙放行3000端口（见部署文档）</td></tr>
+</table>
+
+<footer>房源管理系统 · 用户操作手册 V1.0 · 2026-08-02 · 作者：九哥</footer>
+</div>
+</body>
+</html>

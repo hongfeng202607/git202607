@@ -1,0 +1,12 @@
+{
+  "displayFields": [
+    "district",
+    "houseType",
+    "area",
+    "direction",
+    "floor",
+    "status",
+    "rent",
+    "stations"
+  ]
+}
