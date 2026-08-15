@@ -1,10 +1,7 @@
 # Python
-venv/
 __pycache__/
 *.pyc
-
-# 本地模型（体积大，不入库）
-models/
+# 注：venv/ 与 models/ 用户要求入库（2026-08-15），已从忽略中移除
 
 # 用户录音与运行产物（含用户数据，勿入库）
 recordings/
