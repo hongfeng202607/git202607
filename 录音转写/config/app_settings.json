@@ -1,0 +1,7 @@
+{
+  "auto_summary": true,
+  "device": 1,
+  "model": "tiny",
+  "language": "zh",
+  "transcribe_mode": "streaming"
+}

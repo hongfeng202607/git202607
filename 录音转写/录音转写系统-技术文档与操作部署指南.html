@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>录音转写系统 · 技术文档与操作部署指南 v0.0.2</title>
+<style>
+  :root{
+    --bg:#0d1117; --surface:#161b22; --surface-2:#1c2230; --border:#30363d; --border-2:#21262d;
+    --text:#c9d1d9; --muted:#8b949e; --accent:#3fb6ad; --accent-2:#2a8c85; --warn:#d29922; --danger:#f85149;
+    --code-bg:#0a0e14;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.7;font-size:15px}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  /* 布局 */
+  .layout{display:flex;min-height:100vh}
+  /* 左侧边栏 */
+  .sidebar{position:sticky;top:0;align-self:flex-start;width:280px;height:100vh;overflow-y:auto;
+    background:var(--surface);border-right:1px solid var(--border);padding:22px 16px 40px}
+  .sidebar h2{font-size:13px;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;margin:0 0 12px;padding-left:10px}
+  .sidebar .doc-title{font-size:15px;font-weight:700;color:var(--text);padding:0 10px 14px;border-bottom:1px solid var(--border);margin-bottom:14px;line-height:1.4}
+  .toc a{display:block;padding:6px 10px;border-radius:7px;color:var(--muted);font-size:13.5px;transition:.15s;border-left:2px solid transparent}
+  .toc a:hover{background:var(--surface-2);color:var(--text);text-decoration:none}
+  .toc a.sub{padding-left:24px;font-size:13px}
+  .toc a.active{background:rgba(63,182,173,.13);color:var(--accent);border-left-color:var(--accent);font-weight:600}
+  /* 内容区 */
+  .content{flex:1;min-width:0;max-width:940px;margin:0 auto;padding:48px 56px 120px}
+  .content h1{font-size:30px;margin:0 0 8px;color:#fff;letter-spacing:-.01em}
+  .content .subtitle{color:var(--muted);font-size:15px;margin-bottom:36px}
+  .content h2{font-size:23px;margin:52px 0 16px;padding-top:14px;border-top:1px solid var(--border-2);color:#fff;scroll-margin-top:20px}
+  .content h2:first-of-type{border-top:none}
+  .content h3{font-size:18px;margin:30px 0 10px;color:var(--accent);scroll-margin-top:20px}
+  .content h4{font-size:15.5px;margin:20px 0 8px;color:var(--text)}
+  .content p{margin:10px 0}
+  .content ul,.content ol{margin:10px 0;padding-left:24px}
+  .content li{margin:5px 0}
+  .content code{background:var(--code-bg);border:1px solid var(--border-2);border-radius:5px;padding:1px 6px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e3b341}
+  .content pre{background:var(--code-bg);border:1px solid var(--border);border-radius:10px;padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  .content pre code{border:none;background:none;padding:0;color:var(--text)}
+  .content table{border-collapse:collapse;width:100%;margin:16px 0;font-size:13.5px}
+  .content th,.content td{border:1px solid var(--border);padding:9px 12px;text-align:left;vertical-align:top}
+  .content th{background:var(--surface-2);color:var(--text);font-weight:650}
+  .content tr:nth-child(even) td{background:rgba(255,255,255,.02)}
+  .callout{border-left:3px solid var(--accent);background:rgba(63,182,173,.07);padding:12px 16px;border-radius:0 8px 8px 0;margin:16px 0;font-size:14px}
+  .callout.warn{border-color:var(--warn);background:rgba(210,153,34,.08)}
+  .callout.danger{border-color:var(--danger);background:rgba(248,81,73,.08)}
+  .callout b{color:#fff}
+  .tag{display:inline-block;font-size:12px;padding:1px 8px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border);color:var(--muted);margin-left:6px}
+  .badge-ver{display:inline-block;background:var(--accent);color:#06181a;font-weight:700;font-size:12px;padding:2px 9px;border-radius:6px;margin-left:10px;vertical-align:middle}
+  .footer{margin-top:60px;padding-top:20px;border-top:1px solid var(--border);color:var(--muted);font-size:13px}
+  .menu-toggle{display:none}
+  @media (max-width:880px){
+    .sidebar{position:fixed;left:0;top:0;z-index:50;transform:translateX(-100%);transition:.25s}
+    .sidebar.open{transform:translateX(0)}
+    .content{padding:24px 20px 90px}
+    .menu-toggle{display:inline-flex;position:fixed;left:14px;top:14px;z-index:60;background:var(--surface);border:1px solid var(--border);color:var(--text);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+  }
+</style>
+</head>
+<body>
+<button class="menu-toggle" id="menuToggle">☰ 目录</button>
+<div class="layout">
+  <!-- 左侧边栏 -->
+  <aside class="sidebar" id="sidebar">
+    <div class="doc-title">录音转写系统<br><span style="font-size:12px;color:var(--muted);font-weight:400">技术文档 · 操作手册 · 部署指南</span></div>
+    <nav class="toc" id="toc">
+      <a href="#overview">1. 概述</a>
+      <a href="#features">2. 功能特性</a>
+      <a href="#arch">3. 技术架构</a>
+      <a href="#arch-overall" class="sub">3.1 整体架构</a>
+      <a href="#arch-mode" class="sub">3.2 两种转写模式</a>
+      <a href="#arch-summary" class="sub">3.3 智能纪要流程</a>
+      <a href="#env">4. 环境要求</a>
+      <a href="#deploy">5. 安装与部署</a>
+      <a href="#deploy-code" class="sub">5.1 获取代码</a>
+      <a href="#deploy-venv" class="sub">5.2 虚拟环境</a>
+      <a href="#deploy-dep" class="sub">5.3 安装依赖</a>
+      <a href="#deploy-model" class="sub">5.4 模型与配置</a>
+      <a href="#deploy-run" class="sub">5.5 启动服务</a>
+      <a href="#deploy-visit" class="sub">5.6 访问与停止</a>
+      <a href="#config">6. 配置说明</a>
+      <a href="#cfg-app" class="sub">6.1 应用设置</a>
+      <a href="#cfg-llm" class="sub">6.2 LLM 设置</a>
+      <a href="#cfg-prompt" class="sub">6.3 提示词设置</a>
+      <a href="#cfg-meta" class="sub">6.4 会议元数据</a>
+      <a href="#guide">7. 操作指南</a>
+      <a href="#guide-batch" class="sub">7.1 整段录音转写</a>
+      <a href="#guide-stream" class="sub">7.2 流式转写</a>
+      <a href="#guide-upload" class="sub">7.3 上传音频转写</a>
+      <a href="#guide-summary" class="sub">7.4 智能纪要</a>
+      <a href="#guide-history" class="sub">7.5 历史会议管理</a>
+      <a href="#guide-settings" class="sub">7.6 设置页说明</a>
+      <a href="#api">8. API 接口说明</a>
+      <a href="#structure">9. 目录结构</a>
+      <a href="#faq">10. 常见问题 FAQ</a>
+      <a href="#maint">11. 维护与升级</a>
+    </nav>
+  </aside>
+
+  <!-- 内容区 -->
+  <main class="content">
+    <h1>录音转写系统<span class="badge-ver">v0.0.2</span></h1>
+    <div class="subtitle">本地离线优先的「会议录音 → 转写 → 智能纪要」一体化工具 · 技术文档 / 操作说明书 / 部署说明书</div>
+
+    <!-- 1 -->
+    <h2 id="overview">1. 概述</h2>
+    <p>本系统是一套部署在本地 Windows 主机的 Web 应用，面向会议场景，提供<strong>实时录音、语音转写、智能纪要生成、历史会议管理</strong>四大核心能力。所有音频数据不出本机，满足隐私与离线使用要求。</p>
+    <p>系统由 <code>app.py</code>（后端服务，基于 FastAPI）与 <code>templates/index.html</code>（单页前端）构成，配合本地 faster-whisper 语音模型完成转写，调用兼容 OpenAI 协议的 LLM 接口生成结构化纪要。</p>
+    <div class="callout"><b>适用场景：</b>内部会议录音转写、访谈/座谈记录整理、上传既有音频转文字并生成纪要、本地化私有部署（无云端依赖）。</div>
+
+    <!-- 2 -->
+    <h2 id="features">2. 功能特性</h2>
+    <ul>
+      <li><b>实时录音转写</b>：调用系统麦克风录音，停止后整段转写为文字（整段模式）。</li>
+      <li><b>流式转写（边录边出）</b>：开启后录音过程中实时逐句出字，体验更即时（流式模式）。</li>
+      <li><b>上传音频转写</b>：支持上传 wav / mp3 / m4a / flac / ogg / aac / wma / webm 等常见音频，自动转写。</li>
+      <li><b>智能纪要</b>：转写完成后自动（或手动）调用 LLM 生成结构化会议纪要，可在线编辑并回写。</li>
+      <li><b>历史会议管理</b>：按"会议"聚合录音/转写/纪要，支持搜索、重命名、查看、单独或批量删除。</li>
+      <li><b>可配置</b>：录音设备、转写模型、语言、转写模式、LLM 地址与密钥、提示词均可界面配置并持久化。</li>
+      <li><b>本地优先</b>：语音模型与运行环境均在本地，音频与文本数据不离开本机。</li>
+    </ul>
+
+    <!-- 3 -->
+    <h2 id="arch">3. 技术架构</h2>
+    <h3 id="arch-overall">3.1 整体架构</h3>
+    <ul>
+      <li><b>前端</b>：原生 HTML/CSS/JavaScript 单页应用，无构建步骤，由后端直接渲染。</li>
+      <li><b>后端</b>：FastAPI（<code>app.py</code>），<code>uvicorn</code> 启动，监听 <code>http://localhost:8649</code>。</li>
+      <li><b>转写引擎</b>：faster-whisper（本地模型目录 <code>models/base</code>、<code>models/tiny</code>），CPU + int8 量化推理。</li>
+      <li><b>录音采集</b>：sounddevice / PortAudio，实时读取麦克风音频流；PyAV 负责音频解码。</li>
+      <li><b>纪要生成</b>：调用用户配置的 LLM（兼容 OpenAI Chat Completions 协议）。</li>
+      <li><b>实时推送</b>：流式模式通过 SSE（Server-Sent Events）将增量转写片段推送到前端。</li>
+      <li><b>存储</b>：录音存 <code>recordings/</code>，配置存 <code>config/</code>，记录文件以 <code>meeting_YYYYMMDD_HHMMSS.*</code> 命名。</li>
+    </ul>
+
+    <h3 id="arch-mode">3.2 两种转写模式</h3>
+    <table>
+      <tr><th>模式</th><th>触发条件</th><th>行为</th><th>适用</th></tr>
+      <tr>
+        <td><b>整段（batch）</b></td>
+        <td>设置「转写模式 = 整段」，或上传音频时</td>
+        <td>录完 / 上传后，将完整音频一次性送 whisper 转写，前端轮询拿全文</td>
+        <td>默认、稳定；上传文件固定走此模式</td>
+      </tr>
+      <tr>
+        <td><b>流式（streaming）</b></td>
+        <td>设置「转写模式 = 流式」且用麦克风录音</td>
+        <td>录音时音频块实时投递，按时间窗口（每 4s）切分转写，经 SSE 逐句推送</td>
+        <td>实时看字的会议场景</td>
+      </tr>
+    </table>
+    <div class="callout"><b>说明：</b>两种模式均正常衔接纪要生成。流式模式仅作用于"麦克风实时录音"，上传音频始终为整段模式，不受设置影响。</div>
+
+    <h3 id="arch-summary">3.3 智能纪要流程</h3>
+    <ol>
+      <li>转写得到全文文本（或流式累积全文）。</li>
+      <li>若开启「自动生成纪要」或用户手动点击生成，则把全文注入提示词模板。</li>
+      <li>调用 LLM 接口生成结构化纪要（会议时间、议题、结论、待办等）。</li>
+      <li>纪要写入 <code>recordings/&lt;会议&gt;_纪要.md</code>，前端可查看/编辑/回写。</li>
+    </ol>
+
+    <!-- 4 -->
+    <h2 id="env">4. 环境要求</h2>
+    <table>
+      <tr><th>项目</th><th>要求</th></tr>
+      <tr><td>操作系统</td><td>Windows 10 / 11（已在 Windows 验证）</td></tr>
+      <tr><td>Python</td><td>3.12 或 3.13（推荐使用项目内置虚拟环境 venv）</td></tr>
+      <tr><td>内存</td><td>≥ 4 GB（base 模型 + CPU 推理，无需独立显卡）</td></tr>
+      <tr><td>麦克风</td><td>实时录音需系统已安装并启用音频输入设备</td></tr>
+      <tr><td>网络</td><td>首次部署需联网下载语音模型（已配置镜像加速）；生成纪要需能访问所填 LLM 接口</td></tr>
+      <tr><td>端口</td><td>8649（服务占用，需未被其他程序占用）</td></tr>
+    </table>
+    <div class="callout warn"><b>硬件提示：</b>CPU 推理即可运行。base 模型转写速度约为录音时长的 1/3~1/2，长会议请耐心等待；对速度敏感可切换到 tiny 模型（精度略低但更快）。</div>
+
+    <!-- 5 -->
+    <h2 id="deploy">5. 安装与部署</h2>
+
+    <h3 id="deploy-code">5.1 获取代码</h3>
+    <p>将整个项目目录（含 <code>app.py</code>、<code>templates/</code>、<code>config/</code>、<code>models/</code>、<code>requirements.txt</code>、<code>start.bat</code> 等）放置到本机任意目录，例如 <code>C:\录音转写\</code>。</p>
+    <div class="callout"><b>Git 仓库：</b>本项目已初始化为 Git 仓库，可通过 <code>git clone</code> 或拷贝目录方式部署。版本号见页面右上角（当前 v0.0.2）。</div>
+
+    <h3 id="deploy-venv">5.2 创建虚拟环境</h3>
+    <p>建议在项目内创建 Python 虚拟环境，避免污染系统环境：</p>
+    <pre><code>cd C:\录音转写
+python -m venv venv
+venv\Scripts\activate</code></pre>
+
+    <h3 id="deploy-dep">5.3 安装依赖</h3>
+    <pre><code>pip install -r requirements.txt</code></pre>
+    <p>核心依赖：<code>fastapi</code>、<code>uvicorn</code>、<code>faster-whisper</code>、<code>openai</code>、<code>sounddevice</code>、<code>numpy</code>。faster-whisper 首次运行时若本地无模型，会自动从镜像下载 base/tiny 模型至 <code>models/</code>。</p>
+
+    <h3 id="deploy-model">5.4 模型与配置准备</h3>
+    <ul>
+      <li><b>语音模型</b>：确保 <code>models/base</code> 与 <code>models/tiny</code> 目录存在（裸 faster-whisper 模型格式）。缺失时首次运行会自动下载。</li>
+      <li><b>LLM 配置</b>：在设置页「LLM 配置」填写 API Key、Base URL、模型名，并保存。未配置时仅能转写、无法生成纪要。</li>
+      <li><b>会议元数据</b>：<code>config/meetings_meta.json</code> 由系统自动维护，无需手工编辑。</li>
+    </ul>
+
+    <h3 id="deploy-run">5.5 启动服务</h3>
+    <p><b>推荐方式（双击启动）</b>：直接双击项目根目录的 <code>start.bat</code>。该脚本会：</p>
+    <ul>
+      <li>设置编码为 GBK、Python IO 编码为 UTF-8；</li>
+      <li>清理并占用 8649 端口（杀掉旧进程，避免端口冲突）；</li>
+      <li>用 <code>venv\Scripts\python.exe app.py</code> 启动服务；</li>
+      <li>带看门狗自动重启（进程退出 3 秒后重启），关闭黑窗即停止服务。</li>
+    </ul>
+    <div class="callout"><b>手动启动（调试用）：</b><pre style="margin:8px 0 0"><code>venv\Scripts\python.exe -m uvicorn app:app --host 127.0.0.1 --port 8649</code></pre></div>
+
+    <h3 id="deploy-visit">5.6 访问与停止</h3>
+    <ul>
+      <li>启动后在浏览器打开 <code>http://localhost:8649</code>。</li>
+      <li>停止服务：关闭 <code>start.bat</code> 所在的命令行窗口即可（看门狗随之退出）。</li>
+      <li>运行日志见项目根目录 <code>server.log</code>。</li>
+    </ul>
+    <div class="callout danger"><b>注意：</b>修改 <code>app.py</code> 或配置后需<b>重启服务</b>才生效（FastAPI 不自动热重载）。双击 <code>start.bat</code> 重新启动即可。</div>
+
+    <!-- 6 -->
+    <h2 id="config">6. 配置说明</h2>
+    <p>所有配置存于 <code>config/</code> 目录，修改后由界面保存并即时持久化。</p>
+
+    <h3 id="cfg-app">6.1 应用设置 <code>app_settings.json</code></h3>
+    <table>
+      <tr><th>字段</th><th>说明</th><th>可选值</th></tr>
+      <tr><td><code>auto_summary</code></td><td>转写完成后是否自动生成纪要</td><td>true / false</td></tr>
+      <tr><td><code>device</code></td><td>默认录音设备索引（null 表示系统默认）</td><td>整数 / null</td></tr>
+      <tr><td><code>model</code></td><td>默认转写模型</td><td>base / tiny</td></tr>
+      <tr><td><code>language</code></td><td>转写语言</td><td>zh / en / ""（自动）</td></tr>
+      <tr><td><code>transcribe_mode</code></td><td>麦克风录音的转写模式</td><td>batch / streaming</td></tr>
+    </table>
+
+    <h3 id="cfg-llm">6.2 LLM 设置 <code>llm_settings.json</code></h3>
+    <table>
+      <tr><th>字段</th><th>说明</th></tr>
+      <tr><td><code>api_key</code></td><td>LLM 服务 API Key（留空或误清空会保留旧值）</td></tr>
+      <tr><td><code>base_url</code></td><td>LLM 兼容 OpenAI 协议的接口地址，如 <code>https://xxx/v1</code></td></tr>
+      <tr><td><code>model</code></td><td>用于生成纪要的模型名，如 <code>deepseek-v4-pro</code></td></tr>
+    </table>
+    <div class="callout">在「LLM 配置」卡片可点「测试连接」验证配置是否正确（会向接口发一次最小请求）。未配置时页面会提示「尚未配置 API Key，生成纪要会失败」。</div>
+
+    <h3 id="cfg-prompt">6.3 提示词设置 <code>prompt_settings.json</code></h3>
+    <table>
+      <tr><th>字段</th><th>说明</th></tr>
+      <tr><td><code>system_prompt</code></td><td>设定 LLM 角色与纪要规范的 System 提示</td></tr>
+      <tr><td><code>user_prompt</code></td><td>User 模板，支持 <code>{text}</code> 占位符承载转写文本</td></tr>
+      <tr><td><code>is_default</code></td><td>是否为默认提示词（false 表示已自定义）</td></tr>
+    </table>
+
+    <h3 id="cfg-meta">6.4 会议元数据 <code>meetings_meta.json</code></h3>
+    <p>由系统自动维护，记录每场会议的标题、源（录音/上传）、时长、大小、是否有转写/纪要等聚合信息，供历史页展示与检索。用户可双击会议标题重命名（仅改展示名，不影响文件）。</p>
+
+    <!-- 7 -->
+    <h2 id="guide">7. 操作指南</h2>
+
+    <h3 id="guide-batch">7.1 整段录音转写</h3>
+    <ol>
+      <li>设置「转写模式 = 整段（录完转写）」。</li>
+      <li>在首页点麦克风按钮开始录音（可先在设置选设备）。</li>
+      <li>录音中实时区为空（整段模式不边录边出）。</li>
+      <li>点「停止」→ 写出完整 wav → 整段转写（进度条）→ 全文显示。</li>
+      <li>若开启自动纪要，全文加载完成后自动生成纪要并展示。</li>
+    </ol>
+
+    <h3 id="guide-stream">7.2 流式转写（边录边出）</h3>
+    <ol>
+      <li>设置「转写模式 = 流式（边录边出）」。</li>
+      <li>点麦克风开始录音。</li>
+      <li>录音过程中，实时区<b>逐句滚动出字</b>（每约 4 秒一个片段，语速正常时跟得上）。</li>
+      <li>点停止 → 剩余音频转完 → 自动生成纪要。</li>
+    </ol>
+    <div class="callout warn"><b>边界：</b>录音<b>短于 4 秒</b>时因分段阈值不会实时出字，只在停止后一次性出；长录音正常逐段显示。流式音频会在转写前自动重采样到 16kHz。</div>
+
+    <h3 id="guide-upload">7.3 上传音频转写</h3>
+    <ol>
+      <li>首页点「上传音频文件」，选择本地音频（wav/mp3/m4a/flac/ogg/aac/wma/webm）。</li>
+      <li>上传成功后自动进入整段转写（与设置中的流式开关无关）。</li>
+      <li>轮询进度，完成后显示全文；按自动纪要开关决定是否生成纪要。</li>
+    </ol>
+
+    <h3 id="guide-summary">7.4 智能纪要</h3>
+    <ul>
+      <li><b>自动</b>：开启「自动生成纪要」后，每次转写完成自动出纪要。</li>
+      <li><b>手动</b>：历史卡片点「生成纪要 / 重新生成」；首页转写完成后点「生成纪要」。</li>
+      <li><b>编辑</b>：历史卡片「查看纪要」→ 文本框内直接修改 → 点「保存纪要」回写文件。</li>
+      <li><b>转写修正</b>：历史卡片「查看转写」→ 修正错误文本 → 「保存修改」，再「重新生成」更新纪要。</li>
+    </ul>
+
+    <h3 id="guide-history">7.5 历史会议管理</h3>
+    <ul>
+      <li><b>搜索</b>：顶部搜索框按标题/内容过滤。</li>
+      <li><b>查看</b>：点「查看纪要 / 查看转写」展开详情；详情内有「收起 ▲」单独收起本卡片，顶部「收起全部」一次收起所有。</li>
+      <li><b>重命名</b>：双击会议标题进入编辑，回车保存；未改动直接退出不提示。</li>
+      <li><b>删除</b>：单卡片「删除」→ 自定义确认弹窗；或点「批量管理」勾选多张（右下角复选框）→「删除所选」。</li>
+    </ul>
+    <div class="callout"><b>批量管理：</b>进入批量模式后，每张卡片右下角出现复选框，勾选后在顶部「批量管理」栏点「删除所选」可一次删除多场会议。当前版本批量模式仅提供删除能力。</div>
+
+    <h3 id="guide-settings">7.6 设置页说明</h3>
+    <ul>
+      <li><b>录音与转写</b>：默认输入设备、转写模型（base/tiny）、语言、转写模式。</li>
+      <li><b>LLM 配置</b>：API Key、Base URL、模型名、自动生成纪要开关、测试连接。</li>
+      <li><b>提示词</b>：自定义 System/User 模板，可「恢复默认」。</li>
+    </ul>
+
+    <!-- 8 -->
+    <h2 id="api">8. API 接口说明</h2>
+    <p>服务以 REST + SSE 提供接口，以下为常用端点：</p>
+    <table>
+      <tr><th>方法</th><th>路径</th><th>说明</th></tr>
+      <tr><td>GET</td><td><code>/</code></td><td>首页（单页应用）</td></tr>
+      <tr><td>GET</td><td><code>/api/devices</code></td><td>列出系统音频输入设备</td></tr>
+      <tr><td>POST</td><td><code>/api/record</code></td><td>开始录音（可带 device / transcribe_mode）</td></tr>
+      <tr><td>GET</td><td><code>/api/record/status</code></td><td>录音状态查询</td></tr>
+      <tr><td>POST</td><td><code>/api/record/stop</code></td><td>停止录音</td></tr>
+      <tr><td>GET</td><td><code>/api/record/stream?session=</code></td><td>SSE：订阅流式转写增量片段</td></tr>
+      <tr><td>POST</td><td><code>/api/upload</code></td><td>上传音频文件（multipart）</td></tr>
+      <tr><td>POST</td><td><code>/api/transcribe</code></td><td>异步转写（返回 job_id，轮询）</td></tr>
+      <tr><td>POST</td><td><code>/api/summarize</code></td><td>提交纪要生成任务</td></tr>
+      <tr><td>GET</td><td><code>/api/jobs/{id}</code></td><td>轮询任务进度与结果</td></tr>
+      <tr><td>GET/POST</td><td><code>/api/settings</code></td><td>读取/保存 LLM 设置</td></tr>
+      <tr><td>POST</td><td><code>/api/settings/test</code></td><td>测试 LLM 连接</td></tr>
+      <tr><td>GET/POST</td><td><code>/api/app-settings</code></td><td>读取/保存应用设置</td></tr>
+      <tr><td>GET/POST/DELETE</td><td><code>/api/prompt-settings</code></td><td>提示词读取/保存/恢复默认</td></tr>
+      <tr><td>GET</td><td><code>/api/recordings</code></td><td>历史会议列表</td></tr>
+      <tr><td>GET/POST</td><td><code>/api/meeting-meta</code></td><td>会议元信息读取/重命名</td></tr>
+      <tr><td>DELETE</td><td><code>/api/recordings/{filename}</code></td><td>删除单场会议</td></tr>
+      <tr><td>POST</td><td><code>/api/recordings/batch-delete</code></td><td>批量删除会议</td></tr>
+      <tr><td>GET</td><td><code>/api/audio/{filename}</code></td><td>获取音频文件</td></tr>
+      <tr><td>GET</td><td><code>/api/recording-content</code></td><td>读取某会议转写/纪要内容</td></tr>
+      <tr><td>POST</td><td><code>/api/recording-transcript</code></td><td>保存修正后的转写文本</td></tr>
+      <tr><td>POST</td><td><code>/api/recording-summary</code></td><td>保存修正后的纪要</td></tr>
+    </table>
+
+    <!-- 9 -->
+    <h2 id="structure">9. 目录结构与文件说明</h2>
+    <pre><code>录音转写/
+├── app.py                 # 后端服务（FastAPI）：路由、转写、流式、纪要、历史
+├── start.bat              # 启动脚本（看门狗自动重启，端口8649）
+├── start_debug.bat        # 调试启动脚本
+├── requirements.txt       # Python 依赖清单
+├── templates/
+│   └── index.html         # 前端单页应用（界面与全部交互逻辑）
+├── config/
+│   ├── app_settings.json  # 应用设置（设备/模型/语言/模式）
+│   ├── llm_settings.json  # LLM 配置（api_key/base_url/model）
+│   ├── prompt_settings.json # 纪要提示词
+│   └── meetings_meta.json # 会议元数据（自动维护）
+├── models/
+│   ├── base/              # base 语音模型（裸 faster-whisper 目录）
+│   └── tiny/              # tiny 语音模型
+├── recordings/            # 录音与产物：*.wav / *_transcript.txt / *_纪要.md
+├── venv/                  # Python 虚拟环境（部署时生成）
+└── server.log             # 运行日志</code></pre>
+
+    <!-- 10 -->
+    <h2 id="faq">10. 常见问题 FAQ</h2>
+    <h4>Q1：启动后页面打不开 / 端口被占用？</h4>
+    <p>确认 8649 端口未被占用；<code>start.bat</code> 会自动清理旧进程。仍不行可手动检查任务管理器结束占用进程后重试。</p>
+    <h4>Q2：流式模式不出字？</h4>
+    <p>确认设置已切到「流式」且重启了服务；录音短于 4 秒不会实时出字（停止后一次性出）；检查麦克风设备是否正常。实现上流式音频会自动重采样到 16kHz 再转写。</p>
+    <h4>Q3：能生成转写但生成不了纪要？</h4>
+    <p>多为 LLM 未配置或密钥/地址错误。到「LLM 配置」填写 API Key、Base URL、模型名并「测试连接」验证，再重试。</p>
+    <h4>Q4：上传文件支持哪些格式？</h4>
+    <p>支持 wav / mp3 / m4a / flac / ogg / aac / wma / webm 等；上传固定走整段转写模式。</p>
+    <h4>Q5：长会议转写很慢？</h4>
+    <p>CPU 推理 base 模型速度约为录音时长的 1/3~1/2。可改小模型为 tiny，或在更强 CPU/有 GPU 的机器上部署。</p>
+    <h4>Q6：改了代码或配置不生效？</h4>
+    <p>FastAPI 不热重载，需重启服务（关闭 start.bat 黑窗再双击启动）。</p>
+
+    <!-- 11 -->
+    <h2 id="maint">11. 维护与升级</h2>
+    <ul>
+      <li><b>日志排查</b>：异常时查看 <code>server.log</code>。</li>
+      <li><b>版本管理</b>：项目使用 Git，每次改动提交记录；升级时 <code>git pull</code> 或用新目录覆盖，保留 <code>recordings/</code> 与 <code>config/</code>。</li>
+      <li><b>模型更新</b>：更换/新增语音模型放入 <code>models/</code>，并在应用设置选择。</li>
+      <li><b>数据备份</b>：定期备份 <code>recordings/</code>（会议数据）与 <code>config/</code>（配置）。</li>
+      <li><b>依赖升级</b>：<code>pip install -r requirements.txt -U</code> 后在测试环境验证。</li>
+    </ul>
+
+    <div class="footer">录音转写系统 · 技术文档与操作部署指南 · 版本 v0.0.2 · 本地离线优先部署</div>
+  </main>
+</div>
+
+<script>
+  // 移动端目录开关
+  const sidebar=document.getElementById('sidebar');
+  document.getElementById('menuToggle').addEventListener('click',()=>sidebar.classList.toggle('open'));
+  document.querySelectorAll('#toc a').forEach(a=>a.addEventListener('click',()=>sidebar.classList.remove('open')));
+
+  // 当前章节高亮（scrollspy）
+  const tocLinks=[...document.querySelectorAll('#toc a')];
+  const map=new Map();
+  tocLinks.forEach(a=>{const id=a.getAttribute('href').slice(1);const el=document.getElementById(id);if(el)map.set(el,a);});
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach(e=>{
+      if(e.isIntersecting){
+        tocLinks.forEach(l=>l.classList.remove('active'));
+        const link=map.get(e.target);
+        if(link)link.classList.add('active');
+      }
+    });
+  },{rootMargin:'-10% 0px -75% 0px',threshold:0});
+  map.forEach((_,el)=>observer.observe(el));
+</script>
+</body>
+</html>

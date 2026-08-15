@@ -1,0 +1,18 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# 本地模型（体积大，不入库）
+models/
+
+# 用户录音与运行产物（含用户数据，勿入库）
+recordings/
+*.wav
+server.log
+
+# 测试残留
+_async_test*
+
+# 本地状态/记忆
+.workbuddy/

@@ -63,3 +63,19 @@ markitdown/outputs/
 房源管理系统/.workbuddy/
 !房源管理系统/**/*.bak
 !房源管理系统/**/*.log
+
+# 录音转写项目（Python 录音转写应用）
+# 虚拟环境（名为 venv 不带点，全局 .venv/ 不覆盖，单独排除）
+录音转写/venv/
+# 本地 AI 模型（体积大，作者标注勿入库）
+录音转写/models/
+# 用户录音与运行产物（含用户隐私数据，作者标注勿入库）
+录音转写/recordings/
+录音转写/*.wav
+录音转写/*.m4a
+# 测试残留
+录音转写/_async_test*
+# 工具运行记忆目录
+录音转写/.workbuddy/
+# 防御：LLM 密钥着陆点（app.py 将明文 api_key 持久化于此，当前可能尚未生成）
+录音转写/config/llm_settings.json

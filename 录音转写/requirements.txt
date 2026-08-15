@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+faster-whisper
+openai
+sounddevice
+numpy
