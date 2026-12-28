@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ERP运维管理台 — 项目文档</title>
+<style>
+  :root{
+    --brand:#0f5bd7; --brand2:#0b76c8; --ink:#1f2933; --muted:#64748b;
+    --line:#e4ebf5; --surface:#fff; --bg:#f5f7fb; --code:#0b1f3a;
+    --ok:#16a34a; --bad:#dc2626; --warn:#d97706;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"Segoe UI","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+       color:var(--ink);background:var(--bg);line-height:1.7;font-size:15px}
+
+  /* ===== 左侧目录边栏布局 ===== */
+  .layout{display:flex;align-items:stretch;min-height:100vh}
+  .sidebar{position:sticky;top:0;align-self:flex-start;width:250px;height:100vh;overflow-y:auto;
+           background:#fff;border-right:1px solid var(--line);padding:22px 14px;flex-shrink:0}
+  .side-title{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--muted);
+              text-transform:uppercase;margin:0 0 12px 4px}
+  .toc{display:flex;flex-direction:column;gap:2px}
+  .toc a{font-size:13.5px;color:#475569;text-decoration:none;padding:7px 10px;border-radius:7px;
+         border-left:3px solid transparent;line-height:1.4;transition:background .12s,color .12s}
+  .toc a:hover{background:#eef4ff;color:var(--brand)}
+  .toc a.active{background:#e8f0ff;color:var(--brand);border-left-color:var(--brand);font-weight:600}
+  .content{flex:1;min-width:0;display:flex;flex-direction:column}
+
+  header.top{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;padding:30px 28px}
+  header.top h1{margin:0 0 6px;font-size:26px}
+  header.top .meta{opacity:.9;font-size:13px}
+  main{max-width:1000px;width:100%;margin:0 auto;padding:24px 28px 80px}
+  section{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:22px 26px;margin:18px 0;
+          box-shadow:0 1px 3px rgba(15,25,55,.04)}
+  h2{margin:0 0 14px;padding-bottom:10px;border-bottom:2px solid var(--brand);font-size:20px;color:#14213d}
+  h3{margin:22px 0 10px;font-size:16px;color:var(--brand2)}
+  h4{margin:16px 0 8px;font-size:14px;color:#334155}
+  p{margin:8px 0}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:4px 0}
+  code{background:#eef2f7;padding:2px 6px;border-radius:5px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;color:var(--code)}
+  pre{background:#0b1f3a;color:#e6edf7;padding:14px 16px;border-radius:8px;overflow:auto;font-size:13px;line-height:1.55}
+  pre code{background:none;color:inherit;padding:0}
+  table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13.5px}
+  th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:#f3f6fb;font-weight:700;color:#354258}
+  tr:nth-child(even) td{background:#fbfcfe}
+  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;font-weight:700}
+  .tag.get{background:#e8f0ff;color:#1d4ed8}
+  .tag.post{background:#fff3e0;color:#b45309}
+  .tag.auth{background:#ede9fe;color:#6d28d9}
+  .tag.open{background:#e7f8ee;color:#15803d}
+  .note{background:#fff7e6;border:1px solid #fcd9a3;color:#92400e;padding:10px 14px;border-radius:8px;font-size:13.5px;margin:12px 0}
+  .danger{background:#fff0f0;border:1px solid #f0caca;color:#b91c1c;padding:10px 14px;border-radius:8px;font-size:13.5px;margin:12px 0}
+  .ok{background:#edf9f2;border:1px solid #c8ecd6;color:#166534;padding:10px 14px;border-radius:8px;font-size:13.5px;margin:12px 0}
+  .arch{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;
+        background:#f8fafc;border:1px dashed var(--line);border-radius:8px;padding:18px;margin:14px 0}
+  .arch .box{background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px 16px;text-align:center;min-width:120px;font-size:13.5px}
+  .arch .box b{display:block;color:var(--brand);margin-bottom:3px}
+  .arch .arr{color:var(--muted);font-size:22px}
+  footer{text-align:center;color:var(--muted);font-size:12.5px;padding:20px}
+  .filetree{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f8fafc;border:1px solid var(--line);border-radius:8px;padding:14px 18px;white-space:pre}
+  .kbd{background:#1f2933;color:#fff;padding:1px 7px;border-radius:4px;font-size:12px;font-family:ui-monospace,monospace}
+
+  /* 窄屏：边栏堆叠到顶部 */
+  @media (max-width:860px){
+    .layout{flex-direction:column}
+    .sidebar{position:static;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--line)}
+    .toc{flex-direction:row;flex-wrap:wrap}
+    .toc a{border-left:none;border-bottom:3px solid transparent}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- 左侧目录边栏 -->
+  <aside class="sidebar">
+    <div class="side-title">目录</div>
+    <nav class="toc">
+      <a href="#overview">1. 项目概述</a>
+      <a href="#arch">2. 系统架构</a>
+      <a href="#files">3. 目录与文件</a>
+      <a href="#dep">4. 环境依赖</a>
+      <a href="#deploy">5. 安装与部署</a>
+      <a href="#config">6. 配置说明</a>
+      <a href="#auth">7. 登录与鉴权</a>
+      <a href="#modules">8. 功能模块</a>
+      <a href="#dbtables">9. 数据库表结构对照</a>
+      <a href="#api">10. API 接口清单</a>
+      <a href="#security">11. 安全机制与已知弱点</a>
+      <a href="#faq">12. 故障排查与 FAQ</a>
+      <a href="#limits">13. 已知限制与优化方向</a>
+      <a href="#maint">14. 维护与版本</a>
+    </nav>
+  </aside>
+
+  <div class="content">
+  <header class="top">
+    <h1>ERP运维管理台 — 项目文档</h1>
+    <div class="meta">
+      适用版本：v1.0.0（2026-09-01 发布）·
+      文档生成日期：2026-09-01 ·
+      技术栈：Python 3 + Flask + pyodbc + SQL Server / 原生前端单页
+    </div>
+  </header>
+
+  <main>
+
+  <!-- 1 -->
+  <section id="overview">
+    <h2>1. 项目概述</h2>
+    <p><b>ERP运维管理台</b>是一个面向内网运维人员的 U8 系统健康度巡检 Web 工具。它通过一个轻量的 Python Flask 代理中转 SQL Server 查询，把原本需要直连数据库、手工执行 SQL 的运维巡检工作，收敛到一个浏览器页面里完成。此外还内置<b>账号台账管理</b>模块，用于维护 U8 账号与云联账号的本地台账（不依赖 SQL Server）。</p>
+    <h3>定位与目标</h3>
+    <ul>
+      <li><b>定位</b>：内网使用的极简运维巡检台，非生产业务系统。</li>
+      <li><b>目标</b>：统一查看在线用户、清理异常任务与单据锁定、跟踪结账进度、检查备份、查询 U8 用户、管理账号台账，并对内部业务系统做服务可用性巡检。</li>
+      <li><b>设计原则</b>：单 HTML 前端 + 单 Python 代理，无前端构建、无第三方前端框架、可随拷随跑。</li>
+    </ul>
+    <h3>适用场景</h3>
+    <ul>
+      <li>日常运维巡检：上班后一键看 U8 各账套在线情况与异常。</li>
+      <li>故障处置：清理卡死的异常任务、释放单据锁定。</li>
+      <li>月结支持：查看各模块结账进度。</li>
+      <li>账号台账：维护 U8 / 云联账号清单、生成密码、批量导入导出。</li>
+      <li>服务可用性：对内网 Web/接口类系统做 HTTP 探活，异常即时可见。</li>
+    </ul>
+    <h3>技术栈</h3>
+    <table>
+      <tr><th>层</th><th>技术</th><th>说明</th></tr>
+      <tr><td>后端</td><td>Python 3 + Flask</td><td>HTTP 代理与 API，端口 5805</td></tr>
+      <tr><td>数据库驱动</td><td>pyodbc + ODBC Driver 17 for SQL Server</td><td>连接 U8 的 SQL Server</td></tr>
+      <tr><td>数据库</td><td>SQL Server（U8 的 UFSYSTEM / UFDATA 库）</td><td>业务与系统库</td></tr>
+      <tr><td>前端</td><td>原生 HTML + CSS + JavaScript（单页）</td><td>无构建步骤，<code>send_file</code> 直接托管</td></tr>
+      <tr><td>服务探测</td><td>urllib + 线程池并发</td><td>HTTP 探活，跳过自签证书</td></tr>
+    </table>
+  </section>
+
+  <!-- 2 -->
+  <section id="arch">
+    <h2>2. 系统架构</h2>
+    <p>浏览器只与 Flask 代理通信，代理再访问 SQL Server 或对外做 HTTP 探测。数据库凭据仅存在于服务端，绝不下发到浏览器。<b>账号台账</b>则以本地 JSON 文件（<code>account_management.json</code>）形式存储，不连接 SQL Server。</p>
+    <div class="arch">
+      <div class="box"><b>浏览器</b>运维人员<br>（任意内网机器）</div>
+      <span class="arr">→</span>
+      <div class="box"><b>Flask 代理</b>:5805<br>鉴权 / 中转 / 探测</div>
+      <span class="arr">→</span>
+      <div class="box"><b>SQL Server</b><br>U8 系统/业务库</div>
+      <span class="arr">→</span>
+      <div class="box"><b>内部业务系统</b><br>HTTP 探活目标</div>
+    </div>
+    <h3>为什么需要后端代理</h3>
+    <ul>
+      <li><b>驱动隔离</b>：SQL Server 的 ODBC 驱动只装在运行代理的服务器上，浏览器无需任何驱动。</li>
+      <li><b>凭据安全</b>：数据库账号密码只存在服务端 <code>db_config.json</code>（加密），浏览器只持有登录 token。</li>
+      <li><b>规避 CORS / 跨域</b>：前端不再直连数据库，所有数据经同源代理返回。</li>
+      <li><b>统一探测</b>：服务巡检由后端并发探测，结果聚合后一次性返回，前端无需逐台访问。</li>
+    </ul>
+    <h3>请求生命周期</h3>
+    <ol>
+      <li>浏览器 <code>POST /api/login</code> 登录，拿到 <code>token</code>。</li>
+      <li>后续每个 API 在 <code>Authorization</code> 请求头携带该 token。</li>
+      <li><code>require_auth</code> 校验 token = <code>sha256(用户名:密码哈希)</code>，失败返回 401。</li>
+      <li>通过后，代理用对应数据库配置解密密码、建立 pyodbc 连接、执行固定 SQL、返回字典列表（含中文编码修复）。</li>
+      <li>服务巡检类请求由后端线程池并发 <code>check_url</code> 探测，聚合返回。</li>
+      <li>账号台账类请求读写本地 <code>account_management.json</code>，云联密码经 <code>encrypt_pwd</code>/<code>decrypt_pwd</code> 加解密，不连接数据库。</li>
+    </ol>
+  </section>
+
+  <!-- 3 -->
+  <section id="files">
+    <h2>3. 目录与文件</h2>
+    <div class="filetree">erpmg/
+├── proxy_server.py          # Flask 代理：全部 API + 静态托管（核心后端）
+├── erp_monitor.html         # 前端单页：所有功能 UI（核心前端）
+├── start.bat                # Windows 一键启动脚本
+├── db_config.json           # [敏感] 数据库配置（密码加密），gitignore 排除
+├── .auth                    # [敏感] 登录账号（用户名+sha256），gitignore 排除
+├── monitor_targets.json     # [运行期] 服务巡检目标清单（含 enabled），gitignore 排除
+├── account_management.json  # [敏感] 账号台账数据（U8/云联账号），gitignore 排除
+├── db_config.example.json   # 数据库配置模板（脱敏，可入库）
+├── .auth.example            # 登录账号模板（脱敏，可入库）
+├── erp_manual.html          # 旧版使用说明书（精简操作版）
+├── erp_project_doc.html     # 本文件：综合项目文档
+└── .gitignore               # 敏感/运行期文件排除规则</div>
+    <h3>关键文件说明</h3>
+    <table>
+      <tr><th>文件</th><th>作用</th><th>是否入库</th></tr>
+      <tr><td><code>proxy_server.py</code></td><td>Flask 应用：登录、配置管理、各业务查询 API、服务巡检 API、账号台账 API（含星标/对账）、<code>/</code> 托管前端</td><td>是</td></tr>
+      <tr><td><code>erp_monitor.html</code></td><td>前端单页，含 8 个功能模块（含服务状态巡检面板与账号台账管理）</td><td>是</td></tr>
+      <tr><td><code>start.bat</code></td><td>查端口占用→找 Python→装 pyodbc/openpyxl→启动服务</td><td>是</td></tr>
+      <tr><td><code>db_config.json</code></td><td>数据库配置数组，密码为 XOR+base64 加密串</td><td><b>否</b></td></tr>
+      <tr><td><code>.auth</code></td><td><code>{"username","password_hash"}</code>，密码哈希为 sha256</td><td><b>否</b></td></tr>
+      <tr><td><code>monitor_targets.json</code></td><td>服务巡检目标数组，含 <code>enabled</code> 暂停标志</td><td><b>否</b></td></tr>
+      <tr><td><code>account_management.json</code></td><td>账号台账数据：U8/云联两类账号，按 区域(cn/sg) × 类型(u8/cloud) 二维分区，本地 JSON 存储</td><td><b>否</b></td></tr>
+      <tr><td><code>db_config.example.json</code> / <code>.auth.example</code></td><td>脱敏模板，供他人参照自建配置</td><td>是</td></tr>
+    </table>
+    <div class="note"><b>重要</b>：<code>db_config.json</code>、<code>.auth</code>、<code>monitor_targets.json</code>、<code>account_management.json</code> 因含真实凭据或运行期数据，已被 <code>.gitignore</code> 排除，<b>不会提交到版本库</b>。部署到新机器时需手动从模板创建并填入真实值。</div>
+  </section>
+
+  <!-- 4 -->
+  <section id="dep">
+    <h2>4. 环境依赖</h2>
+    <h3>服务端（运行 proxy_server.py 的机器）</h3>
+    <table>
+      <tr><th>依赖</th><th>要求</th><th>说明</th></tr>
+      <tr><td>Python</td><td>3.8+</td><td>脚本用 <code>secrets</code>、f-string 等，3.8 可跑</td></tr>
+      <tr><td>Flask</td><td>任意较新版本</td><td><code>pip install flask</code></td></tr>
+      <tr><td>pyodbc</td><td>最新</td><td>连接 SQL Server；start.bat 会自动尝试安装</td></tr>
+      <tr><td>openpyxl</td><td>3.x</td><td>账号台账 Excel 导入/导出；start.bat 会自动尝试安装</td></tr>
+      <tr><td>ODBC Driver 17 for SQL Server</td><td>系统级驱动</td><td>连接串固定 <code>DRIVER={ODBC Driver 17 for SQL Server}</code>，需Windows 已装该驱动</td></tr>
+      <tr><td>SQL Server 网络可达</td><td>TCP 1433 等</td><td>代理机器需能访问 U8 数据库</td></tr>
+    </table>
+    <h3>浏览器端</h3>
+    <ul>
+      <li>任意现代浏览器（Chrome / Edge / Firefox），<b>无需安装任何插件或依赖</b>。</li>
+      <li>前端为纯静态单页，由后端 <code>send_file</code> 托管，无构建步骤。</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section id="deploy">
+    <h2>5. 安装与部署</h2>
+    <h3>方式一：start.bat（推荐，Windows）</h3>
+    <p>双击 <code>start.bat</code> 即可。脚本会依次：检查端口占用并杀旧进程 → 在 <code>PATH</code> 或常见路径找 Python（<b>优先选用已装 Flask 的系统 Python 3.12</b>，避免误用缺 Flask 的解释器）→ 检测并自动 <code>pip install pyodbc openpyxl</code> → 启动 <code>proxy_server.py</code>。</p>
+    <pre><code># start.bat 关键逻辑
+set PORT=5805
+for /f ... netstat ... taskkill /F /PID %%a      # 释放端口
+rem 候选 Python 循环，对每个测 import flask，选第一个可用的
+%PY_CMD% -m pip install pyodbc openpyxl -q       # 缺则自动装
+%PY_CMD% proxy_server.py                         # 启动</code></pre>
+    <div class="note"><b>运行环境铁律</b>：服务<strong>必须</strong>用已装 Flask/pyodbc/openpyxl 的系统 Python 3.12 运行（路径如 <code>C:\Users\hongfeng.ji\AppData\Local\Programs\Python\Python312\python.exe</code>）。托管 Python 3.13.12 未安装 Flask，若被选中会 `from flask import ...` 即崩溃、窗口一闪即逝。新版 start.bat 已通过"测 import flask"自动避开该坑。</div>
+    <h3>方式二：手动启动</h3>
+    <pre><code>cd erpmg
+python proxy_server.py
+# 或指定解释器
+"C:\Users\hongfeng.ji\AppData\Local\Programs\Python\Python312\python.exe" proxy_server.py</code></pre>
+    <h3>访问地址</h3>
+    <ul>
+      <li>本机：<code>http://localhost:5805</code> 或 <code>http://127.0.0.1:5805</code></li>
+      <li>同网段其他机器：<code>http://&lt;服务器IP&gt;:5805</code>（服务绑定 <code>0.0.0.0</code>，默认可被局域网访问）</li>
+      <li><b>不会</b>自动创建默认账号：必须先参照 <code>.auth.example</code> 手工创建 <code>.auth</code>（用户名 + sha256 密码），否则登录会被拒绝（<code>401</code>）。请为登录账号设置强密码。</li>
+    </ul>
+    <div class="note"><b>跨机访问的小现象</b>：如果你是通过<strong>远程桌面连到服务器、并在那个远程会话的浏览器</strong>里打开工具，服务器日志里看到的客户端 IP 会是 <code>127.0.0.1</code>（自己访问自己走回环）。真正的"其他物理电脑"直连 <code>服务器IP:5805</code> 时，日志显示的是该机真实局域网 IP（如 <code>10.x.x.x</code>）。这与服务巡检的 8901 探测是两回事。</div>
+    <h3>反向代理 / 内网穿透</h3>
+    <p>若前面挂了 nginx / frp / ngrok 等，请求经 relay 到 <code>127.0.0.1:5805</code>，则 Flask 日志统一显示 <code>127.0.0.1</code>，属预期现象，不影响功能。注意 5805 已被 Flask 自身占用，不要再在同一端口叠一层本地代理。</p>
+    <div class="danger"><b>改完后端必须重启</b>：<code>proxy_server.py</code> 的改动只有重启服务进程才会生效（关掉旧进程再用 start.bat 起）。前端 <code>erp_monitor.html</code> 由 <code>send_file</code> 每次读盘，刷新浏览器即生效，无需重启。账号台账的导入/导出接口属后端，需重启。</div>
+  </section>
+
+  <!-- 6 -->
+  <section id="config">
+    <h2>6. 配置说明</h2>
+
+    <h3>6.1 数据库配置 <code>db_config.json</code></h3>
+    <p>数组，每项一个 U8 数据库实例（账套/数据中心）。示例（模板见 <code>db_config.example.json</code>）：</p>
+    <pre><code>[
+  {
+    "id": "cfg_cn",
+    "name": "中国",
+    "server": "10.61.210.27",
+    "database": "UFSYSTEM",
+    "username": "sa",
+    "password": "&lt;XOR+base64 加密串&gt;"
+  }
+]</code></pre>
+    <ul>
+      <li><code>id</code>：唯一标识，前端下拉选择、API 用 <code>config_id</code> 引用。</li>
+      <li><code>password</code>：<b>不是明文</b>，由 <code>encrypt_pwd()</code> 以 XOR + base64 加密存储；保存时若留空则沿用旧密码。</li>
+      <li><code>lockvouch_tables</code>（可选）：自定义单据锁定表名（逗号分隔）。<b>不填则不查询单据锁定</b>（已取消写死的默认表组，完全由配置决定）。</li>
+    </ul>
+    <div class="danger"><b>加密强度提示</b>：密码采用 <code>XOR(key) + base64</code>，密钥硬编码为 <code>sha256("erp_monitor_2024")[:16]</code>。这是<strong>弱加密</strong>，仅用于内网避免明文落盘，<b>不可对抗能读到本文件的攻击者</b>。切勿在公网暴露本服务。</div>
+
+    <h3>6.2 登录凭据 <code>.auth</code></h3>
+    <pre><code>{"username": "admin", "password_hash": "&lt;sha256 十六进制&gt;"}</code></pre>
+    <ul>
+      <li>密码以 <code>sha256</code> 存储（非明文）。</li>
+      <li>若 <code>.auth</code> 不存在或密码哈希为空，登录直接被拒绝（<code>401</code>），<strong>不会自动建号</strong>；需参照 <code>.auth.example</code> 手工创建后才能登录。</li>
+      <li>可通过页面「修改密码」或登录后调用 <code>/api/change-password</code> 修改；由于 token 由 <code>sha256(用户名:密码哈希)</code> 派生，修改密码后旧 token 立即失效，需重新登录。</li>
+    </ul>
+
+    <h3>6.3 服务巡检目标 <code>monitor_targets.json</code></h3>
+    <pre><code>[
+  {
+    "id": "m_1a2b3c",
+    "name": "智行知识库",
+    "url": "http://127.0.0.1:8901/",
+    "timeout": 8,
+    "enabled": true
+  }
+]</code></pre>
+    <ul>
+      <li><code>enabled</code>：<code>true</code>=正常探测；<code>false</code>=暂停（轮询与批量探测跳过，手动「检测」仍可单测）。</li>
+      <li>由页面「服务状态巡检」模块的增删改与「暂停/启用」维护，自动落盘。</li>
+    </ul>
+
+    <h3>6.4 账号台账数据 <code>account_management.json</code></h3>
+    <pre><code>{
+  "cn": {
+    "u8":    [ {"id":"a_xxx","服务器IP":"10.61.210.27","用户编码":"U0001","用户全名":"张三","登录方式":"云联","使用频率":"高","公用账号":"否","starred":false,"备注":""}, ... ],
+    "cloud": [ {"id":"a_yyy","服务器IP":"10.61.210.22:81","用户名":"userA","账号":"acctA","密码":"&lt;XOR+base64 密文&gt;","使用频率":"中","启用日期":"2026-01-01","公用账号":"否","启用状态":"启用","starred":false,"备注":""}, ... ]
+  },
+  "sg": { "u8":[...], "cloud":[...] }
+}</code></pre>
+    <ul>
+      <li>结构为 <code>区域(cn/sg) × 类型(u8/cloud)</code> 二维分区，两套区域数据完全隔离。</li>
+      <li><b>序号不入库</b>：列表中的"序号"是数组下标 +1 派生，删除某行后数组收缩，序号自动连续无空洞。</li>
+      <li>每条记录带内部 <code>id</code>（<code>secrets.token_hex</code> 生成），用于编辑/删除定位。</li>
+      <li><code>服务器IP</code>：账号所在服务器 IP（U8 通常为 <code>10.61.210.27</code> / 新加坡 <code>10.59.210.21</code>；云联带端口如 <code>10.61.210.22:81</code>），用于复制按钮拼接，复制时无需手填。</li>
+      <li><code>starred</code>：星标标记（<code>true/false</code>），前端「星标」列可点切换，用于重点账号视觉提醒与「仅看星标」筛选；导出/导入含「星标」列（是/否）。</li>
+      <li>云联 <code>密码</code> 字段落盘为 <code>encrypt_pwd</code> 密文，列表/导出时 <code>decrypt_pwd</code> 还原为明文。</li>
+      <li><code>公用账号</code> 为空时，save/import 自动补为"否"。</li>
+    </ul>
+
+    <h3>6.5 凭据脱敏与 .gitignore</h3>
+    <p>以下文件被 <code>.gitignore</code> 排除，<b>绝不进入版本库</b>：</p>
+    <pre><code>.auth
+db_config.json
+monitor_targets.json
+account_management.json</code></pre>
+    <p>仓库中仅保留 <code>db_config.example.json</code> 与 <code>.auth.example</code> 脱敏模板。新环境部署时，复制模板为真实文件名并填入真实值。</p>
+  </section>
+
+  <!-- 7 -->
+  <section id="auth">
+    <h2>7. 登录与鉴权</h2>
+    <h3>登录流程</h3>
+    <ol>
+      <li>前端 <code>POST /api/login</code>，请求体 <code>{"username","password"}</code>。</li>
+      <li>后端校验用户名与 <code>sha256(password)</code> 是否匹配存储的哈希。</li>
+      <li>成功返回 <code>{"token","username"}</code>，其中 <code>token = sha256("用户名:密码哈希")</code>。</li>
+      <li>前端把 token 存入内存（含 localStorage 记住登录），后续每个 API 在请求头 <code>Authorization: &lt;token&gt;</code> 携带。</li>
+    </ol>
+    <h3>校验机制</h3>
+    <p><code>require_auth</code> 装饰器读取请求头 <code>Authorization</code>，与本地 <code>sha256("用户名:存储的密码哈希")</code> 比对：未携带 token 返回 <code>401 {"error":"未登录"}</code>，不一致返回 <code>401 {"error":"登录已过期或无效"}</code>。</p>
+    <h3>修改密码</h3>
+    <p><code>POST /api/change-password</code>（需鉴权），请求体 <code>{"new_password"}</code>，长度 ≥ 4。修改后写入新的 <code>password_hash</code>。注意：因 token 由 <code>用户名:密码哈希</code> 派生，<b>密码修改后旧 token 立即失效</b>，需重新登录。</p>
+    <div class="note">鉴权：登录成功后返回<strong>静态 token</strong> = <code>sha256("用户名:密码哈希")</code>，无过期时间、不可撤销，后续所有 API 在请求头 <code>Authorization: &lt;token&gt;</code> 携带。该方案实现简单但存在弱点（见 11 节）。</div>
+  </section>
+
+  <!-- 8 -->
+  <section id="modules">
+    <h2>8. 功能模块详解</h2>
+    <p>前端侧边栏共 8 个模块：在线用户监控 / 异常任务清理 / 单据锁定管理 / 结账状态查询 / 备份检查 / U8 用户查询 / 服务状态巡检 / 账号台账管理。以下按模块说明功能、数据来源与操作。</p>
+
+    <h3>8.1 在线用户监控</h3>
+    <ul>
+      <li><b>数据来源</b>：<code>UA_TaskLog</code> 联 <code>ua_task</code>/<code>ua_auth</code>/<code>UA_Auth_lang</code>/<code>ua_user</code>，按 <code>dInTime</code> 倒序返回在线会话（账套/账号/姓名/站点/子系统/执行功能/任务号/注册时间）。</li>
+      <li><b>同屏聚合</b>：该接口一并返回异常任务数（<code>UA_TaskLog WHERE TaskState='-1'</code>）与单据锁定数（汇总各 <code>lockvouch</code> 表）。</li>
+      <li><b>三/四环仪表盘</b>：面板顶部以环形展示「在线用户 / 异常任务 / 单据锁定 / 服务巡检(SVC)」。异常任务环、单据锁定环、SVC 环均支持<strong>悬停气泡显示数量</strong>（如「异常任务 5 项」）与<strong>点击跳转</strong>到对应模块。</li>
+      <li><b>自动刷新</b>：默认每 60 秒刷新在线用户（可关闭）；SVC 环随「服务状态巡检」设定的间隔刷新（见 8.7）。</li>
+    </ul>
+
+    <h3>8.2 异常任务清理</h3>
+    <ul>
+      <li><b>列表</b>：<code>UA_TaskLog WHERE TaskState='-1'</code>，展示账套/账号/站点/子系统/任务号/注册时间。</li>
+      <li><b>清除</b>：<code>DELETE FROM ua_task ...</code> 与 <code>DELETE FROM UA_TaskLog WHERE TaskState='-1'</code>。<b>此操作不可撤销</b>，页面会二次确认。</li>
+    </ul>
+
+    <h3>8.3 单据锁定管理</h3>
+    <ul>
+      <li><b>表来源</b>：完全由配置里的 <code>lockvouch_tables</code> 决定；<b>未配置则不查询</b>（已取消写死的默认表组）。</li>
+      <li><b>列表</b>：跨多账套 <code>lockvouch</code> 表 <code>UNION ALL</code>，含账套编码/AutoID/单据类型/ID/模块/用户/工作站。</li>
+      <li><b>清除</b>：前端仅提供「选择清除」入口——弹窗列出<strong>有锁定记录的表</strong>（0 条不显示），勾选后执行；每张所选表执行 <code>DELETE FROM</code>（不带条件，整表清空），<strong>不可逆</strong>，提交前需二次确认。</li>
+    </ul>
+
+    <h3>8.4 结账状态查询</h3>
+    <ul>
+      <li><code>/api/close/detail</code> 读 <code>结账进度1</code> 视图（明细），用于月结核对各模块结账进度；中国/新加坡均查连接默认库，无需库名前缀。</li>
+      <li><b>切库自动刷新</b>：在顶部切换数据库（中国/新加坡）后，当前所在面板会自动重新加载，无需手动点刷新。</li>
+      <li><b>默认按会计月筛选</b>：打开时不再展开全部，前端并行调用 <code>/api/close/current-period</code> 取得「默认会计月」并默认选中该月；下拉仍可切回「会计月(全部)」查看全量。</li>
+      <li><b>默认会计月规则（按服务器本地时间）</b>：每月 1–9 日归属<b>上月</b>，10 日及之后归属<b>当月</b>。例：9 月 1 日 → 202608，9 月 10 日 → 202609，10 月 10 日 → 202610；跨年 1 月 5 日 → 上年 12 月（202512）。</li>
+    </ul>
+
+    <h3>8.5 备份检查</h3>
+    <ul>
+      <li><code>/api/backup/list</code> 读 <code>beifen</code> 表（备份记录）。</li>
+      <li><code>/api/backup/eseg</code> 执行 <code>EXEC master..xp_dirtree 'e:/backup',3,2</code>，列出备份目录文件树。</li>
+    </ul>
+
+    <h3>8.6 U8 用户查询</h3>
+    <ul>
+      <li>联 <code>UA_User</code> 与登录日志（<code>ua_log</code> + <code>ua_aalog</code> 聚合），展示用户编码/姓名/密码启用时间/创建时间/最后登录/退出时间/错误次数/邮箱等。</li>
+      <li>过滤掉系统内置账号（<code>admin</code>、<code>SYSTEM</code>、<code>UFSOFT</code> 等）与 <code>nstate&lt;&gt;0</code> 的禁用用户。</li>
+    </ul>
+
+    <h3>8.7 服务状态巡检（重点）</h3>
+    <p>对内网 Web/接口类系统做 HTTP 探活，异常即时可见，并与「在线用户监控」面板共享 SVC 环。</p>
+    <h4>目标管理</h4>
+    <ul>
+      <li><b>添加</b>：顶部表单填名称 + 网址（自动补 <code>http://</code>）+ 超时（默认 8s）。</li>
+      <li><b>编辑</b>：点击某条「编辑」，数据填入顶部表单、按钮变「保存修改」；不想改可点「<b>取消</b>」一键退出编辑态。</li>
+      <li><b>删除</b>：二次确认后移除并落盘。</li>
+    </ul>
+    <h4>单条暂停 / 启用（落库持久化）</h4>
+    <ul>
+      <li>每条「操作」列的「暂停」按钮切换该目标 <code>enabled=false</code> 并写盘。</li>
+      <li>暂停后：自动轮询与批量探测<strong>跳过它</strong>（后端直接不发请求），列表行半透明、按钮变「启用」，SVC 环不把它计入异常。</li>
+      <li>暂停项仍可用该条「<b>检测</b>」按钮<strong>单独手动探测</strong>（这是暂停项的唯一临时查看入口）。</li>
+      <li>刷新页面 / 重启服务 / 换机器打开，暂停状态保持。</li>
+    </ul>
+    <h4>轮询控制</h4>
+    <ul>
+      <li><b>自定义间隔</b>：面板内「每 N 秒」输入框（10–3600s，localStorage 持久化），改后即时生效。</li>
+      <li><b>后台持续轮询</b>：切到其他模块时轮询<strong>不停止</strong>，切回时显示的是真实剩余倒计时。</li>
+      <li><b>顶部全局暂停</b>：停掉整轮轮询定时器（与单条暂停并存不冲突）。</li>
+      <li><b>SVC 环</b>：在线用户面板的服务巡检环，随上述服务间隔由后端并发探测刷新，不再寄生在「在线用户 60 秒刷新」上。</li>
+    </ul>
+    <h4>操作列四个按钮</h4>
+    <table>
+      <tr><th>按钮</th><th>作用</th></tr>
+      <tr><td>检测</td><td>单独探测这一条（暂停项也能用）</td></tr>
+      <tr><td>暂停 / 启用</td><td>切换该条 enabled 并落盘</td></tr>
+      <tr><td>编辑</td><td>把该条载入顶部表单进入编辑态</td></tr>
+      <tr><td>删除</td><td>移除该条（二次确认）</td></tr>
+    </table>
+    <div class="ok">布局说明：网址列限宽随列自适应（放不下才省略，悬停看全）；操作列 240px 一行排下 4 个按钮。</div>
+
+    <h3>8.8 账号台账管理（重点）</h3>
+    <p>维护两类账号的<b>本地台账</b>，数据存于 <code>account_management.json</code>，<b>不依赖 SQL Server</b>。侧边栏入口名为「账号台账管理」。支持中国 / 新加坡两套，面板内独立切换器切换，两套数据完全隔离。</p>
+    <h4>两类账号字段</h4>
+    <table>
+      <tr><th>类型</th><th>字段</th><th>说明</th></tr>
+      <tr><td>U8 账号</td><td>序号 / 服务器IP / 用户编码 / 用户全名 / 登录方式 / 使用频率 / 公用账号 / 星标 / 备注</td><td>序号为显示值（下标+1）；服务器IP 用于复制按钮；登录方式=云联/客户端；使用频率=低/中/高；公用账号=是/否；星标=★/☆</td></tr>
+      <tr><td>云联账号</td><td>序号 / 服务器IP / 用户名 / 账号 / 密码 / 使用频率 / 启用日期 / 公用账号 / 启用状态 / 星标 / 备注</td><td>密码加密落盘；启用状态=停用/启用；服务器IP 通常带端口；星标同 U8</td></tr>
+    </table>
+    <h4>序号自动编号（不断号）</h4>
+    <ul>
+      <li>序号 = 数组下标 +1，不持久化。</li>
+      <li>删除某行 → 数组移除该元素 → 重渲染 → 序号自然连续，无空洞。</li>
+      <li>编辑只改字段、不动 id、保持位置；新增追加到末尾。</li>
+    </ul>
+    <h4>云联密码</h4>
+    <ul>
+      <li>列表默认<strong>掩码</strong>显示；工具栏「显示密码」按钮<strong>全局切换</strong>明文/掩码（点一下全部明文，再点全部掩码；U8 类型下该按钮自动隐藏）。</li>
+      <li>新增时可点「生成密码」：随机 7 位 = 小写字母 3 + 数字 3 + 特殊字符 1（从 <code>* # @ ! ( $</code> 取 1 个），顺序固定。</li>
+      <li>落盘与列表/导出均经 <code>encrypt_pwd</code>/<code>decrypt_pwd</code> 加密/解密，<b>导出 Excel 的密码列为明文</b>。</li>
+    </ul>
+    <h4>星标与复制</h4>
+    <ul>
+      <li><b>星标</b>：每行首列「星标」可点击切换（★/☆），星标行高亮且排序置顶；工具栏「仅看星标」按钮只看重点账号；统计卡实时显示星标数量。星标状态随台账落盘。</li>
+      <li><b>复制</b>：操作列「复制」按钮将账号信息拼为文本写入剪贴板，格式 <code>服务器IP:&lt;IP&gt;\n用户名：&lt;姓名/用户名&gt;\n账号：&lt;编码/账号&gt;</code>（云联额外附 <code>密码：&lt;明文&gt;</code>；U8 无密码行）。IP 取当前记录「服务器IP」字段，无需手填。</li>
+    </ul>
+    <h4>U8 台账与 U8 在用用户对账</h4>
+    <ul>
+      <li>切换到 U8 类型时，工具栏出现「对账」按钮（云联隐藏）。点击调 <code>/api/accounts/reconcile</code>，以<strong>用户编码</strong>匹配本地台账与数据库 <code>UA_User</code>（<code>nstate=0</code> 在用、排除系统内置账号）。</li>
+      <li>结果展示：台账总数 / U8 在用总数 / 双向差异（「仅台账有」「仅 U8 有」明细），用于发现遗漏或离职未清账号。</li>
+    </ul>
+    <h4>筛选</h4>
+    <ul>
+      <li>U8 账号：按「用户编码」「用户全名」筛选。</li>
+      <li>云联账号：按「用户名」「账号」筛选。</li>
+      <li>客户端实时模糊匹配（大小写不敏感），两个框为 AND 关系；表格按筛选结果连续编号，统计卡显示全局总数。</li>
+    </ul>
+    <h4>导入 / 导出 Excel</h4>
+    <ul>
+      <li><b>导出</b>：后端用 openpyxl 生成 xlsx，文件名形如 <code>账号管理_U8账号_中国.xlsx</code>；表头含「星标」「服务器IP」列（U8：星标/序号/服务器IP/用户编码/用户全名/登录方式/使用频率/公用账号/备注；云联：星标/序号/服务器IP/用户名/账号/密码/使用频率/启用日期/公用账号/启用状态/备注）；云联表含密码明文列。</li>
+      <li><b>导入</b>：格式 = 导出格式（直接拿导出的 xlsx 当模板，<code>序号</code> 列自动忽略）。支持两种模式：<b>追加</b>（保留现有、只加新的）/ <b>覆盖</b>（清空当前区域该类型再写入）。</li>
+      <li>校验：U8 缺「用户编码」、云联缺「账号」的整行跳过；枚举值填错不丢数据但提示核对；云联密码填明文导入后自动加密落盘；公用账号为空自动补「否」。</li>
+    </ul>
+    <div class="note">账号台账是<strong>本地台账</strong>，与 SQL Server 的 U8 用户（8.6 节）不是一回事：前者是运维自维护的清单（含云联账号等非 U8 系统账号），后者来自数据库实时查询。</div>
+  </section>
+
+  <!-- 9 -->
+  <section id="dbtables">
+    <h2>9. 数据库表结构对照</h2>
+    <p>本工具的业务查询（除账号台账外）均针对用友 U8 的 SQL Server 数据库。U8 的数据分布在两类库中，另含现场维保人员建立的自定义视图/表。下表列出各功能模块实际访问的表/视图、所在库及关键字段，便于排错与二次开发。</p>
+
+    <h3>9.1 库的划分</h3>
+    <table>
+      <tr><th>库</th><th>说明</th><th>访问方式</th></tr>
+      <tr><td><code>UFSystem</code>（系统库）</td><td>存放账号、权限、任务会话等全局信息</td><td>由 <code>db_config.json</code> 中连接配置指向</td></tr>
+      <tr><td><code>UFDATA_XXX_YYYY</code>（账套业务库）</td><td>按"账套号_年度"命名，如 <code>UFDATA_060_2018</code>；存放该账套业务数据</td><td>单据锁定表在此库，由 <code>lockvouch_tables</code> 配置指定</td></tr>
+      <tr><td>客户自定义视图/表</td><td>结账进度、备份检查等为现场建立的视图/表</td><td>直接 <code>SELECT *</code> 读取</td></tr>
+    </table>
+
+    <h3>9.2 各模块对照表</h3>
+    <table>
+      <tr><th>功能模块</th><th>表 / 视图</th><th>所在库</th><th>用途与关键字段</th></tr>
+      <tr><td rowspan="6">在线用户监控<br>异常任务清理</td><td><code>UA_TaskLog</code></td><td>UFSystem</td><td>任务/在线会话日志。<code>TaskState</code>：0/1=正常，-1=异常；<code>dInTime</code> 注册时间；<code>cstation</code> 站点；<code>cSub_Name</code> 子系统</td></tr>
+      <tr><td><code>ua_task</code></td><td>UFSystem</td><td>任务表。<code>cTaskId,cstation,csub_id</code> 关联键；<code>cuser_id</code> 用户；<code>cAuth_Id</code> 功能</td></tr>
+      <tr><td><code>ua_auth</code></td><td>UFSystem</td><td>功能权限字典。<code>cAuth_Id</code></td></tr>
+      <tr><td><code>UA_Auth_lang</code></td><td>UFSystem</td><td>功能多语言名。<code>cAuth_Name</code> 功能名（<code>localeid='zh-CN'</code>）</td></tr>
+      <tr><td><code>ua_user</code></td><td>UFSystem</td><td>用户表。<code>cuser_id,cuser_name</code></td></tr>
+      <tr><td><code>ua_log</code> / <code>ua_aalog</code></td><td>UFSystem</td><td>登录 / Admin 登录日志。<code>cuser_id,dintime,douttime</code>（U8用户查询模块用）</td></tr>
+      <tr><td>单据锁定管理</td><td><code>UFDATA_XXX_YYYY..lockvouch</code></td><td>账套业务库</td><td>单据锁定记录。<code>AutoID</code> 主键；按配置多个账套分别 <code>COUNT</code>；清理即 <code>DELETE</code></td></tr>
+      <tr><td>结账状态查询</td><td><code>结账进度1</code></td><td>客户自定义视图</td><td>各模块结账进度明细；<code>SELECT *</code> 直接读取，前端按会计月默认筛选</td></tr>
+      <tr><td>备份检查</td><td><code>beifen</code></td><td>客户自定义表/视图</td><td>备份记录清单；另用 <code>master..xp_dirtree 'e:/backup',3,2</code> 读磁盘目录</td></tr>
+      <tr><td>U8用户查询</td><td><code>UA_User</code> + <code>ua_log</code>/<code>ua_aalog</code></td><td>UFSystem</td><td>账号列表与最近登录时间（表同上方行）</td></tr>
+      <tr><td>服务状态巡检</td><td colspan="3" style="text-align:center">不涉及数据库；监控目标存于 <code>monitor_targets.json</code>，探测走 HTTP</td></tr>
+      <tr><td>账号台账管理</td><td colspan="3" style="text-align:center">不涉及数据库；数据存于 <code>account_management.json</code>（本地 JSON，云联密码加密落盘）</td></tr>
+    </table>
+
+    <div class="note">说明：<code>lockvouch</code> 表的账套清单来自 <code>db_config.json</code> 各连接的 <code>lockvouch_tables</code> 字段（逗号分隔）；<b>未配置则不查询该连接的单据锁定</b>（已取消写死的内置默认账套列表）。增删账套锁定监控即改此字段。</div>
+  </section>
+
+  <!-- 10 -->
+  <section id="api">
+    <h2>10. API 接口清单</h2>
+    <p>除 <code>/</code> 外，所有 <code>/api/*</code> 均需鉴权（请求头 <code>Authorization: &lt;token&gt;</code>），除特别标注。</p>
+    <table>
+      <tr><th>路由</th><th>方法</th><th>鉴权</th><th>请求参数</th><th>返回 / 说明</th></tr>
+      <tr><td><code>/api/login</code></td><td><span class="tag post">POST</span></td><td><span class="tag open">公开</span></td><td><code>username,password</code></td><td>返回 <code>token,username</code>；无 <code>.auth</code> 或哈希为空时拒绝登录（<code>401</code>），不自动建号</td></tr>
+      <tr><td><code>/api/change-password</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>new_password</code>(≥4)</td><td><code>{success:true}</code></td></tr>
+      <tr><td><code>/api/config/list</code></td><td><span class="tag get">GET</span></td><td><span class="tag auth">需</span></td><td>—</td><td>数据库配置数组，密码脱敏为 <code>******</code></td></tr>
+      <tr><td><code>/api/config/save</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>id,name,server,database,username,password?</code></td><td>保存/更新配置；留空密码则沿用旧密</td></tr>
+      <tr><td><code>/api/config/delete</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>id</code></td><td>删除配置</td></tr>
+      <tr><td><code>/api/config/test</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>id</code> 或 <code>server,database,username,password</code></td><td>按 id 复用 <code>get_db</code> 测连，或直连测连</td></tr>
+      <tr><td><code>/api/online-users</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td><code>{users,abnormal_cnt,lockvouch_cnt}</code></td></tr>
+      <tr><td><code>/api/abnormal/list</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td>异常任务列表（<code>TaskState='-1'</code>）</td></tr>
+      <tr><td><code>/api/abnormal/clear</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td>清除异常任务（不可逆）</td></tr>
+      <tr><td><code>/api/lockvouch/list</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td><code>{rows,tables,table_counts}</code> 各账套锁定记录；<code>table_counts</code> 为各表锁定行数（键为表名）</td></tr>
+      <tr><td><code>/api/lockvouch/clear</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code>，可选 <code>tables</code>（表名数组）</td><td>DELETE 各 lockvouch 表（不可逆）；不传 <code>tables</code> 则清全部配置表，传则只清所选（须为配置白名单内表，否则 400）。前端仅提供「选择清除」入口：弹窗列出有锁定记录的表（0 条不显示），勾选后清除，默认仅清有数据的表</td></tr>
+      <tr><td><code>/api/close/detail</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td><code>结账进度1</code> 表（中国/新加坡均查连接默认库）</td></tr>
+      <tr><td><code>/api/close/current-period</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td>—</td><td>返回默认会计月 <code>{period:'YYYYMM'}</code>（按服务器本地时间计算）</td></tr>
+      <tr><td><code>/api/backup/list</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td><code>beifen</code> 表</td></tr>
+      <tr><td><code>/api/backup/eseg</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td><code>xp_dirtree 'e:/backup'</code> 目录树</td></tr>
+      <tr><td><code>/api/users/list</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>config_id</code></td><td>U8 用户 + 登录日志聚合</td></tr>
+      <tr><td><code>/api/monitor/list</code></td><td><span class="tag get">GET</span></td><td><span class="tag auth">需</span></td><td>—</td><td>巡检目标数组，补 <code>enabled</code> 默认 true</td></tr>
+      <tr><td><code>/api/monitor/save</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>id?,name,url,timeout?</code></td><td>新增/更新目标；url 自动补 <code>http://</code></td></tr>
+      <tr><td><code>/api/monitor/delete</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>id</code></td><td>删除目标</td></tr>
+      <tr><td><code>/api/monitor/toggle</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>id</code></td><td>切换 <code>enabled</code> 并落盘，返回新 <code>enabled</code></td></tr>
+      <tr><td><code>/api/monitor/check</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>url,timeout?</code></td><td>单条探测 <code>{ok,status,time_ms,error}</code></td></tr>
+      <tr><td><code>/api/monitor/status</code></td><td><span class="tag get">GET</span></td><td><span class="tag auth">需</span></td><td>—</td><td>批量并发探测；暂停项返回 <code>paused:true,ok:true</code></td></tr>
+      <tr><td><code>/api/accounts/list</code></td><td><span class="tag get">GET</span></td><td><span class="tag auth">需</span></td><td><code>type(u8/cloud),region(cn/sg)</code></td><td>返回该区域该类型账号数组；云联密码 <code>decrypt_pwd</code> 还原为明文</td></tr>
+      <tr><td><code>/api/accounts/save</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>type,region,record</code></td><td>按 <code>record.id</code> upsert；云联密码加密落盘；公用账号空补"否"</td></tr>
+      <tr><td><code>/api/accounts/delete</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>type,region,id</code></td><td>删除该记录</td></tr>
+      <tr><td><code>/api/accounts/star</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>type,region,id</code></td><td>切换该记录星标 <code>starred</code> 并返回新状态</td></tr>
+      <tr><td><code>/api/accounts/reconcile</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>region</code></td><td>U8 台账 vs U8 在用用户对账（按用户编码），返回 matched/only_ledger/only_u8 统计与明细</td></tr>
+      <tr><td><code>/api/accounts/export</code></td><td><span class="tag get">GET</span></td><td><span class="tag auth">需</span></td><td><code>type,region</code></td><td>返回 xlsx（blob）；云联表含密码明文列</td></tr>
+      <tr><td><code>/api/accounts/import</code></td><td><span class="tag post">POST</span></td><td><span class="tag auth">需</span></td><td><code>type,region,mode(append/overwrite),file</code></td><td>multipart 上传；按导出表头解析；云联密码加密落盘</td></tr>
+      <tr><td><code>/</code></td><td><span class="tag get">GET</span></td><td><span class="tag open">公开</span></td><td>—</td><td><code>send_file</code> 返回 <code>erp_monitor.html</code></td></tr>
+    </table>
+    <h4>探测返回字段（check_url）</h4>
+    <pre><code>{
+  "ok": true,            // 2xx/3xx 为 true
+  "status": 200,         // HTTP 状态码；异常为 0
+  "time_ms": 35,         // 耗时毫秒
+  "error": ""            // 失败原因；暂停项占位为空
+}</code></pre>
+    <div class="note">所有业务查询 SQL 为<strong>服务端固定字符串</strong>（账套/用户输入仅作为 <code>config_id</code> 选择配置，不直接拼入 SQL），不存在 SQL 注入面。清除类操作使用固定 <code>DELETE FROM</code>（表名来自配置白名单，非用户输入）。账号台账接口读写本地 JSON，不连接数据库。</div>
+  </section>
+
+  <!-- 11 -->
+  <section id="security">
+    <h2>11. 安全机制与已知弱点</h2>
+    <h3>已具备的安全设计</h3>
+    <ul>
+      <li><b>凭据不出库</b>：<code>db_config.json</code>/<code>.auth</code>/<code>monitor_targets.json</code>/<code>account_management.json</code> 被 gitignore 排除。</li>
+      <li><b>密码非明文</b>：数据库密码 XOR+base64 加密；登录密码 sha256 存储；云联账号密码同样 XOR+base64 加密落盘。</li>
+      <li><b>前端无数据库凭据</b>：浏览器只持登录 token，代理代持真实账号。</li>
+      <li><b>SQL 固定</b>：业务 SQL 不拼接用户输入，无注入风险。</li>
+      <li><b>服务探测跳过自签证书</b>：<code>ssl.CERT_NONE</code>，适配内网自签 HTTPS。</li>
+      <li><b>不设内置弱口令</b>：已移除"首次启动自动建 admin/admin123"逻辑；<code>.auth</code> 缺失或哈希为空时登录直接拒绝（<code>401</code>），启动日志<strong>不打印数据库密码</strong>。</li>
+      <li><b>连接与事务受控</b>：数据库连接统一由 <code>db_cursor</code> 上下文管理器关闭（防连接泄漏）；清除/对账类写操作在事务中执行（<code>autocommit=False</code> + 提交/回滚），异常自动回滚。</li>
+    </ul>
+    <h3>已知弱点（内网可接受，外网不可用）</h3>
+    <table>
+      <tr><th>弱点</th><th>说明</th><th>风险</th></tr>
+      <tr><td>数据库密码弱加密</td><td>XOR+base64，密钥硬编码</td><td>能读 <code>db_config.json</code> 者可还原密码；仅防明文落盘</td></tr>
+      <tr><td>账号台账密码弱加密</td><td>云联密码用同一 XOR+base64，密钥硬编码</td><td>能读 <code>account_management.json</code> 者可还原云联密码；但导出文件本身已是明文，需自行保管</td></tr>
+      <tr><td>登录 token 无过期</td><td>静态 <code>sha256(用户名:哈希)</code>，无过期、不可撤销、可重放</td><td>抓包/日志泄露 token 可长期冒用；内网受控环境风险较低，外网禁用</td></tr>
+      <tr><td>无访问频率限制</td><td>未做 rate limit / 锁定</td><td>可被暴力尝试（但密码错误无锁定提示细节）</td></tr>
+      <tr><td>HTTP 明文</td><td>5805 为 HTTP，无 TLS</td><td>内网可接受；公网必须前置 HTTPS 反向代理</td></tr>
+    </table>
+    <div class="danger"><b>部署红线</b>：本工具仅限<strong>内网受控环境</strong>使用。切勿直接暴露于公网；如需远程访问，请放在 VPN 或带认证的 HTTPS 反向代理之后。账号台账导出的 Excel 含云联明文密码，文件落地后请妥善保管，勿随意外发。</div>
+  </section>
+
+  <!-- 12 -->
+  <section id="faq">
+    <h2>12. 故障排查与 FAQ</h2>
+
+    <h4>Q：启动报端口被占用</h4>
+    <p>旧进程仍占 5805。用 <code>start.bat</code> 会自动杀旧进程；手动则 <code>netstat -ano | findstr :5805</code> 找到 PID，<code>taskkill /F /PID &lt;pid&gt;</code> 后重启。</p>
+
+    <h4>Q：双击 start.bat 一闪就没了</h4>
+    <p>多半是选中了<b>未安装 Flask 的 Python</b>（旧版 start.bat 用 <code>where python</code>，可能解析到托管 Python 3.13.12）。新版 start.bat 已改为"候选 Python 循环、对每个测 <code>import flask</code>、选第一个可用的"，并改为纯 ASCII 启动脚本防编码一闪。若仍一闪，在脚本末尾的 <code>pause</code> 前查看报错。</p>
+
+    <h4>Q：进页面报"加载失败: Unexpected token '&lt;'"（JSON 解析报错）</h4>
+    <p>前端某次 <code>fetch</code> 拿到了 HTML（通常是 404 页），多半是<b>后端改了代码但没重启</b>——旧进程里没有对应路由。改完 <code>proxy_server.py</code> 后必须重启服务，否则新接口返回 404 HTML，前端 <code>JSON.parse</code> 崩溃。前端已对"非 JSON 响应"做容错提示，不再整页崩溃。</p>
+
+    <h4>Q：报 <code>ModuleNotFoundError: pyodbc</code></h4>
+    <p>运行 <code>python -m pip install pyodbc</code>。start.bat 通常会自动安装；若公司源不通需手动指定源。</p>
+
+    <h4>Q：跨机访问时服务器日志显示 <code>127.0.0.1</code></h4>
+    <p>说明承载浏览器的进程就在服务器本机（常见于远程桌面会话里的浏览器）。真正的其他物理电脑直连 <code>服务器IP:5805</code> 会显示其真实局域网 IP。这与服务巡检探测 8901 是两回事。</p>
+
+    <h4>Q：服务巡检为什么每 60 秒访问某个网址（如 8901）？</h4>
+    <p>早期 SVC 环寄生在「在线用户 60 秒刷新」上。已修复：现在 SVC 环由「服务状态巡检」设定的间隔驱动（<code>getSvcInterval()</code>），不再写死 60 秒。</p>
+
+    <h4>Q：点「暂停」后这条还参与检查吗？</h4>
+    <p>不参与自动/批量检查（后端直接跳过、不发请求）；但该条「检测」按钮仍可单独手动探。恢复点「启用」即可。</p>
+
+    <h4>Q：点了「编辑」又不想改了怎么办？</h4>
+    <p>点编辑态出现的「取消」按钮一键退出；或刷新页面。</p>
+
+    <h4>Q：账号台账导入用什么样的模板？</h4>
+    <p>直接用「导出 Excel」生成的文件当模板即可。表头：U8 = 星标/序号/服务器IP/用户编码/用户全名/登录方式/使用频率/公用账号/备注；云联 = 星标/序号/服务器IP/用户名/账号/密码/使用频率/启用日期/公用账号/启用状态/备注。<code>序号</code> 列自动忽略；列名须与导出完全一致；U8 缺用户编码、云联缺账号的整行跳过；枚举填错保留原值并提示核对；「星标」列填「是」即标记。</p>
+
+    <h4>Q：登录后页面空白 / 接口 401</h4>
+    <p>多为 token 丢失或跨域头缺失。刷新页面重新登录；确认请求头带 <code>Authorization</code>。若改过密码，旧 token 仍有效，可重新登录获取新 token。</p>
+  </section>
+
+  <!-- 13 -->
+  <section id="limits">
+    <h2>13. 已知限制与优化方向</h2>
+    <p>以下为已识别、<strong>尚未实施</strong>的优化候选，供后续迭代参考：</p>
+    <table>
+      <tr><th>方向</th><th>现状</th><th>建议</th></tr>
+      <tr><td>鉴权安全</td><td>未实施</td><td>随机 session token + 过期 + 登出失效；密码存储加强（如加盐 bcrypt）</td></tr>
+      <tr><td>性能</td><td>每次请求重读配置、新建连接</td><td>配置缓存 + 连接池/复用，降低延迟与连接开销</td></tr>
+      <tr><td>配置外置</td><td><span class="tag" style="background:#2e7d32;color:#fff">已实施</span> 原硬编码 IP 与账套表名已移除</td><td>完全使用 <code>db_config.json</code> 的 <code>lockvouch_tables</code> 字段，未配置则不查询</td></tr>
+      <tr><td>代码结构</td><td>各 API 重复 try/except 与连接管理</td><td>抽公共装饰器/上下文管理器统一处理</td></tr>
+      <tr><td>服务巡检告警</td><td>异常仅页面标红</td><td>异常时主动推送（企业微信/邮件），而非仅页面提示</td></tr>
+      <tr><td>间隔默认值</td><td>代码默认 10s，界面标称 60s</td><td>对齐为 60s，消除新浏览器节奏困惑</td></tr>
+      <tr><td>账号台账增强</td><td>无批量编辑、无字段级校验 UI</td><td>可加"下载空白模板"、行内编辑、字段格式强校验</td></tr>
+    </table>
+  </section>
+
+  <!-- 14 -->
+  <section id="maint">
+    <h2>14. 维护与版本</h2>
+    <h3>版本与关键节点</h3>
+    <p>项目使用 git 管理，敏感文件不入库。近期关键提交（节选）：</p>
+    <pre><code>a17a6a4 fix: 服务状态巡检网址列改用fixed布局随列宽自适应
+05e3dba feat: 服务状态巡检编辑态新增「取消」按钮
+896d02e style: 操作列一行放下4按钮，网址列限宽省略
+3da3356 feat: 监控目标单条暂停/启用(落库持久化)
+d1312f5 fix: SVC环轮询改由服务间隔定时器驱动
+3fe25a0 docs: 新增项目使用说明书 erp_manual.html
+---- 2026-08-13 增补：账号台账管理模块 ----
+feat: 账号台账管理（U8/云联，中国/新加坡切换，统计，密码生成，Excel导入导出）
+feat: 云联新增「启用状态」字段；密码改为全局显示/隐藏按钮
+feat: U8/云联按字段筛选；侧边栏入口更名「账号台账管理」
+fix : 公用账号为空自动补「否」（save/import 默认值）
+---- 2026-08-31 发布 v1.0.0 ----
+feat: 结账状态查询移除「当月结账状态」子模块，「模块详情」中国/新加坡统一查默认库[结账进度1]视图（去掉误加的 system 库前缀）
+feat: 切换数据库后自动刷新当前所在面板（无需手动点刷新）
+feat: U8账号列表「操作」列增加复制按钮（格式与云联一致，无密码行）
+style: 操作列与云联对齐（U8 操作列宽 120→160px）
+fix : 编辑表单启用日期回填修正（去 "00:00:00"）+ 空启用状态批量补「启用」
+fix : 编辑密码改为不回显、留空则不修改（后端合并更新，防误清空）
+---- 2026-09-01 安全加固（P0）----
+sec : 堵暴露面——服务默认绑定 0.0.0.0（依需可被局域网访问）；移除首次自动建 admin/admin123 逻辑，无 .auth 直接拒绝登录
+sec : 连接泄漏——新增 db_cursor 上下文管理器统一关闭连接；各业务 API 改用之
+sec : 事务——get_db 改 autocommit=False；清除/对账类写操作纳入事务（提交/回滚），异常自动回滚
+sec : 启动日志不再打印数据库密码
+---- 2026-09-01 结账状态默认会计月筛选 ----
+feat: 结账状态查询默认按会计月(YYYYMM)筛选，新增 /api/close/current-period 返回服务器本地时间算出的默认会计月
+fix : 默认会计月规则改为「每月 1–9 日→上月，10 日及之后→当月」（原 28日~次月9日→次月 规则撤销）；9 月 1 日→202608
+---- 2026-09-01 文档同步 ----
+docs: 更新 erp_project_doc.html 与代码对齐——移除"自动建 admin"说法、删除已废弃 /api/close/status、补全 /api/accounts/star 与 /api/accounts/reconcile、账号字段新增 服务器IP/星标、补充星标/复制/对账说明与安全 P0 加固记录</code></pre>
+    <h3>更新部署</h3>
+    <ol>
+      <li>拉取最新代码（<code>proxy_server.py</code> / <code>erp_monitor.html</code> / <code>start.bat</code>）。</li>
+      <li>保留本机已有的 <code>db_config.json</code> / <code>.auth</code> / <code>monitor_targets.json</code> / <code>account_management.json</code>（不随代码覆盖）。</li>
+      <li>重启服务（<code>start.bat</code> 或手动），<b>后端改动（含账号台账接口）需重启才能生效</b>；前端为静态托管，刷新即生效。</li>
+    </ol>
+    <h3>登录账号</h3>
+    <ul>
+      <li>本工具<strong>不会</strong>自动创建默认账号。必须由运维参照 <code>.auth.example</code> 手工创建 <code>.auth</code>（用户名 + sha256 密码）后才能登录；缺失则登录被拒（<code>401</code>）。</li>
+      <li>密码建议强且定期通过「修改密码」更换。</li>
+    </ul>
+    <div class="note">本文档与 <code>erp_manual.html</code>（旧版精简使用说明书）并存：本文件偏综合（架构/API/部署/安全/维护），旧文件偏日常操作速查。两者内容如有出入，以本文件与最新代码为准。</div>
+  </section>
+
+  </main>
+
+  <footer>
+    ERP运维管理台 · 项目文档（综合版）· 更新于 2026-09-01（v1.0.0）<br>
+    仅限内网受控环境使用
+  </footer>
+  </div><!-- /.content -->
+</div><!-- /.layout -->
+
+<script>
+// 左侧目录：滚动高亮当前章节
+(function(){
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  var map = {};
+  links.forEach(function(a){
+    var id = a.getAttribute('href').slice(1);
+    var s = document.getElementById(id);
+    if (s) map[id] = a;
+  });
+  if (!('IntersectionObserver' in window)) return;
+  var obs = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting){
+        links.forEach(function(l){ l.classList.remove('active'); });
+        var a = map[e.target.id];
+        if (a) a.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-12% 0px -80% 0px', threshold: 0 });
+  Object.keys(map).forEach(function(id){ obs.observe(document.getElementById(id)); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+[
+  {
+    "id": "cfg_example_cn",
+    "name": "中国",
+    "server": "10.61.210.27",
+    "database": "UFSYSTEM",
+    "username": "sa",
+    "password": "YOUR_PASSWORD_HERE"
+  },
+  {
+    "id": "cfg_example_sg",
+    "name": "新加坡",
+    "server": "10.59.210.21",
+    "database": "ufsystem",
+    "username": "sa",
+    "password": "YOUR_PASSWORD_HERE"
+  }
+]
