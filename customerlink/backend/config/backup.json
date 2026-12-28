@@ -1,0 +1,9 @@
+{
+  "enabled": true,
+  "frequency": "daily",
+  "time": "00:14",
+  "retentionDays": 6,
+  "updatedAt": "2026-06-29T10:50:15.614Z",
+  "backupDir": "E:\\Desktop\\customerlink\\backend\\backups",
+  "lastBackupAt": "2026-07-02T16:14:39.741Z"
+}

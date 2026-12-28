@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkChat 客服系统 — 部署手册</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1a1a2e; background: #f8f9fc; line-height: 1.7; -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c0c4d0; border-radius: 3px; }
+
+.wrapper { display: flex; min-height: 100vh; }
+
+.toc {
+  position: fixed; top: 0; left: 0; width: 240px; height: 100vh;
+  background: #1a1a2e; color: #c8c8dd; overflow-y: auto; z-index: 100;
+  padding: 32px 0 32px 20px; flex-shrink: 0;
+}
+.toc-header { margin-bottom: 24px; padding-right: 20px; }
+.toc-header h1 { font-size: 16px; font-weight: 600; color: #fff; letter-spacing: 0.5px; }
+.toc-header .sub { font-size: 11px; color: #8888aa; margin-top: 4px; }
+.toc nav a {
+  display: block; padding: 6px 12px 6px 0; font-size: 13px; color: #8888aa;
+  text-decoration: none; border-radius: 6px 0 0 6px; transition: all 0.2s;
+  border-left: 3px solid transparent; line-height: 1.4;
+}
+.toc a:hover { color: #fff; background: rgba(255,255,255,0.04); }
+.toc a.active { color: #07c160; border-left-color: #07c160; background: rgba(7,193,96,0.08); }
+.toc a.l2 { padding-left: 18px; font-size: 12px; }
+.toc-toggle {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+  width: 40px; height: 40px; border-radius: 10px; background: #1a1a2e; color: #fff;
+  border: none; font-size: 20px; cursor: pointer;
+}
+
+.content { margin-left: 240px; flex: 1; padding: 40px 48px 80px; max-width: 900px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.section { animation: fadeUp 0.5s ease both; margin-bottom: 32px; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.04); transition: box-shadow 0.3s, transform 0.3s; }
+.section:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06); box-shadow: 0 8px 32px rgba(0,0,0,0.03); transform: translateY(-1px); }
+
+.section-title {
+  font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 2px solid #07c160; display: flex; align-items: center; gap: 10px;
+}
+.section-title .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px; background: #07c160; color: #fff; font-size: 12px; font-weight: 600;
+}
+h3 { font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 18px 0 8px; }
+h4 { font-size: 14px; font-weight: 600; color: #2d2d4e; margin: 14px 0 6px; }
+p { font-size: 14px; color: #444; margin-bottom: 10px; line-height: 1.8; }
+ul, ol { font-size: 14px; color: #444; padding-left: 20px; margin-bottom: 10px; }
+li { margin-bottom: 5px; }
+strong { color: #1a1a2e; }
+code { font-family: "SF Mono", "Consolas", "Courier New", monospace; font-size: 13px; background: #f0f2f5; padding: 2px 6px; border-radius: 4px; }
+pre { background: #1a1a2e; color: #e0e0e0; border-radius: 10px; padding: 16px 20px; overflow-x: auto; font-size: 13px; line-height: 1.6; margin: 12px 0; }
+pre code { background: none; padding: 0; color: inherit; font-size: 13px; }
+
+.hint {
+  background: #e6f1fb; border-left: 4px solid #185fa5; border-radius: 8px;
+  padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #2d2d4e;
+}
+.hint.warn { background: #fef0f0; border-left-color: #e74c3c; }
+.hint.success { background: #e8f8ef; border-left-color: #07c160; }
+.hint strong { font-size: 13px; }
+
+.step { display: flex; gap: 12px; margin: 10px 0; align-items: flex-start; }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; background: #07c160; color: #fff;
+  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.step-body { flex: 1; }
+.step-body p { margin-bottom: 4px; }
+
+.table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 8px; border: 1px solid #eee; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { background: #f8f9fc; padding: 9px 12px; text-align: left; font-weight: 600; color: #1a1a2e; border-bottom: 2px solid #e0e0e0; white-space: nowrap; }
+tbody td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; color: #444; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f8f9fc; }
+
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 5px; font-weight: 500; white-space: nowrap; }
+.tag-green { background: #e8f8ef; color: #07c160; }
+.tag-red { background: #fef0f0; color: #e74c3c; }
+.tag-blue { background: #e6f1fb; color: #185fa5; }
+.tag-orange { background: #faeeda; color: #ba7517; }
+
+@media (max-width: 800px) {
+  .toc { transform: translateX(-100%); }
+  .toc.open { transform: translateX(0); }
+  .toc-toggle { display: flex; }
+  .content { margin-left: 0; padding: 56px 16px 40px; }
+}
+@media (max-width: 500px) {
+  .section { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+
+<button class="toc-toggle" id="tocToggle" onclick="document.getElementById('toc').classList.toggle('open')">☰</button>
+
+<aside class="toc" id="toc">
+  <div class="toc-header">
+    <h1>LinkChat</h1>
+    <div class="sub">部署手册 v1.0.6</div>
+  </div>
+  <nav id="tocNav">
+    <a href="#env" class="active">1 环境要求</a>
+    <a href="#prepare" class="l2">2 安装依赖</a>
+    <a href="#prepare-node" class="l2" style="padding-left:30px">2.1 Node.js</a>
+    <a href="#prepare-pg" class="l2" style="padding-left:30px">2.2 PostgreSQL</a>
+    <a href="#prepare-nginx" class="l2" style="padding-left:30px">2.3 Nginx 反代</a>
+    <a href="#prepare-pm2" class="l2" style="padding-left:30px">2.4 pm2 进程守护</a>
+    <a href="#deploy" class="l2">3 部署步骤</a>
+    <a href="#deploy-code" class="l2" style="padding-left:30px">3.1 拉取代码</a>
+    <a href="#deploy-db" class="l2" style="padding-left:30px">3.2 初始化数据库</a>
+    <a href="#deploy-config" class="l2" style="padding-left:30px">3.3 修改配置</a>
+    <a href="#deploy-build" class="l2" style="padding-left:30px">3.4 构建前端</a>
+    <a href="#deploy-start" class="l2" style="padding-left:30px">3.5 启动服务</a>
+    <a href="#verify" class="l2">4 验证清单</a>
+    <a href="#maintain" class="l2">5 运维建议</a>
+    <a href="#faq" class="l2">6 常见问题</a>
+  </nav>
+</aside>
+
+<main class="content">
+
+<!-- ===== 1 环境要求 ===== -->
+<section class="section" id="env">
+  <h2 class="section-title"><span class="num">1</span> 环境要求</h2>
+
+  <table>
+    <thead><tr><th>项目</th><th>最低要求</th><th>推荐</th></tr></thead>
+    <tbody>
+      <tr><td>操作系统</td><td>Ubuntu 20.04 / CentOS 7</td><td>Ubuntu 22.04 LTS</td></tr>
+      <tr><td>CPU</td><td>2 核</td><td>4 核</td></tr>
+      <tr><td>内存</td><td>4 GB</td><td>8 GB</td></tr>
+      <tr><td>磁盘</td><td>20 GB</td><td>50 GB（含日志和备份）</td></tr>
+      <tr><td>Node.js</td><td>20.x</td><td>22.x LTS</td></tr>
+      <tr><td>PostgreSQL</td><td>14.x</td><td>15+</td></tr>
+      <tr><td>Nginx</td><td>1.20</td><td>最新稳定版</td></tr>
+    </tbody>
+  </table>
+
+  <div class="hint warn">
+    <strong>端口要求</strong><br>
+    确保以下端口未被占用或已加入防火墙白名单：
+    <code>3000</code>（应用服务）、<code>5432</code>（数据库，可不开公网）、<code>80/443</code>（Nginx 反代）
+  </div>
+</section>
+
+<!-- ===== 2 安装依赖 ===== -->
+<section class="section" id="prepare">
+  <h2 class="section-title"><span class="num">2</span> 安装依赖</h2>
+
+  <h3 id="prepare-node">2.1 Node.js</h3>
+  <p>推荐使用 nvm 安装，便于切换版本。</p>
+  <pre><code># 安装 nvm
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.1/install.sh | bash
+source ~/.bashrc
+
+# 安装 Node.js 22.x
+nvm install 22
+nvm alias default 22
+node -v   # 确认版本 ≥ 22.x</code></pre>
+
+  <h3 id="prepare-pg">2.2 PostgreSQL</h3>
+  <pre><code># Ubuntu
+sudo apt install postgresql postgresql-client -y
+
+# CentOS / Rocky
+sudo dnf install postgresql-server postgresql-contrib -y
+sudo postgresql-setup --initdb
+
+# 启动数据库
+sudo systemctl enable postgresql
+sudo systemctl start postgresql
+
+# 设置 postgres 用户密码
+sudo -u postgres psql -c "ALTER USER postgres PASSWORD 'your_strong_password';"</code></pre>
+
+  <div class="hint success">
+    如果用 Docker 部署 PostgreSQL，可以跳过此步骤，直接启动容器。详见 <strong>3.2 初始化数据库</strong>。
+  </div>
+
+  <h3 id="prepare-nginx">2.3 Nginx 反代</h3>
+  <pre><code># Ubuntu
+sudo apt install nginx -y
+
+# CentOS / Rocky
+sudo dnf install nginx -y
+
+sudo systemctl enable nginx
+sudo systemctl start nginx</code></pre>
+
+  <p>Nginx 配置文件位置 (<code>/etc/nginx/sites-available/linkchat</code>)：</p>
+  <pre><code>server {
+    listen 80;
+    server_name your-domain.com;  # 改为实际域名或 IP
+
+    client_max_body_size 20m;     # 图片上传限制
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection "upgrade";
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 86400s;   # WebSocket 长连接
+        proxy_send_timeout 86400s;
+    }
+}</code></pre>
+
+  <pre><code># 启用站点
+sudo ln -s /etc/nginx/sites-available/linkchat /etc/nginx/sites-enabled/
+sudo nginx -t
+sudo systemctl reload nginx</code></pre>
+
+  <div class="hint warn">
+    <strong>HTTPS 强烈建议</strong>：使用 Certbot 自动申请 Let's Encrypt 证书。<br>
+    <code>sudo apt install certbot python3-certbot-nginx -y && sudo certbot --nginx -d your-domain.com</code>
+  </div>
+
+  <h3 id="prepare-pm2">2.4 pm2 进程守护</h3>
+  <pre><code>npm install -g pm2
+
+# 启动应用（后续配置后执行）
+pm2 start backend/src/index.js --name linkchat
+pm2 save
+pm2 startup  # 设置开机自启</code></pre>
+</section>
+
+<!-- ===== 3 部署步骤 ===== -->
+<section class="section" id="deploy">
+  <h2 class="section-title"><span class="num">3</span> 部署步骤</h2>
+
+  <h3 id="deploy-code">3.1 拉取代码</h3>
+  <pre><code># 方式一：git clone
+git clone &lt;仓库地址&gt; /data/linkchat
+cd /data/linkchat
+
+# 方式二：直接上传压缩包（内网无 git 时）
+# 将本地项目打包上传后解压
+
+# 安装依赖
+cd backend
+npm install
+
+cd ../frontend
+npm install</code></pre>
+
+  <div class="hint">项目根目录建议放在 <code>/data/linkchat</code> 或 <code>/opt/linkchat</code>，不要放在用户家目录下。</div>
+
+  <h3 id="deploy-db">3.2 初始化数据库</h3>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body"><p>创建数据库和用户。</p></div>
+  </div>
+  <pre><code>sudo -u postgres psql
+
+CREATE DATABASE customerlink;
+\c customerlink;
+
+-- 执行迁移脚本创建所有表
+\i /data/linkchat/backend/migrations/001_init.sql
+\i /data/linkchat/backend/migrations/002_skill_groups.sql</code></pre>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body"><p>验证表是否创建成功。</p></div>
+  </div>
+  <pre><code>\dt
+# 应看到以下表：
+# agents, visitors, sessions, messages, auto_replies, quick_replies,
+# quick_reply_groups, skill_groups, agent_skills, statistics</code></pre>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body"><p>创建默认管理员账号。</p></div>
+  </div>
+  <pre><code>-- 密码为 admin123（生产环境务必修改！）
+INSERT INTO agents (name, username, password, role)
+VALUES ('管理员', 'admin', '$2a$10$3Uz3EOb4ZejrPqQXs0bhUumjSF.6JuN/6y.pcVTJiL85QHAbv4s7O', 'admin');
+INSERT INTO agents (name, username, password, role)
+VALUES ('客服小李', 'li', '$2a$10$ZeGseUjhKFU5F0mSZ5D7O.9xT5CbtE4rBP.kNi80OaUm4CqWxkjyq', 'agent');</code></pre>
+
+  <div class="hint">
+    <strong>迁移文件位置</strong>：<code>backend/migrations/</code> 目录。如果该目录不存在，需手动创建表结构，可参考数据字典文档。
+  </div>
+
+  <h3 id="deploy-config">3.3 修改配置</h3>
+  <p>编辑 <code>backend/src/config.js</code>，至少修改以下几项：</p>
+
+  <pre><code>module.exports = {
+  PORT: 3000,
+
+  DB: {
+    host: 'localhost',
+    port: 5432,
+    database: 'customerlink',
+    user: 'postgres',
+    password: '你的强密码',           // ← 必须改
+    pg_dump_path: '/usr/bin/pg_dump'  // Linux 默认路径，Windows 需调整
+  },
+
+  JWT_SECRET: '随机生成的密钥字符串',   // ← 必须改！不能用默认值
+
+  VISITOR_URL: 'https://你的域名.com/visitor',  // ← 改为实际地址
+}</code></pre>
+
+  <div class="hint warn">
+    <strong>生产安全</strong>：建议通过环境变量注入敏感信息，不要在代码中硬编码密码。<br>
+    启动时设置：<code>DB_PASSWORD=xxx JWT_SECRET=yyy node src/index.js</code>
+  </div>
+
+  <h3 id="deploy-build">3.4 构建前端</h3>
+  <pre><code>cd /data/linkchat/frontend
+npx vite build
+
+# 构建产物在 frontend/dist/ 目录
+# 由后端 serve 静态文件，无需额外配置</code></pre>
+
+  <h3 id="deploy-start">3.5 启动服务</h3>
+  <pre><code># 测试启动（前台）
+cd /data/linkchat/backend
+node src/index.js
+
+# 确认无报错后，pm2 守护
+pm2 start /data/linkchat/backend/src/index.js --name linkchat
+pm2 save
+pm2 startup  # 按提示执行开机自启命令
+
+# 查看状态
+pm2 list
+pm2 logs linkchat</code></pre>
+
+  <div class="hint success">
+    启动后日志中会输出访问地址：<br>
+    <code>服务地址: http://localhost:3000</code><br>
+    <code>客服工作台: http://localhost:3000/agent</code><br>
+    <code>访客页面: http://localhost:3000/visitor</code><br>
+    <code>管理后台: http://localhost:3000/admin</code>
+  </div>
+</section>
+
+<!-- ===== 4 验证清单 ===== -->
+<section class="section" id="verify">
+  <h2 class="section-title"><span class="num">4</span> 验证清单</h2>
+
+  <table>
+    <thead><tr><th>#</th><th>验证项</th><th>预期结果</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>访客页面可打开</td><td>访问 <code>/visitor?skill=order</code> 显示开始页</td></tr>
+      <tr><td>2</td><td>访客可发送消息</td><td>输入昵称后可以发送文字/图片</td></tr>
+      <tr><td>3</td><td>客服可登录</td><td><code>/agent</code> 登录页正常，使用管理员分配的账号可登录</td></tr>
+      <tr><td>4</td><td>客服可接收消息</td><td>访客发消息后，客服左侧出现会话条目</td></tr>
+      <tr><td>5</td><td>客服可回复</td><td>点击会话后输入框可以打字并发送</td></tr>
+      <tr><td>6</td><td>管理后台可用</td><td>admin 登录后可看到客服管理、快捷回复、自动回复等 Tab</td></tr>
+      <tr><td>7</td><td>WebSocket 正常</td><td>访客和客服的消息实时收发无延迟</td></tr>
+      <tr><td>8</td><td>数据看板有数据</td><td>结束会话后数据看板显示对应统计数据</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 5 运维建议 ===== -->
+<section class="section" id="maintain">
+  <h2 class="section-title"><span class="num">5</span> 运维建议</h2>
+
+  <h3>5.1 日志管理</h3>
+  <p>日志文件位于 <code>backend/logs/</code>，按日切割。建议配置 logrotate 自动清理：</p>
+  <pre><code># /etc/logrotate.d/linkchat
+/data/linkchat/backend/logs/*.log {
+    daily
+    rotate 30
+    compress
+    missingok
+    notifempty
+    copytruncate
+}</code></pre>
+
+  <h3>5.2 数据库备份</h3>
+  <p>系统内置备份管理功能（仅 admin 可见），支持：</p>
+  <ul>
+    <li>手动备份（点击"立即备份"）</li>
+    <li>自动备份（按计划执行）</li>
+    <li>备份文件管理（列表、下载、删除、还原）</li>
+    <li>自定义备份路径</li>
+  </ul>
+  <div class="hint warn">
+    前提：服务器需安装 <code>pg_dump</code> 工具，并在 config.js 中配置 <code>DB.pg_dump_path</code>。
+  </div>
+
+  <h3>5.3 对接微信公众号</h3>
+  <p>如需接入微信公众号，需在公众号后台配置：</p>
+  <table>
+    <thead><tr><th>配置项</th><th>值</th></tr></thead>
+    <tbody>
+      <tr><td>URL</td><td><code>https://你的域名/wechat/callback</code></td></tr>
+      <tr><td>Token</td><td>在 <code>config.js</code> 的 <code>WECHAT.token</code> 中配置</td></tr>
+      <tr><td>EncodingAESKey</td><td>在 <code>config.js</code> 的 <code>WECHAT.encodingAESKey</code> 中配置</td></tr>
+    </tbody>
+  </table>
+
+  <h3>5.4 定期检查项</h3>
+  <ul>
+    <li>磁盘空间：日志和上传文件可能占用大量空间</li>
+    <li>服务状态：<code>pm2 list</code> 确认 process 正常运行</li>
+    <li>备份验证：定期从备份还原到测试环境验证可用性</li>
+    <li>npm 依赖：周期性 <code>npm audit</code> 检查安全漏洞</li>
+  </ul>
+</section>
+
+<!-- ===== 6 常见问题 ===== -->
+<section class="section" id="faq">
+  <h2 class="section-title"><span class="num">6</span> 常见问题</h2>
+
+  <div class="hint">
+    <strong>Q: 访客页面能打开但发消息没反应？</strong><br>
+    检查 WebSocket 连接：确认 Nginx 已配置 <code>Upgrade</code> 和 <code>Connection</code> 头，且 <code>proxy_read_timeout</code> 设得足够大。
+  </div>
+
+  <div class="hint">
+    <strong>Q: 图片上传失败？</strong><br>
+    检查 <code>client_max_body_size</code> 配置是否够大（建议 20m），以及上传目录 <code>backend/uploads/</code> 是否可写。
+  </div>
+
+  <div class="hint">
+    <strong>Q: 客服登录提示"服务器错误"？</strong><br>
+    检查数据库连接配置是否正确，PostgreSQL 服务是否运行，密码是否匹配。
+  </div>
+
+  <div class="hint">
+    <strong>Q: 备份提示"pg_dump 未找到"？</strong><br>
+    安装 PostgreSQL 客户端：<code>apt install postgresql-client</code>，或在 config.js 中配置 <code>pg_dump_path</code> 为完整路径。
+  </div>
+
+  <div class="hint">
+    <strong>Q: 如何更新到新版本？</strong><br>
+    <code>git pull</code> 拉取最新代码 → <code>npm install</code>（如有新依赖）→ 重新构建前端 → <code>pm2 restart linkchat</code>
+  </div>
+</section>
+
+<div style="text-align:center;padding:20px 0 20px;color:#aaa;font-size:13px">
+  LinkChat 客服系统 · 部署手册 · v1.0.6
+</div>
+
+</main>
+
+<script>
+const tocLinks = document.querySelectorAll('#tocNav a')
+const sections = document.querySelectorAll('.section')
+function updateToc() {
+  const scrollY = window.scrollY + 80
+  let current = ''
+  sections.forEach(s => { if (s.offsetTop <= scrollY) current = '#' + s.id })
+  tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === current))
+}
+window.addEventListener('scroll', updateToc)
+window.addEventListener('load', updateToc)
+</script>
+
+</body>
+</html>

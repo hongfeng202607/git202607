@@ -1,0 +1,24 @@
+http://10.61.30.35:3000/visitor
+http://10.61.30.35:3000/agent
+https://order.oumeng.com.cn/visitor
+
+本地访客
+📦 订单咨询	http://localhost:3000/visitor?skill=order
+🔧 售后服务	http://localhost:3000/visitor?skill=after_sale
+📢 投诉建议	http://localhost:3000/visitor?skill=complaint
+🎉 活动咨询	http://localhost:3000/visitor?skill=activity
+❓ 其他咨询	http://localhost:3000/visitor?skill=other
+
+清理测试数据
+http://localhost:3000/test-cleanup.html
+
+📦 Git 版本管理界面
+http://localhost:3000/git-manager.html
+
+
+公网访客
+订单咨询https://order.oumeng.com.cn/visitor?skill=order
+售后服务https://order.oumeng.com.cn/visitor?skill=after_sale
+投诉建议https://order.oumeng.com.cn/visitor?skill=complaint
+活动咨询https://order.oumeng.com.cn/visitor?skill=activity
+其他咨询https://order.oumeng.com.cn/visitor?skill=other

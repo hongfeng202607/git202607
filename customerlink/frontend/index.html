@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <script>
+    // 防止移动端键盘弹起导致页面缩放/错位
+    function fixViewportHeight() {
+      document.documentElement.style.setProperty('--app-height', window.innerHeight + 'px')
+    }
+    window.addEventListener('resize', fixViewportHeight)
+    window.addEventListener('orientationchange', () => setTimeout(fixViewportHeight, 100))
+    fixViewportHeight()
+  </script>
+  <title>LinkChat 客服系统</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, "Microsoft YaHei", "PingFang SC", sans-serif; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

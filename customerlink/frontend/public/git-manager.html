@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkChat — Git 版本管理</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: #f0f2f5; color: #1a1a2e; padding: 24px; display: flex; justify-content: center;
+}
+.container { max-width: 900px; width: 100%; }
+.header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; gap: 12px; }
+.header h1 { font-size: 22px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+.header h1 small { font-size: 13px; font-weight: 400; color: #888; }
+.branch-badge { display: inline-flex; align-items: center; gap: 6px; background: #e8f4fd; color: #1677ff; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+.branch-badge.dirty { background: #fff7e6; color: #d46b08; }
+.grid { display: flex; flex-direction: column; gap: 16px; }
+.card { background: #fff; border-radius: 16px; padding: 20px 24px; box-shadow: 0 1px 4px rgba(0,0,0,0.04); }
+.card-title { font-size: 14px; font-weight: 600; color: #555; margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+.card-title .badge { font-size: 11px; font-weight: 500; padding: 2px 10px; border-radius: 10px; background: #e8f4fd; color: #1677ff; }
+.last-commit { font-size: 13px; line-height: 1.8; }
+.last-commit .hash { font-family: "SF Mono", "Fira Code", monospace; color: #1677ff; background: #f0f5ff; padding: 1px 6px; border-radius: 4px; }
+.last-commit .meta { color: #888; font-size: 12px; }
+.changes-empty { text-align: center; padding: 24px; color: #aaa; font-size: 14px; }
+.change-item { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f5f5f5; font-size: 13px; }
+.change-item:last-child { border-bottom: none; }
+.change-status { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; min-width: 48px; text-align: center; flex-shrink: 0; }
+.status-M { background: #fff7e6; color: #d46b08; }
+.status-A { background: #e8f8ef; color: #135200; }
+.status-D { background: #fef0f0; color: #a8071a; }
+.status-\\? { background: #f0f0f0; color: #888; }
+.change-file { font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; color: #333; word-break: break-all; }
+.commit-list { max-height: 240px; overflow-y: auto; }
+.commit-item { display: flex; align-items: flex-start; gap: 12px; padding: 10px 0; border-bottom: 1px solid #f5f5f5; }
+.commit-item:last-child { border-bottom: none; }
+.commit-dot { width: 8px; height: 8px; border-radius: 50%; background: #1677ff; margin-top: 6px; flex-shrink: 0; position: relative; }
+.commit-item:not(:last-child) .commit-dot::after { content: ''; position: absolute; top: 10px; left: 3.5px; width: 1px; height: calc(100% + 10px); background: #d9d9d9; }
+.commit-msg { font-size: 13px; font-weight: 500; }
+.commit-meta { font-size: 11px; color: #888; margin-top: 2px; }
+.commit-hash { font-family: "SF Mono", "Fira Code", monospace; color: #1677ff; }
+.btn { padding: 10px 24px; border: none; border-radius: 10px; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; }
+.btn-ghost { background: #f0f2f5; color: #555; }
+.btn-ghost:hover { background: #e0e2e5; }
+.cmd-box { background: #f8f9fc; border: 1px solid #eee; border-radius: 10px; padding: 12px 16px; font-family: "SF Mono", "Fira Code", monospace; font-size: 12px; line-height: 1.8; color: #333; margin-bottom: 12px; }
+code.tag { background: #fff7e6; color: #d46b08; padding: 8px 14px; border-radius: 8px; font-size: 12px; }
+.state-center { text-align: center; padding: 32px 0; color: #888; font-size: 14px; }
+.spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #eee; border-top-color: #1677ff; border-radius: 50%; animation: spin 0.6s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>📦 版本管理 <small>Git Snapshot</small></h1>
+    <span class="branch-badge" id="branchBadge">🌿 <span id="branchName">-</span></span>
+  </div>
+  <div class="grid">
+    <!-- Status -->
+    <div class="card">
+      <div class="card-title">
+        <span>📋 当前状态</span>
+        <button class="btn btn-ghost" onclick="refreshAll()" style="padding:6px 14px;font-size:12px">🔄 刷新</button>
+      </div>
+      <div id="statusContent"><div class="state-center"><div class="spinner"></div></div></div>
+    </div>
+    <!-- Snapshot guide -->
+    <div class="card">
+      <div class="card-title">📸 创建快照</div>
+      <div style="font-size:13px;color:#888;line-height:1.6;margin-bottom:12px">
+        双击项目根目录的 <code style="background:#f0f2f5;padding:2px 8px;border-radius:4px;font-size:12px">git-snapshot.bat</code>
+        输入版本名称即可保存快照。或命令行操作：
+      </div>
+      <div class="cmd-box">
+        <div>git add -A</div>
+        <div>git commit -m "v1.0"</div>
+        <div>git tag v1.0</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <code class="tag">恢复：git checkout &lt;标签名&gt;</code>
+        <a href="/git-snapshot.bat" class="btn btn-ghost" style="font-size:13px">📥 下载快照脚本</a>
+      </div>
+    </div>
+    <!-- Commit history -->
+    <div class="card">
+      <div class="card-title">
+        <span>📜 提交历史</span>
+        <span class="badge" id="commitCount">-</span>
+        <span style="font-size:11px;color:#aaa;margin-left:auto" id="cachedTime"></span>
+      </div>
+      <div id="logContent"><div class="state-center"><div class="spinner"></div></div></div>
+    </div>
+  </div>
+</div>
+<script>
+const API = '/api/git'
+async function refreshAll() { await Promise.all([loadStatus(), loadLog()]) }
+async function loadStatus() {
+  const el = document.getElementById('statusContent')
+  const badge = document.getElementById('branchBadge')
+  try {
+    const r = await fetch(API + '/status'); const d = await r.json()
+    if (d.error) { el.innerHTML = `<div class="state-center" style="color:#e74c3c">❌ ${d.error}</div>`; return }
+    document.getElementById('branchName').textContent = d.branch
+    badge.className = 'branch-badge' + (d.dirty ? ' dirty' : '')
+    let html = '<div class="last-commit">'
+    if (d.last) html += `最近提交：<span class="hash">${esc(d.last.hash)}</span> <span class="msg">${esc(d.last.message)}</span><br><span class="meta">${d.last.author} · ${d.last.date}</span>`
+    else html += '暂无提交记录'
+    html += '</div>'
+    if (d.changes && d.changes.length > 0) {
+      html += `<div style="margin-top:14px"><div style="font-size:12px;color:#888;margin-bottom:6px">📝 ${d.dirtyCount} 个文件有改动：</div>`
+      const labels = { 'M':'修改','A':'新增','D':'删除','?':'未跟踪','??':'未跟踪' }
+      d.changes.forEach(c => {
+        html += `<div class="change-item"><span class="change-status status-${esc(c.status.replace('?','?'))}">${labels[c.status]||c.status}</span><span class="change-file">${esc(c.file)}</span></div>`
+      })
+      html += '</div>'
+    } else {
+      html += '<div class="changes-empty"><div style="font-size:32px;margin-bottom:8px">✅</div>工作区干净</div>'
+    }
+    el.innerHTML = html
+    if (d._cached) document.getElementById('cachedTime').textContent = '更新于 ' + new Date(d._cached).toLocaleTimeString('zh-CN',{hour12:false})
+  } catch(e) { el.innerHTML = `<div class="state-center" style="color:#e74c3c">❌ ${e.message}</div>` }
+}
+async function loadLog() {
+  const el = document.getElementById('logContent')
+  try {
+    const r = await fetch(API + '/log?count=15'); const d = await r.json()
+    if (d.error) { el.innerHTML = `<div class="state-center" style="color:#e74c3c">❌ ${d.error}</div>`; return }
+    if (!d.commits || !d.commits.length) { el.innerHTML = '<div class="state-center">暂无提交</div>'; document.getElementById('commitCount').textContent='0'; return }
+    document.getElementById('commitCount').textContent = d.commits.length
+    let html = '<div class="commit-list">'
+    d.commits.forEach((c,i) => {
+      const head = i===0
+      html += `<div class="commit-item"><div class="commit-dot" style="${head?'background:#52c41a;width:10px;height:10px':''}"></div><div class="commit-info"><div class="commit-msg">${esc(c.message)} ${head?'<span style="font-size:11px;background:#e8f8ef;color:#135200;padding:1px 8px;border-radius:4px;font-weight:400">HEAD</span>':''}</div><div class="commit-meta"><span class="commit-hash">${c.hash}</span> · ${c.author} · ${c.date}</div></div></div>`
+    })
+    html += '</div>'; el.innerHTML = html
+  } catch(e) { el.innerHTML = `<div class="state-center" style="color:#e74c3c">❌ ${e.message}</div>` }
+}
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML }
+refreshAll()
+</script>
+</body>
+</html>

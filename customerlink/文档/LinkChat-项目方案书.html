@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkChat 客服系统 — 项目方案书</title>
+<style>
+/* ===================== Reset & Base ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1a1a2e; background: #f8f9fc; line-height: 1.7; -webkit-font-smoothing: antialiased;
+}
+
+/* ===================== Scrollbar ===================== */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c0c4d0; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #a0a4b0; }
+
+/* ===================== Layout ===================== */
+.wrapper { display: flex; min-height: 100vh; }
+
+/* ===================== Sidebar TOC ===================== */
+.toc {
+  position: fixed; top: 0; left: 0; width: 260px; height: 100vh;
+  background: #1a1a2e; color: #c8c8dd; overflow-y: auto; z-index: 100;
+  padding: 36px 0 36px 24px; flex-shrink: 0;
+  transition: transform 0.3s ease;
+}
+.toc-header { margin-bottom: 28px; padding-right: 24px; }
+.toc-header h1 { font-size: 18px; font-weight: 600; color: #fff; letter-spacing: 0.5px; }
+.toc-header .sub { font-size: 12px; color: #8888aa; margin-top: 4px; }
+.toc nav { display: flex; flex-direction: column; gap: 1px; }
+.toc a {
+  display: block; padding: 7px 12px 7px 0; font-size: 13px; color: #8888aa;
+  text-decoration: none; border-radius: 6px 0 0 6px; transition: all 0.25s;
+  border-left: 3px solid transparent; line-height: 1.4;
+}
+.toc a:hover { color: #fff; background: rgba(255,255,255,0.04); }
+.toc a.active { color: #07c160; border-left-color: #07c160; background: rgba(7,193,96,0.08); }
+.toc a.l2 { padding-left: 20px; font-size: 12px; }
+
+.toc-toggle {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+  width: 40px; height: 40px; border-radius: 10px; background: #1a1a2e; color: #fff;
+  border: none; font-size: 20px; cursor: pointer; align-items: center; justify-content: center;
+}
+
+/* ===================== Main Content ===================== */
+.content { margin-left: 260px; flex: 1; padding: 48px 56px 80px; max-width: 960px; }
+
+/* ===================== Fade-in Animation ===================== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+.section { animation: fadeUp 0.6s ease both; }
+.section:nth-child(1) { animation-delay: 0.05s; }
+.section:nth-child(2) { animation-delay: 0.1s; }
+.section:nth-child(3) { animation-delay: 0.15s; }
+.section:nth-child(4) { animation-delay: 0.2s; }
+.section:nth-child(5) { animation-delay: 0.25s; }
+.section:nth-child(6) { animation-delay: 0.3s; }
+.section:nth-child(7) { animation-delay: 0.35s; }
+.section:nth-child(8) { animation-delay: 0.4s; }
+.section:nth-child(9) { animation-delay: 0.45s; }
+.section:nth-child(10) { animation-delay: 0.5s; }
+.section:nth-child(11) { animation-delay: 0.55s; }
+.section:nth-child(12) { animation-delay: 0.6s; }
+.section:nth-child(13) { animation-delay: 0.65s; }
+
+/* ===================== Section Styles ===================== */
+.section {
+  margin-bottom: 40px; background: #fff; border-radius: 16px;
+  padding: 32px 36px; box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.02);
+  border: 1px solid rgba(0,0,0,0.04);
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
+}
+.section:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.03); transform: translateY(-2px); }
+
+.section-title {
+  font-size: 20px; font-weight: 600; color: #1a1a2e; margin-bottom: 20px;
+  padding-bottom: 12px; border-bottom: 2px solid #07c160; display: flex; align-items: center; gap: 10px;
+}
+.section-title .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 28px; height: 28px; border-radius: 8px; background: #07c160; color: #fff; font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.section h3 { font-size: 16px; font-weight: 600; color: #1a1a2e; margin: 20px 0 10px; }
+.section h4 { font-size: 14px; font-weight: 600; color: #2d2d4e; margin: 16px 0 8px; }
+.section p { font-size: 14px; color: #444; margin-bottom: 12px; }
+.section ul, .section ol { font-size: 14px; color: #444; padding-left: 20px; margin-bottom: 12px; }
+.section li { margin-bottom: 6px; }
+.section strong { color: #1a1a2e; }
+.section code {
+  font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  font-size: 13px; background: #f0f2f5; padding: 2px 6px; border-radius: 4px; color: #e74c3c;
+}
+
+/* ===================== Cards / Grids ===================== */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; margin: 16px 0; }
+.card {
+  background: #f8f9fc; border-radius: 12px; padding: 20px; border: 1px solid #eee;
+  transition: all 0.3s ease; cursor: default;
+}
+.card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); border-color: #07c160; }
+.card-icon { font-size: 24px; margin-bottom: 8px; }
+.card h4 { font-size: 14px; margin: 0 0 6px; color: #1a1a2e; }
+.card p { font-size: 12px; color: #666; margin: 0; line-height: 1.6; }
+
+/* ===================== Collapsible ===================== */
+.collapse { margin: 12px 0; border: 1px solid #eee; border-radius: 10px; overflow: hidden; transition: border-color 0.3s; }
+.collapse:hover { border-color: #d0d4e0; }
+.collapse-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: #f8f9fc; cursor: pointer; user-select: none;
+  font-size: 14px; font-weight: 500; color: #1a1a2e; transition: background 0.2s;
+}
+.collapse-header:hover { background: #f0f2f5; }
+.collapse-header .arrow { font-size: 12px; color: #999; transition: transform 0.3s ease; }
+.collapse.open .collapse-header .arrow { transform: rotate(180deg); }
+.collapse-body { max-height: 0; overflow: hidden; transition: max-height 0.4s ease, padding 0.3s ease; padding: 0 18px; }
+.collapse.open .collapse-body { max-height: 2000px; padding: 14px 18px 18px; }
+.collapse-body p, .collapse-body li { font-size: 13px; }
+.collapse-body ul { margin-bottom: 0; }
+
+/* ===================== Tables ===================== */
+.table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 10px; border: 1px solid #eee; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: #f8f9fc; padding: 10px 14px; text-align: left; font-weight: 600;
+  color: #1a1a2e; border-bottom: 2px solid #e0e0e0; white-space: nowrap;
+}
+tbody td { padding: 9px 14px; border-bottom: 1px solid #f0f0f0; color: #444; vertical-align: top; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f8f9fc; }
+
+/* ===================== Tags ===================== */
+.tag {
+  display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 6px;
+  font-weight: 500; white-space: nowrap;
+}
+.tag-green { background: #e8f8ef; color: #07c160; }
+.tag-red { background: #fef0f0; color: #e74c3c; }
+.tag-blue { background: #e6f1fb; color: #185fa5; }
+.tag-purple { background: #eeedfe; color: #534ab7; }
+.tag-orange { background: #faeeda; color: #ba7517; }
+
+/* ===================== Badge ===================== */
+.badge { display: inline-block; font-size: 12px; padding: 4px 12px; border-radius: 20px; background: #f0f2f5; color: #555; }
+
+/* ===================== Code block ===================== */
+pre {
+  background: #1a1a2e; color: #e8e8f0; border-radius: 10px; padding: 18px 20px;
+  font-size: 13px; font-family: "SF Mono", "Fira Code", "Consolas", monospace;
+  overflow-x: auto; margin: 12px 0; line-height: 1.6;
+}
+pre .cm { color: #6a6a8a; } /* comment */
+pre .kw { color: #c792ea; } /* keyword */
+pre .str { color: #c3e88d; } /* string */
+pre .fn { color: #82aaff; } /* function */
+pre .num { color: #f78c6c; } /* number */
+
+/* ===================== Divider ===================== */
+.divider { height: 1px; background: #eee; margin: 16px 0; }
+
+/* ===================== Flow ===================== */
+.flow { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 16px 0; }
+.flow-step {
+  display: flex; align-items: center; gap: 6px;
+  background: #f8f9fc; padding: 8px 16px; border-radius: 8px; font-size: 13px; color: #444; border: 1px solid #eee;
+}
+.flow-step .dot { width: 6px; height: 6px; border-radius: 50%; background: #07c160; flex-shrink: 0; }
+.flow-arrow { color: #c0c4d0; font-size: 16px; }
+
+/* ===================== Responsive ===================== */
+@media (max-width: 900px) {
+  .toc { transform: translateX(-100%); }
+  .toc.open { transform: translateX(0); }
+  .toc-toggle { display: flex; }
+  .content { margin-left: 0; padding: 56px 20px 40px; }
+}
+@media (max-width: 600px) {
+  .content { padding: 56px 14px 32px; }
+  .section { padding: 20px 18px; }
+  .card-grid { grid-template-columns: 1fr; }
+  pre { font-size: 12px; padding: 14px; }
+}
+</style>
+</head>
+<body>
+
+<button class="toc-toggle" id="tocToggle" onclick="toggleToc()">☰</button>
+
+<!-- ===================== Sidebar ===================== -->
+<aside class="toc" id="toc">
+  <div class="toc-header">
+    <h1>LinkChat</h1>
+    <div class="sub">客服系统 · 项目方案书 v1.0.6</div>
+  </div>
+  <nav id="tocNav">
+    <a href="#overview" class="active">1 项目概述</a>
+    <a href="#requirements" class="l2">2 需求分析</a>
+    <a href="#architecture" class="l2">3 系统架构</a>
+    <a href="#stack" class="l2">4 技术栈</a>
+    <a href="#database" class="l2">5 数据库设计</a>
+    <a href="#api" class="l2">6 API 接口文档</a>
+    <a href="#security" class="l2">7 安全设计</a>
+    <a href="#modules" class="l2">8 功能模块详细设计</a>
+    <a href="#business" class="l2">9 业务逻辑</a>
+    <a href="#nonfunc" class="l2">10 非功能性需求</a>
+    <a href="#testing" class="l2">11 测试方案</a>
+    <a href="#deploy" class="l2">12 实施与落地方案</a>
+    <a href="#appendix" class="l2">13 附录</a>
+  </nav>
+</aside>
+
+<!-- ===================== Content ===================== -->
+<main class="content">
+
+<!-- ===== 1 项目概述 ===== -->
+<section class="section" id="overview">
+  <h2 class="section-title"><span class="num">1</span> 项目概述</h2>
+
+  <h3>1.1 项目背景</h3>
+  <p>LinkChat 是一套面向企业的轻量级在线客服系统，旨在为电商、售后、投诉等业务场景提供实时沟通渠道。系统支持微信公众号菜单接入与独立 H5 页面两种访客入口，客服可在 Web 工作台统一接待、转接、管理会话。</p>
+
+  <h3>1.2 项目目标</h3>
+  <ul>
+    <li>实现访客与客服之间的实时消息收发（文本 + 图片）</li>
+    <li>支持技能分组分流（订单咨询、售后服务、投诉建议等）</li>
+    <li>提供客服工作台：会话列表、聊天窗、消息撤回、快捷回复、同事列表</li>
+    <li>提供管理后台：客服账号管理、快捷回复管理、自动回复规则（含非工作时间）、技能分组配置、数据看板</li>
+    <li>保障服务稳定性：断线重连、自动分配、离线留言</li>
+  </ul>
+
+  <h3>1.3 版本说明</h3>
+  <p>当前版本 <span class="badge">v1.0.6</span>，发布于 2026-06-24。</p>
+</section>
+
+<!-- ===== 2 需求分析 ===== -->
+<section class="section" id="requirements">
+  <h2 class="section-title"><span class="num">2</span> 需求分析</h2>
+
+  <h3>2.1 角色定义</h3>
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">👤</div>
+      <h4>访客</h4>
+      <p>通过微信公众号菜单或独立 H5 页面进入，无需登录，可发起咨询、发送消息/图片、结束会话。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💁</div>
+      <h4>客服</h4>
+      <p>登录工作台后在线接待，可接起/结束/转接会话，使用快捷回复和表情，查看访客在线状态。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔧</div>
+      <h4>普通管理员</h4>
+      <p>拥有管理后台权限，同时可参与客服接待（双角色）。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h4>超级管理员</h4>
+      <p>系统最高权限，管理客服账号、技能分组、自动回复（含非工作时间配置）、查看数据看板，不参与客服接待。</p>
+    </div>
+  </div>
+
+  <h3>2.2 功能性需求</h3>
+  <div class="card-grid">
+    <div class="card"><h4>📨 实时消息</h4><p>访客与客服之间的 WebSocket 双向消息收发，支持文本和图片。</p></div>
+    <div class="card"><h4>🔀 技能分流</h4><p>访客按需选择技能组，系统自动分配到对应客服或兜底组。</p></div>
+    <div class="card"><h4>🔄 会话流转</h4><p>接起、转接、结束会话；客服离线后自动重新分配。</p></div>
+    <div class="card"><h4>🤖 自动回复</h4><p>无客服时自动回复、欢迎语、首次留言确认、非工作时间回复四段式机制，支持工作时间配置。</p></div>
+    <div class="card"><h4>📊 数据看板</h4><p>年度/月度统计、会话明细、导出 Excel、按条件筛选。</p></div>
+    <div class="card"><h4>👥 同事管理</h4><p>在线状态展示、技能分组、快速转接。</p></div>
+    <div class="card"><h4>⚡ 快捷回复</h4><p>分组管理、关键词匹配、一键发送。</p></div>
+    <div class="card"><h4>📋 历史记录</h4><p>会话结束后保存聊天记录，支持查看和删除。</p></div>
+  </div>
+
+  <h3>2.3 关键业务流程</h3>
+  <div class="flow">
+    <span class="flow-step"><span class="dot"></span> 访客进入</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 选择技能组</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 创建会话</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 分配客服</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 实时聊天</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 结束会话</span>
+  </div>
+</section>
+
+<!-- ===== 3 系统架构 ===== -->
+<section class="section" id="architecture">
+  <h2 class="section-title"><span class="num">3</span> 系统架构</h2>
+
+  <h3>3.1 整体架构</h3>
+  <p>系统采用前后端分离架构，通过 REST API 和 WebSocket 双通道通信。</p>
+  <pre>
+┌──────────────┐     ┌─────────────┐     ┌──────────────┐
+│  访客浏览器    │────▶│             │     │              │
+│  (VisitorChat)│     │   Nginx     │────▶│  Node.js 后端 │────▶ PostgreSQL
+├──────────────┤     │  (反向代理)  │     │  (Express +  │
+│  客服工作台    │────▶│             │     │   Socket.io) │
+│ (AgentWorkspace)│   └─────────────┘     │              │
+├──────────────┤                          │  logs/       │
+│  管理后台     │────▶  REST API ────────▶│ 每日日志文件  │
+│ (AdminDashboard)│                       └──────────────┘
+└──────────────┘</pre>
+
+  <h3>3.2 通信方式</h3>
+  <table>
+    <thead><tr><th>通道</th><th>用途</th><th>协议</th><th>路由前缀</th></tr></thead>
+    <tbody>
+      <tr><td>REST API</td><td>会话管理、客服管理、数据查询、认证</td><td>HTTP/JSON</td><td><code>/visitor/api/</code></td></tr>
+      <tr><td>WebSocket</td><td>实时消息收发、在线状态推送、事件通知</td><td>Socket.io</td><td><code>/visitor/socket.io</code></td></tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 模块间依赖</h3>
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)">
+      <span>查看模块依赖关系图</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="collapse-body">
+      <pre>
+index.js (入口)
+ ├── routes/
+ │   ├── auth.js        → 认证 / 登录 / Token 签发
+ │   ├── visitors.js    → 访客创建 / 会话检查 / 消息历史
+ │   ├── sessions.js    → 会话列表 / 操作（接起/结束/转接/删除）
+ │   ├── dashboard.js   → 数据统计 / 明细 / 导出
+ │   ├── admin.js       → 客服账号管理 CRUD
+ │   ├── quickReplies.js→ 快捷回复分组 / 条目 CRUD
+ │   ├── upload.js      → 图片上传 / 代理访问
+ │   ├── skillGroups.js → 技能分组管理
+ │   └── statistics.js  → 简单统计（旧）
+ ├── socket.js         → WebSocket 事件处理（核心）
+ ├── services/
+ │   └── assignService.js → 客服分配算法
+ └── middleware/
+     └── auth.js       → JWT 验证中间件</pre>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 4 技术栈 ===== -->
+<section class="section" id="stack">
+  <h2 class="section-title"><span class="num">4</span> 技术栈</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🖥️</div>
+      <h4>前端框架</h4>
+      <p>Vue 3 (Composition API) + Vite 6 + Vue Router 4 + Pinia</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h4>后端框架</h4>
+      <p>Node.js + Express 5 + Socket.io 4</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🗄️</div>
+      <h4>数据库</h4>
+      <p>PostgreSQL 15+ ｜ pg (node-postgres) 驱动</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔐</div>
+      <h4>认证</h4>
+      <p>JWT (jsonwebtoken) + bcryptjs 密码加密</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📤</div>
+      <h4>文件上传</h4>
+      <p>Multer (multipart/form-data) 本地存储</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h4>反向代理</h4>
+      <p>Nginx（生产环境）</p>
+    </div>
+  </div>
+
+  <h3>4.1 开发与构建</h3>
+  <table>
+    <thead><tr><th>工具</th><th>版本</th><th>用途</th></tr></thead>
+    <tbody>
+      <tr><td>Node.js</td><td>22.x</td><td>运行环境</td></tr>
+      <tr><td>Vite</td><td>6.x</td><td>前端构建打包</td></tr>
+      <tr><td>npm</td><td>10.x</td><td>依赖管理</td></tr>
+      <tr><td>systemd</td><td>-</td><td>生产环境进程管理</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 5 数据库设计 ===== -->
+<section class="section" id="database">
+  <h2 class="section-title"><span class="num">5</span> 数据库设计</h2>
+
+  <h3>5.1 核心表结构</h3>
+
+  <div class="collapse open">
+    <div class="collapse-header" onclick="toggleCollapse(this)">
+      <span><code>agents</code> — 客服账号表</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>SERIAL PK</td><td>主键</td></tr>
+          <tr><td>username</td><td>VARCHAR(50) UNIQUE</td><td>登录账号</td></tr>
+          <tr><td>password</td><td>VARCHAR(255)</td><td>bcrypt 加密密码</td></tr>
+          <tr><td>name</td><td>VARCHAR(50)</td><td>客服姓名</td></tr>
+          <tr><td>role</td><td>VARCHAR(20)</td><td>admin / manager / agent</td></tr>
+          <tr><td>status</td><td>VARCHAR(20)</td><td>online / offline</td></tr>
+          <tr><td>max_session</td><td>INT DEFAULT 5</td><td>最大同时接待数</td></tr>
+          <tr><td>created_at</td><td>TIMESTAMP</td><td>创建时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse open">
+    <div class="collapse-header" onclick="toggleCollapse(this)">
+      <span><code>visitors</code> — 访客表</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>SERIAL PK</td><td>主键，持久化到 localStorage</td></tr>
+          <tr><td>name</td><td>VARCHAR(50)</td><td>访客昵称</td></tr>
+          <tr><td>channel</td><td>VARCHAR(20)</td><td>来源渠道（simulated / wechat）</td></tr>
+          <tr><td>ip</td><td>VARCHAR(45)</td><td>访客 IP</td></tr>
+          <tr><td>province / city</td><td>VARCHAR(50)</td><td>IP 归属地</td></tr>
+          <tr><td>source_url</td><td>TEXT</td><td>来源页面 URL</td></tr>
+          <tr><td>created_at</td><td>TIMESTAMP</td><td>首次访问时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse open">
+    <div class="collapse-header" onclick="toggleCollapse(this)">
+      <span><code>sessions</code> — 会话表</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>SERIAL PK</td><td>主键</td></tr>
+          <tr><td>visitor_id</td><td>INT FK</td><td>→ visitors.id</td></tr>
+          <tr><td>agent_id</td><td>INT FK nullable</td><td>→ agents.id，当前接待客服</td></tr>
+          <tr><td>skill_group_id</td><td>INT FK nullable</td><td>→ skill_groups.id，所属技能组</td></tr>
+          <tr><td>status</td><td>VARCHAR(20)</td><td>waiting / active / closed</td></tr>
+          <tr><td>channel</td><td>VARCHAR(20)</td><td>来源渠道</td></tr>
+          <tr><td>unread_count</td><td>INT DEFAULT 0</td><td>未读消息数</td></tr>
+          <tr><td>deleted_at</td><td>TIMESTAMP nullable</td><td>软删除时间</td></tr>
+          <tr><td>created_at</td><td>TIMESTAMP</td><td>创建时间</td></tr>
+          <tr><td>closed_at</td><td>TIMESTAMP nullable</td><td>结束时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse open">
+    <div class="collapse-header" onclick="toggleCollapse(this)">
+      <span><code>messages</code> — 消息表</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>字段</th><th>类型</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>id</td><td>SERIAL PK</td><td>主键</td></tr>
+          <tr><td>session_id</td><td>INT FK</td><td>→ sessions.id</td></tr>
+          <tr><td>direction</td><td>VARCHAR(10)</td><td>visitor / agent / system</td></tr>
+          <tr><td>msg_type</td><td>VARCHAR(20)</td><td>text / image</td></tr>
+          <tr><td>content</td><td>TEXT</td><td>消息内容或图片文件名</td></tr>
+          <tr><td>sender_name</td><td>VARCHAR(50)</td><td>客服发送时记录姓名</td></tr>
+          <tr><td>status</td><td>VARCHAR(10)</td><td>sent / read</td></tr>
+          <tr><td>recalled</td><td>BOOLEAN</td><td>是否已撤回，默认 false</td></tr>
+          <tr><td>recalled_at</td><td>TIMESTAMP</td><td>撤回时间</td></tr>
+          <tr><td>created_at</td><td>TIMESTAMP</td><td>发送时间</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse open">
+    <div class="collapse-header" onclick="toggleCollapse(this)">
+      <span>辅助表</span>
+      <span class="arrow">▼</span>
+    </div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>表名</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><code>skill_groups</code></td><td>技能分组定义（订单咨询/售后服务/投诉建议等），含 is_fallback 兜底标记</td></tr>
+          <tr><td><code>agent_skills</code></td><td>客服与技能组的多对多关联</td></tr>
+          <tr><td><code>auto_replies</code></td><td>自动回复规则（触发类型：welcome / first_msg / no_agent / off_hours）</td></tr>
+          <tr><td><code>quick_replies</code></td><td>快捷回复条目，支持分组</td></tr>
+          <tr><td><code>reply_groups</code></td><td>快捷回复分组</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>5.2 ER 关系</h3>
+  <pre>
+agents ──< agent_skills >── skill_groups
+  │
+  └──< sessions >── visitors
+         │
+         └──< messages</pre>
+</section>
+
+<!-- ===== 6 API 接口文档 ===== -->
+<section class="section" id="api">
+  <h2 class="section-title"><span class="num">6</span> API 接口文档</h2>
+
+  <h3>6.1 REST API 端点</h3>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>认证模块 <code>/visitor/api/auth/</code></span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/login</code></td><td>客服登录，返回 JWT token</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/change-pwd</code></td><td>修改密码（需认证）</td></tr>
+          <tr><td><span class="tag tag-blue">GET</span></td><td><code>/me</code></td><td>获取当前登录客服信息</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>访客模块 <code>/visitor/api/visitors/</code></span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/:id/session?skill=</code></td><td>检查活跃会话，可选技能组参数</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/:id/messages?sessionId=</code></td><td>获取消息历史</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/start</code></td><td>创建新会话/访客</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/location</code></td><td>更新访客地理位置</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>会话模块 <code>/visitor/api/sessions/</code></span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/active</code></td><td>当前客服的活跃会话</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/waiting</code></td><td>等待分配的会话</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/closed</code></td><td>当前客服的历史会话</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/take</code></td><td>接起会话</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/close</code></td><td>结束会话</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/transfer</code></td><td>转接会话</td></tr>
+          <tr><td><span class="tag tag-red">DELETE</span></td><td><code>/:id</code></td><td>删除（软删除）会话</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>数据看板 <code>/visitor/api/dashboard/</code></span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/stats</code></td><td>年度/月度统计</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/details?page=&pageSize=&search=&agentFilter=&dateFrom=&dateTo=</code></td><td>会话明细（分页+筛选项）</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/export?search=&agentFilter=&dateFrom=&dateTo=</code></td><td>导出 Excel（.xlsx）</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>管理 <code>/visitor/api/admin/</code> / <code>replies/</code> / <code>skills/</code></span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>方法</th><th>路径</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/admin/agents</code></td><td>客服列表</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/admin/agents</code></td><td>添加客服</td></tr>
+          <tr><td><span class="tag tag-blue">PUT</span></td><td><code>/admin/agents/:id</code></td><td>编辑客服</td></tr>
+          <tr><td><span class="tag tag-red">DELETE</span></td><td><code>/admin/agents/:id</code></td><td>删除客服</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/replies/groups</code></td><td>快捷回复分组列表</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/replies/items?groupId=</code></td><td>快捷回复条目</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/replies/items</code></td><td>添加快捷回复</td></tr>
+          <tr><td><span class="tag tag-green">GET</span></td><td><code>/skills</code></td><td>技能分组列表</td></tr>
+          <tr><td><span class="tag tag-blue">POST</span></td><td><code>/skills</code></td><td>添加/更新技能组</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3>6.2 WebSocket 事件</h3>
+  <table>
+    <thead><tr><th>事件名</th><th>方向</th><th>说明</th><th>数据</th></tr></thead>
+    <tbody>
+      <tr><td><code>visitor:send</code></td><td>访客 → 服务端</td><td>访客发送消息</td><td><code>{ sessionId, content, msgType }</code></td></tr>
+      <tr><td><code>message</code></td><td>服务端 → 客服/访客</td><td>推送消息</td><td>含 direction, msg_type, content, visitorOnline 等</td></tr>
+      <tr><td><code>new:session</code></td><td>服务端 → 客服</td><td>新会话通知（含离线留言）</td><td><code>{ sessionId, visitorName, offlineMsgCount }</code></td></tr>
+      <tr><td><code>agent:offline</code></td><td>服务端 → 访客</td><td>当前客服离线</td><td><code>{ msg }</code></td></tr>
+      <tr><td><code>agent:assigned</code></td><td>服务端 → 访客</td><td>已分配新客服</td><td><code>{ agentName }</code></td></tr>
+      <tr><td><code>visitor:status</code></td><td>服务端 → 客服</td><td>访客上线/离线</td><td><code>{ visitorId, online }</code></td></tr>
+      <tr><td><code>agents:online</code></td><td>服务端 → 全局</td><td>在线客服列表更新</td><td>agents 数组</td></tr>
+      <tr><td><code>session:closed</code></td><td>服务端 → 客服/访客</td><td>会话已结束</td><td><code>{ sessionId, closedBy }</code></td></tr>
+      <tr><td><code>visitor:mark-read</code></td><td>客服 → 服务端</td><td>标记消息已读</td><td><code>sessionId</code></td></tr>
+      <tr><td><code>messages:read</code></td><td>服务端 → 访客</td><td>消息已读回执</td><td><code>{ sessionId, messageIds }</code></td></tr>
+      <tr><td><code>agent:recall</code></td><td>客服 → 服务端</td><td>客服撤回消息</td><td><code>{ messageId, sessionId }</code></td></tr>
+      <tr><td><code>message:recalled</code></td><td>服务端 → 客服/访客</td><td>消息撤回通知</td><td><code>{ sessionId, messageId }</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 7 安全设计 ===== -->
+<section class="section" id="security">
+  <h2 class="section-title"><span class="num">7</span> 安全设计</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🔑</div>
+      <h4>JWT 认证</h4>
+      <p>客服登录签发 JWT，携带用户角色和 ID，REST API 通过中间件校验。Token 有效期 24h。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <h4>密码加密</h4>
+      <p>密码使用 bcryptjs 加盐哈希，不存储明文。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🛡️</div>
+      <h4>角色权限</h4>
+      <p>三种角色（agent / manager / admin），管理后台操作校验角色，管理员不参与客服轮询分配。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🖼️</div>
+      <h4>图片安全</h4>
+      <p>上传文件存储于本地 uploads/，提供代理接口 <code>/visitor/api/image/</code>，避免直接暴露文件路径。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔗</div>
+      <h4>会话隔离</h4>
+      <p>客服只能查看自己接起的会话（SQL 过滤 agent_id）。转接后原客服释放权限。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📋</div>
+      <h4>WebSocket 认证</h4>
+      <p>客服 WebSocket 连接带 JWT auth token；访客 WebSocket 无需认证，仅绑定 visitorId room。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 8 功能模块 ===== -->
+<section class="section" id="modules">
+  <h2 class="section-title"><span class="num">8</span> 功能模块详细设计</h2>
+
+  <h3>8.1 访客端 (VisitorChat)</h3>
+  <div class="collapse open">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>功能列表</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <ul>
+        <li>开始页：输入昵称 → 选择技能组 → 点击"开始咨询"</li>
+        <li>聊天界面：消息收发（文本+图片）、表情选择、结束会话</li>
+        <li>重连机制：localStorage 持久化 visitorId，刷新后自动恢复会话和聊天记录</li>
+        <li>技能组切换：重新进入时若 skill 参数变更，后端关闭旧会话、创建新会话</li>
+        <li>访客在线状态检测：前后端 WebSocket 心跳联动，离线时显示提示</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>8.2 客服工作台 (AgentWorkspace)</h3>
+  <div class="card-grid">
+    <div class="card"><h4>📋 会话列表</h4><p>进行中/历史记录双 Tab，搜索访客名，新会话高亮+标题闪烁，离线留言数标记</p></div>
+    <div class="card"><h4>💬 聊天窗</h4><p>消息展示、图片预览、已读状态、发送文本/图片/表情/快捷回复</p></div>
+    <div class="card"><h4>🟢 访客状态</h4><p>绿点/灰点实时显示在线/离线，状态变化时聊天窗插入系统提示</p></div>
+    <div class="card"><h4>👥 同事列表</h4><p>在线状态、技能分组、快速转接入口</p></div>
+    <div class="card"><h4>🔊 通知音</h4><p>新消息/新会话/等待提示，可选静音，多标签页永久在线（8秒重连宽限期）</p></div>
+    <div class="card"><h4>🔄 自动分配</h4><p>客服离线后原会话自动分配给其他在线客服</p></div>
+  </div>
+
+  <h4>消息撤回</h4><p>客服可撤回2分钟内发送的消息，鼠标悬停气泡显示"撤回"按钮；撤回后访客端显示"客服撤回了一条消息"（居中、系统消息风格）。管理员与客服统一2分钟时限，超时按钮自动隐藏。</p>
+
+  <h3>8.3 管理后台 (AdminDashboard)</h3>
+  <ul>
+    <li><strong>客服管理</strong>：新增/编辑/删除客服，设置角色、技能分组、最大接待数</li>
+    <li><strong>快捷回复</strong>：分组管理、增删改条目、按分组筛选</li>
+    <li><strong>自动回复</strong>：欢迎语、首次留言回复、无客服回复、非工作时间回复（四段式 + 工作时间配置）</li>
+    <li><strong>技能分组</strong>：创建/编辑/删除分组，标记兜底组，关联客服</li>
+    <li><strong>数据看板</strong>：年度/月度统计、会话明细（10条/页，含首页/下一页分页）、导出Excel</li>
+    <li><strong>备份管理</strong>：手动 pg_dump 全量备份、自动备份计划（频率/时间/保留天数）、自定义备份路径、文件列表与删除</li>
+  </ul>
+</section>
+
+<!-- ===== 9 业务逻辑 ===== -->
+<section class="section" id="business">
+  <h2 class="section-title"><span class="num">9</span> 业务逻辑（非代码逻辑）</h2>
+
+  <h3>9.1 客服分配算法</h3>
+  <p>采用<strong>轮询分配（Round-Robin）</strong> + <strong>技能组优先</strong> + <strong>兜底回退</strong>策略：</p>
+  <ol>
+    <li>访客创建会话时记录其选中的 <code>skill_group_id</code></li>
+    <li>分配时先查询具备该技能且状态为 <code>online</code> 的客服列表</li>
+    <li>从列表中按轮询索引取下一人，索引递增</li>
+    <li>如该技能组无人在线，回退到 <code>is_fallback = true</code> 的兜底组</li>
+    <li>兜底组也无人时，从全部在线客服中分配</li>
+    <li>全无人在线时，会话保持 <code>waiting</code> 状态，等待客服上线</li>
+  </ol>
+
+  <h3>9.2 客服离线处理流程</h3>
+  <div class="flow">
+    <span class="flow-step"><span class="dot"></span> 客服断开</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 8秒宽限期</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 释放会话</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 通知访客</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 自动分配</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step"><span class="dot"></span> 通知新客服</span>
+  </div>
+  <p><strong>关键规则：</strong></p>
+  <ul>
+    <li>主动退出（点击"退出"按钮）→ 立即执行，跳过宽限期</li>
+    <li>意外断开（关标签页/网络闪断）→ 8秒内重连则取消离线</li>
+    <li>8秒后仍离线 → 释放所有活跃会话为 <code>waiting</code>，插入系统消息，通知访客</li>
+    <li>遍历释放的会话，调用分配算法重新分配给其他在线客服</li>
+  </ul>
+
+  <h3>9.3 访客在线状态判定</h3>
+  <ul>
+    <li>完全基于 WebSocket 连接状态（<code>connectedVisitors</code> Set）</li>
+    <li>访客 WebSocket 连接上 → 加入 <code>connectedVisitors</code> → 通知客服 <code>visitor:status({ online: true })</code></li>
+    <li>访客 WebSocket 断开 → 从 Set 移除 → 通知客服 <code>visitor:status({ online: false })</code></li>
+    <li>访客刷新页面时会短暂离线再上线（无访客端宽限期）</li>
+  </ul>
+
+  <h3>9.4 多标签页逻辑</h3>
+  <p>同一客服可在多个浏览器标签页登录工作台，系统通过 <code>socketToAgent</code> 映射判断：若同 agentId 仍有其他 socket 在线，不触发离线流程。所有标签页共享同一会话列表和消息（各自独立 WebSocket 连接，接收相同的 room 广播）。</p>
+
+  <h3>9.5 技能组切换</h3>
+  <p>访客通过不同 URL 参数（<code>?skill=order</code> / <code>?skill=complaint</code>）重新进入时，后端比较当前请求的 skill_group_id 与活跃会话的 skill_group_id。不一致时关闭旧会话，提示前端创建新会话以正确分流。</p>
+</section>
+
+<!-- ===== 10 非功能性需求 ===== -->
+<section class="section" id="nonfunc">
+  <h2 class="section-title"><span class="num">10</span> 非功能性需求</h2>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>性能</h4>
+      <p>单节点支持 500+ 并发连接，消息延时 < 200ms（内网环境）。数据库索引覆盖核心查询字段。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔄</div>
+      <h4>可用性</h4>
+      <p>客服 8 秒断线重连宽限期，服务重启后访客可恢复会话，访客 ID 持久化到 localStorage。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">📈</div>
+      <h4>可维护性</h4>
+      <p>WebSocket 日志（按天切割持久化留存）、REST API 错误日志、分配日志。所有日志含时间戳和级别。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔌</div>
+      <h4>扩展性</h4>
+      <p>前后端分离可独立部署，数据库可升级至连接池+读写分离，WebSocket 可扩展至 Redis 适配器水平扩展。</p>
+    </div>
+  </div>
+
+  <h3>10.1 数据量预估</h3>
+  <table>
+    <thead><tr><th>表</th><th>预估年增量</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>messages</td><td>10-50 万条</td><td>按每日 300 会话 × 平均 20 条消息</td></tr>
+      <tr><td>sessions</td><td>5-10 万条</td><td>按每日 300 会话</td></tr>
+      <tr><td>visitors</td><td>1-3 万</td><td>按每日 100 新访客</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ===== 11 测试方案 ===== -->
+<section class="section" id="testing">
+  <h2 class="section-title"><span class="num">11</span> 测试方案</h2>
+
+  <h3>11.1 关键测试场景</h3>
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>会话分配测试</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <ul>
+        <li>访客创建会话 → 技能组有在线客服 → 正确分配</li>
+        <li>访客创建会话 → 技能组无人 → 回退到兜底组</li>
+        <li>多访客并发进入 → 轮询分配顺序正确</li>
+        <li>客服主动退出 → 释放的会话自动分配给其他在线客服</li>
+        <li>客服断线 8 秒内重连 → 不触发重新分配</li>
+        <li>客服断线超过 8 秒 → 释放并重新分配</li>
+      </ul>
+    </div>
+  </div>
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>消息收发测试</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <ul>
+        <li>访客发送文本/图片 → 客服端实时收到</li>
+        <li>客服发送文本/图片 → 访客端实时收到</li>
+        <li>访客离线后重连 → 历史消息完整恢复</li>
+        <li>多标签页客服登录 → 消息同时到达</li>
+        <li>已读状态标记 → 访客端看到 ✓ → ✓✓ 变化</li>
+      </ul>
+    </div>
+  </div>
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>访客状态测试</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <ul>
+        <li>访客连接 → 客服端绿点亮起 + "回来了"提示</li>
+        <li>访客断开 → 客服端绿点变灰 + "已离开"提示</li>
+        <li>访客在线时发消息 → 绿点保持亮起</li>
+        <li>会话列表与聊天头部绿点一致</li>
+      </ul>
+    </div>
+  </div>
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>技能组切换测试</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <ul>
+        <li>访客用 skill=A 进入 → 被客服接起 → 离开</li>
+        <li>访客用 skill=B 重新进入 → 旧会话关闭 → 创建新会话到 B 技能组</li>
+        <li>访客用相同 skill 重新进入 → 正常重连旧会话</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>11.2 回归测试建议</h3>
+  <p>每次版本更新后，依次验证：访客入口 → 创建会话 → 消息收发 → 转接 → 结束 → 数据看板统计。</p>
+</section>
+
+<!-- ===== 12 实施与落地方案 ===== -->
+<section class="section" id="deploy">
+  <h2 class="section-title"><span class="num">12</span> 实施与落地方案</h2>
+
+  <h3>12.1 环境要求</h3>
+  <table>
+    <thead><tr><th>组件</th><th>版本要求</th><th>备注</th></tr></thead>
+    <tbody>
+      <tr><td>Node.js</td><td>≥ 20.x</td><td>推荐 22.x LTS</td></tr>
+      <tr><td>PostgreSQL</td><td>≥ 14.x</td><td>数据库</td></tr>
+      <tr><td>Nginx</td><td>≥ 1.20</td><td>反向代理（生产环境）</td></tr>
+    </tbody>
+  </table>
+
+  <h3>12.2 部署流程</h3>
+  <ol>
+    <li><strong>初始化数据库</strong>：执行 <code>migrations/001_init.sql</code> 和 <code>002_skill_groups.sql</code></li>
+    <li><strong>构建前端</strong>：<code>cd frontend && npm install && npm run build</code>，产出 <code>dist/</code></li>
+    <li><strong>配置后端</strong>：设置环境变量 <code>DB_PASSWORD</code>，<code>JWT_SECRET</code>（可选，有默认值）</li>
+    <li><strong>启动服务</strong>：<code>cd backend && node src/index.js</code></li>
+    <li><strong>Nginx 配置</strong>：将 <code>/visitor</code> 路径反代到后端端口，前端静态文件指向 <code>frontend/dist/</code></li>
+    <li><strong>进程管理</strong>：使用 systemd 托管 Node.js 进程，设置自动重启</li>
+  </ol>
+
+  <h3>12.3 部署注意事项</h3>
+  <ul>
+    <li>生产环境<b>不在服务器执行 git pull</b>，采用本地构建后手动传包（Xshell/Xftp）</li>
+    <li>服务迁移时需保留 <code>backend/logs/</code> 和 <code>backend/uploads/</code> 目录</li>
+    <li>无公网 IP / HTTPS 时，通过远程 Nginx 反代暴露服务</li>
+  </ul>
+</section>
+
+<!-- ===== 13 附录 ===== -->
+<section class="section" id="appendix">
+  <h2 class="section-title"><span class="num">13</span> 附录</h2>
+
+  <h3>13.1 项目目录结构</h3>
+  <pre>
+customerlink/
+├── frontend/                  # Vue 3 前端
+│   ├── src/
+│   │   ├── agent/             # 客服工作台
+│   │   ├── visitor/           # 访客页面
+│   │   ├── admin/             # 管理后台
+│   │   └── stores/            # Pinia 状态管理
+│   └── dist/                  # 构建产物
+├── backend/                   # Express 后端
+│   ├── src/
+│   │   ├── routes/            # REST 路由
+│   │   ├── services/          # 业务服务
+│   │   ├── middleware/        # 中间件
+│   │   ├── socket.js          # WebSocket 核心
+│   │   ├── logger.js          # 日志模块（按天切割）
+│   │   └── index.js           # 入口
+│   ├── migrations/            # 数据库迁移
+│   ├── uploads/               # 图片存储
+│   └── logs/                  # 日志文件
+├── sounds/                    # 提示音
+└── 启动服务.bat               # 启动脚本
+  </pre>
+
+  <h3>13.2 版本历史</h3>
+  <table>
+    <thead><tr><th>版本</th><th>日期</th><th>主要变更</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge">v1.0.6</span></td><td>2026-06-24</td><td>备份管理（pg_dump 手动/自动备份、还原、路径自定义、目录选择器）、非工作时间自动回复（工作时间配置）、访客离线时不发送欢迎语、转接列表排除admin、数据清理工具新增无效会话选项</td></tr>
+      <tr><td><span class="badge">v1.0.5</span></td><td>2026-06-18</td><td>消息撤回（2分钟时限）、快捷回复标签切换修复、消息时间按微信规则显示、日志时间本地化、Array.isArray NaN 防护</td></tr>
+      <tr><td><span class="badge">v1.0.4</span></td><td>2026-06-15</td><td>客服离线自动分配、访客状态实时更新、日志模块、数据看板优化、技能组切换修复</td></tr>
+      <tr><td><span class="badge">v1.0.3</span></td><td>2026-06-13</td><td>数据看板、访客IP定位、同事列表、消息已读、软删除、图片预览</td></tr>
+      <tr><td><span class="badge">v1.0.2</span></td><td>2026-06-10</td><td>版本更新弹窗、普通管理员角色、快捷回复分组管理、微信图片兼容</td></tr>
+      <tr><td><span class="badge">v1.0.1</span></td><td>2026-06-10</td><td>技能分组分流、微信公众号菜单接入</td></tr>
+      <tr><td><span class="badge">v1.0.0</span></td><td>基础版</td><td>访客/客服端、实时通信、会话管理、管理员后台</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<div style="text-align:center;padding:20px 0 40px;color:#aaa;font-size:13px">
+  LinkChat 客服系统 · 项目方案书 · v1.0.6
+</div>
+
+</main>
+
+<script>
+// TOC toggle (mobile)
+function toggleToc() {
+  document.getElementById('toc').classList.toggle('open')
+}
+
+// Collapse toggle
+function toggleCollapse(el) {
+  el.parentElement.classList.toggle('open')
+}
+
+// TOC active highlight on scroll
+const tocLinks = document.querySelectorAll('#tocNav a')
+const sections = document.querySelectorAll('.section')
+
+function updateToc() {
+  const scrollY = window.scrollY + 100
+  let current = ''
+  sections.forEach(s => {
+    if (s.offsetTop <= scrollY) current = '#' + s.id
+  })
+  tocLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === current)
+  })
+}
+
+window.addEventListener('scroll', updateToc)
+window.addEventListener('load', updateToc)
+
+// Auto-open all collapses on page (show full content)
+document.querySelectorAll('.collapse.open').forEach(c => {
+  c.querySelector('.collapse-body').style.maxHeight = c.querySelector('.collapse-body').scrollHeight + 'px'
+})
+</script>
+
+</body>
+</html>

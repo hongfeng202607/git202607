@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkChat 客服系统 — 操作说明书</title>
+<style>
+/* ===================== Reset & Base ===================== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1a1a2e; background: #f8f9fc; line-height: 1.7; -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c0c4d0; border-radius: 3px; }
+
+/* ===================== Layout ===================== */
+.wrapper { display: flex; min-height: 100vh; }
+
+/* ===================== Sidebar ===================== */
+.toc {
+  position: fixed; top: 0; left: 0; width: 240px; height: 100vh;
+  background: #1a1a2e; color: #c8c8dd; overflow-y: auto; z-index: 100;
+  padding: 32px 0 32px 20px; flex-shrink: 0;
+}
+.toc-header { margin-bottom: 24px; padding-right: 20px; }
+.toc-header h1 { font-size: 16px; font-weight: 600; color: #fff; letter-spacing: 0.5px; }
+.toc-header .sub { font-size: 11px; color: #8888aa; margin-top: 4px; }
+.toc nav a {
+  display: block; padding: 6px 12px 6px 0; font-size: 13px; color: #8888aa;
+  text-decoration: none; border-radius: 6px 0 0 6px; transition: all 0.2s;
+  border-left: 3px solid transparent; line-height: 1.4;
+}
+.toc a:hover { color: #fff; background: rgba(255,255,255,0.04); }
+.toc a.active { color: #07c160; border-left-color: #07c160; background: rgba(7,193,96,0.08); }
+.toc a.l2 { padding-left: 18px; font-size: 12px; }
+.toc-toggle {
+  display: none; position: fixed; top: 12px; left: 12px; z-index: 200;
+  width: 40px; height: 40px; border-radius: 10px; background: #1a1a2e; color: #fff;
+  border: none; font-size: 20px; cursor: pointer;
+}
+
+/* ===================== Content ===================== */
+.content { margin-left: 240px; flex: 1; padding: 40px 48px 80px; max-width: 900px; }
+
+/* ===================== Section ===================== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+.section { animation: fadeUp 0.5s ease both; margin-bottom: 32px; background: #fff; border-radius: 14px; padding: 28px 32px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); border: 1px solid rgba(0,0,0,0.04); transition: box-shadow 0.3s, transform 0.3s; }
+.section:hover { box-shadow: 0 4px 20px rgba(0,0,0,0.06), 0 8px 32px rgba(0,0,0,0.03); transform: translateY(-1px); }
+.section:nth-child(1) { animation-delay: 0s; }
+.section:nth-child(2) { animation-delay: 0.05s; }
+.section:nth-child(3) { animation-delay: 0.1s; }
+.section:nth-child(4) { animation-delay: 0.15s; }
+.section:nth-child(5) { animation-delay: 0.2s; }
+.section:nth-child(6) { animation-delay: 0.25s; }
+.section:nth-child(7) { animation-delay: 0.3s; }
+.section:nth-child(8) { animation-delay: 0.35s; }
+
+.section-title {
+  font-size: 18px; font-weight: 600; color: #1a1a2e; margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 2px solid #07c160; display: flex; align-items: center; gap: 10px;
+}
+.section-title .num {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 7px; background: #07c160; color: #fff; font-size: 12px; font-weight: 600;
+}
+h3 { font-size: 15px; font-weight: 600; color: #1a1a2e; margin: 18px 0 8px; }
+h4 { font-size: 14px; font-weight: 600; color: #2d2d4e; margin: 14px 0 6px; }
+p { font-size: 14px; color: #444; margin-bottom: 10px; line-height: 1.8; }
+ul, ol { font-size: 14px; color: #444; padding-left: 20px; margin-bottom: 10px; }
+li { margin-bottom: 5px; }
+strong { color: #1a1a2e; }
+code { font-family: "SF Mono", "Consolas", monospace; font-size: 13px; background: #f0f2f5; padding: 2px 6px; border-radius: 4px; }
+
+/* ===================== Hint Box ===================== */
+.hint {
+  background: #e6f1fb; border-left: 4px solid #185fa5; border-radius: 8px;
+  padding: 12px 16px; margin: 12px 0; font-size: 13px; color: #2d2d4e;
+}
+.hint.warn { background: #fef0f0; border-left-color: #e74c3c; }
+.hint.success { background: #e8f8ef; border-left-color: #07c160; }
+.hint strong { font-size: 13px; }
+
+/* ===================== Step ===================== */
+.step { display: flex; gap: 12px; margin: 10px 0; align-items: flex-start; }
+.step-num {
+  width: 24px; height: 24px; border-radius: 50%; background: #07c160; color: #fff;
+  font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px;
+}
+.step-body { flex: 1; }
+.step-body p { margin-bottom: 4px; }
+.step-body ul { margin-bottom: 0; }
+
+/* ===================== Table ===================== */
+.table-wrap { overflow-x: auto; margin: 12px 0; border-radius: 8px; border: 1px solid #eee; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th { background: #f8f9fc; padding: 9px 12px; text-align: left; font-weight: 600; color: #1a1a2e; border-bottom: 2px solid #e0e0e0; white-space: nowrap; }
+tbody td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; color: #444; }
+tbody tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: #f8f9fc; }
+
+/* ===================== Tag ===================== */
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 5px; font-weight: 500; white-space: nowrap; }
+.tag-green { background: #e8f8ef; color: #07c160; }
+.tag-red { background: #fef0f0; color: #e74c3c; }
+.tag-blue { background: #e6f1fb; color: #185fa5; }
+.tag-orange { background: #faeeda; color: #ba7517; }
+
+/* ===================== Card Grid ===================== */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin: 12px 0; }
+.card {
+  background: #f8f9fc; border-radius: 10px; padding: 16px; border: 1px solid #eee;
+  transition: all 0.3s; cursor: default;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 6px 20px rgba(0,0,0,0.06); border-color: #07c160; }
+.card-icon { font-size: 22px; margin-bottom: 6px; }
+.card h4 { font-size: 13px; margin: 0 0 4px; color: #1a1a2e; }
+.card p { font-size: 12px; color: #666; margin: 0; line-height: 1.5; }
+
+/* ===================== Collapsible ===================== */
+.collapse { margin: 10px 0; border: 1px solid #eee; border-radius: 8px; overflow: hidden; }
+.collapse-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: #f8f9fc; cursor: pointer; user-select: none;
+  font-size: 14px; font-weight: 500; color: #1a1a2e; transition: background 0.2s;
+}
+.collapse-header:hover { background: #f0f2f5; }
+.collapse-header .arrow { font-size: 11px; color: #999; transition: transform 0.3s; }
+.collapse.open .collapse-header .arrow { transform: rotate(180deg); }
+.collapse-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; padding: 0 16px; }
+.collapse.open .collapse-body { max-height: 2000px; padding: 10px 16px 14px; }
+.collapse-body p, .collapse-body li { font-size: 13px; }
+.collapse-body ul { margin-bottom: 0; }
+
+/* ===================== Responsive ===================== */
+@media (max-width: 800px) {
+  .toc { transform: translateX(-100%); }
+  .toc.open { transform: translateX(0); }
+  .toc-toggle { display: flex; }
+  .content { margin-left: 0; padding: 56px 16px 40px; }
+}
+@media (max-width: 500px) {
+  .section { padding: 20px 16px; }
+  .card-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<button class="toc-toggle" id="tocToggle" onclick="toggleToc()">☰</button>
+
+<aside class="toc" id="toc">
+  <div class="toc-header">
+    <h1>LinkChat</h1>
+    <div class="sub">操作说明书 v1.0.6</div>
+  </div>
+  <nav id="tocNav">
+    <a href="#intro" class="active">1 系统简介</a>
+    <a href="#visitor" class="l2">2 访客操作指南</a>
+    <a href="#agent-login" class="l2">3 客服工作台</a>
+    <a href="#agent-login" class="l2" style="padding-left:30px">3.1 登录与退出</a>
+    <a href="#agent-sessions" class="l2" style="padding-left:30px">3.2 会话管理</a>
+    <a href="#agent-chat" class="l2" style="padding-left:30px">3.3 聊天操作</a>
+    <a href="#agent-status" class="l2" style="padding-left:30px">3.4 在线状态</a>
+    <a href="#agent-colleagues" class="l2" style="padding-left:30px">3.5 同事与转接</a>
+    <a href="#admin" class="l2">4 管理后台</a>
+    <a href="#admin-agents" class="l2" style="padding-left:30px">4.1 客服管理</a>
+    <a href="#admin-replies" class="l2" style="padding-left:30px">4.2 快捷回复</a>
+    <a href="#admin-auto" class="l2" style="padding-left:30px">4.3 自动回复</a>
+    <a href="#admin-skills" class="l2" style="padding-left:30px">4.4 技能分组</a>
+    <a href="#admin-dashboard" class="l2" style="padding-left:30px">4.5 数据看板</a>
+    <a href="#admin-backup" class="l2" style="padding-left:30px">4.6 备份管理</a>
+    <a href="#faq" class="l2">5 常见问题</a>
+  </nav>
+</aside>
+
+<main class="content">
+
+<!-- ===== 1 系统简介 ===== -->
+<section class="section" id="intro">
+  <h2 class="section-title"><span class="num">1</span> 系统简介</h2>
+  <p>LinkChat 是一套在线客服系统，支持访客通过 H5 页面发起咨询，客服在 Web 工作台实时接待。系统提供技能分组分流、自动回复、数据统计等功能，适用于电商、售后、投诉等客服场景。</p>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">🌐</div>
+      <h4>访客页面</h4>
+      <p>浏览器打开链接即可咨询，无需注册登录。支持选择技能组后开始对话。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">💼</div>
+      <h4>客服工作台</h4>
+      <p>登录后接待访客，支持会话管理、消息收发、转接、快捷回复。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚙️</div>
+      <h4>管理后台</h4>
+      <p>管理客服账号、快捷回复、自动回复规则、技能分组、查看数据看板。</p>
+    </div>
+  </div>
+
+  <div class="hint">
+    <strong>系统地址</strong><br>
+    访客页面：<code>http://地址/visitor?skill=order</code><br>
+    客服工作台：<code>http://地址/agent</code><br>
+    管理后台：<code>http://地址/admin</code>
+  </div>
+</section>
+
+<!-- ===== 2 访客操作指南 ===== -->
+<section class="section" id="visitor">
+  <h2 class="section-title"><span class="num">2</span> 访客操作指南</h2>
+
+  <h3>2.1 开始咨询</h3>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <p>在浏览器中打开访客页面链接（如 <code>/visitor?skill=order</code>），进入开始页。</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <p>输入您的昵称（可选，不输入将自动生成匿名名称）。</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <p>点击 <strong>"开始咨询"</strong> 按钮，系统自动创建会话并分配在线客服。</p>
+      <div class="hint success">提示：如果当前无客服在线，您的消息将保存为离线留言，客服上线后会第一时间回复。</div>
+    </div>
+  </div>
+
+  <h3>2.2 发送消息</h3>
+  <ul>
+    <li><strong>发送文本</strong>：在底部输入框输入内容，按 Enter 键或点击"发送"按钮。</li>
+    <li><strong>发送图片</strong>：点击输入框左侧的图片按钮 🖼️，选择图片文件上传。</li>
+    <li><strong>发送表情</strong>：点击 😊 按钮，从表情面板中选择。</li>
+  </ul>
+
+  <h3>2.3 结束会话</h3>
+  <p>点击聊天区域右上角的 <strong>"结束会话"</strong> 按钮，会话将被关闭。关闭后可以重新开始新的咨询。</p>
+
+  <h3>2.4 重新进入（切换技能组）</h3>
+  <p>如果您离开页面后重新通过不同技能组的链接进入（如从 <code>?skill=complaint</code> 换成 <code>?skill=order</code>），系统将自动关闭旧会话并为您创建新会话，分流到对应技能组的客服。</p>
+
+  <h3>2.5 常见情况</h3>
+  <ul>
+    <li><strong>页面刷新</strong>：聊天记录会自动恢复，无需重新开始。</li>
+    <li><strong>客服离线</strong>：会显示"客服已离线，正在为您重新分配客服"的提示，分配成功后自动恢复对话。</li>
+    <li><strong>消息已读</strong>：访客消息旁显示 ✓ 表示已送达，✓✓ 表示已被客服阅读。</li>
+  </ul>
+</section>
+
+<!-- ===== 3 客服工作台 ===== -->
+<section class="section" id="agent-login">
+  <h2 class="section-title"><span class="num">3</span> 客服工作台</h2>
+
+  <h3>3.1 登录与退出</h3>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body">
+      <p>打开客服工作台地址 <code>/agent</code>，进入登录页面。</p>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body">
+      <p>输入管理员分配的 <strong>账号</strong> 和 <strong>密码</strong>（默认密码：123456），点击登录。</p>
+      <div class="hint">可以勾选"记住密码"，下次登录自动填充。</div>
+    </div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body">
+      <p>登录后进入工作台页面。如需退出，点击左上角客服姓名旁的 <strong>"退出"</strong> 按钮。</p>
+      <div class="hint warn">退出后正在接待的会话将自动释放，并分配给其他在线客服。</div>
+    </div>
+  </div>
+
+  <h3 id="agent-sessions">3.2 会话管理</h3>
+
+  <h4>会话列表</h4>
+  <p>左侧为会话列表，分为两个 Tab：</p>
+  <ul>
+    <li><strong>进行中</strong> — 当前正在接待的活跃会话 + 等待接起的未分配会话</li>
+    <li><strong>历史记录</strong> — 已结束的会话（仅可查看聊天记录，不能回复）</li>
+  </ul>
+
+  <h4>接起会话</h4>
+  <div class="hint success">新会话到达时工作台标题会闪烁，左侧会话条目会有高亮标记。点击该会话条目即可接起。</div>
+
+  <h4>结束会话</h4>
+  <p>在聊天区域右上角点击 <strong>"结束会话"</strong> 按钮。结束后的会话会移至历史记录。</p>
+
+  <h4>删除历史记录</h4>
+  <p>在历史记录 Tab 中，将鼠标悬停在会话条目上，点击右侧出现的 <strong>✕</strong> 按钮删除。删除后不影响统计数据。</p>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>会话列表各元素说明</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <table>
+        <thead><tr><th>元素</th><th>说明</th></tr></thead>
+        <tbody>
+          <tr><td>🟢 / ⚫ 圆点</td><td>访客在线/离线状态</td></tr>
+          <tr><td>访客名</td><td>访客昵称，无昵称显示"匿名访客"</td></tr>
+          <tr><td>技能标签</td><td>如"订单咨询"、"售后服务"等</td></tr>
+          <tr><td>归属地</td><td>访客 IP 所在省市</td></tr>
+          <tr><td>未读数字</td><td>该会话未读消息数 > 99 显示 99+</td></tr>
+          <tr><td>离线留言数</td><td>橙标显示"X条离线留言"</td></tr>
+          <tr><td>消息数</td><td>历史记录中显示该会话总消息数</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <h3 id="agent-chat">3.3 聊天操作</h3>
+
+  <div class="card-grid">
+    <div class="card">
+      <div class="card-icon">⌨️</div>
+      <h4>发送文本</h4>
+      <p>在底部输入框输入内容，按 Enter 发送，Shift+Enter 换行。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🖼️</div>
+      <h4>发送图片</h4>
+      <p>点击 🖼️ 按钮选择图片上传，支持常见图片格式。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">😊</div>
+      <h4>表情</h4>
+      <p>点击 😊 打开表情面板，默认显示常用表情，点击"更多"展开全部。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h4>快捷回复</h4>
+      <p>点击 💬 按钮，在弹出的快捷回复面板中选择内容一键发送。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔊</div>
+      <h4>通知音</h4>
+      <p>左上角可切换通知音类型或设为静音（保存后长期有效）。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">✅</div>
+      <h4>消息已读</h4>
+      <p>您的消息旁显示 ✓（已发送）、✓✓（已被访客阅读）。</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">↩️</div>
+      <h4>消息撤回</h4>
+      <p>鼠标悬停自己发送的消息气泡，点击「撤回」按钮可撤回（2分钟内）。撤回后双方均显示系统提示。</p>
+    </div>
+  </div>
+
+    <div class="hint success">
+    <strong>消息时间显示规则</strong>：当天消息仅显示时间（如 14:25），昨天显示"昨天 14:25"，今年内显示"6/18 14:25"，往年显示"2025/6/18 14:25"。
+  </div>
+
+  <h4>图片预览</h4>
+  <p>点击聊天记录中的图片，将在新窗口打开原图（手机上触发系统图片查看器）。</p>
+
+  <h3 id="agent-status">3.4 在线状态</h3>
+  <p>访客的在线/离线状态通过 <strong>绿色/灰色圆点</strong> 在会话列表和聊天头部同时显示。状态变化时聊天窗内会插入系统提示：</p>
+  <ul>
+    <li>访客离开页面 → 显示 <code>—— 张三 已离开 ——</code></li>
+    <li>访客重新连接 → 显示 <code>—— 张三 回来了 ——</code></li>
+  </ul>
+  <div class="hint">访客的在线状态基于 WebSocket 连接判断，刷新页面时会短暂离线再上线。</div>
+
+  <h3 id="agent-colleagues">3.5 同事与转接</h3>
+
+  <h4>同事列表</h4>
+  <p>左侧边栏底部的"同事"折叠面板，显示所有客服的在线状态和技能分组。展开后可查看谁在线、谁离线。</p>
+
+  <h4>转接会话</h4>
+  <div class="step">
+    <div class="step-num">1</div>
+    <div class="step-body"><p>在聊天区域右上角点击 <strong>"转接"</strong> 按钮。</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">2</div>
+    <div class="step-body"><p>在弹出的转接弹窗中选择目标客服（可查看其技能分组和在线状态）。</p></div>
+  </div>
+  <div class="step">
+    <div class="step-num">3</div>
+    <div class="step-body"><p>确认转接后，会话移交给目标客服，目标客服工作台会收到标题闪烁通知。</p></div>
+  </div>
+</section>
+
+<!-- ===== 4 管理后台 ===== -->
+<section class="section" id="admin">
+  <h2 class="section-title"><span class="num">4</span> 管理后台</h2>
+  <p>管理后台入口：点击工作台左侧的 <strong>"管理"</strong> 按钮（仅管理员可见），或直接访问 <code>/admin</code>。</p>
+
+  <h3 id="admin-agents">4.1 客服管理</h3>
+  <p>管理所有客服账号。</p>
+  <ul>
+    <li><strong>添加客服</strong>：点击右上角 "+ 添加客服"，填写姓名、登录账号、密码、角色、技能分组、最大接待数。</li>
+    <li><strong>编辑客服</strong>：点击列表中对应客服的"编辑"按钮，修改信息后保存。</li>
+    <li><strong>删除客服</strong>：点击"删除"按钮，确认后删除。</li>
+  </ul>
+  <table>
+    <thead><tr><th>角色</th><th>权限说明</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag tag-blue">客服 (agent)</span></td><td>仅工作台接待，无管理后台权限</td></tr>
+      <tr><td><span class="tag tag-orange">普通管理员 (manager)</span></td><td>有管理后台权限，也参与客服接待</td></tr>
+      <tr><td><span class="tag tag-red">超级管理员 (admin)</span></td><td>最高权限，不参与客服接待轮询</td></tr>
+    </tbody>
+  </table>
+
+  <h3 id="admin-replies">4.2 快捷回复</h3>
+  <p>管理客服可一键发送的快捷回复内容。</p>
+  <ul>
+    <li><strong>分组管理</strong>：左侧Tabs显示所有分组，点击"+"添加新分组，右键点击分组名可删除。</li>
+    <li><strong>添加条目</strong>：在下方添加区域填写标题和内容（内容支持文本和表情），选择分组后保存。</li>
+    <li><strong>编辑/删除</strong>：列表中每条回复右侧有"编辑"和"删除"按钮。</li>
+  </ul>
+
+  <h3 id="admin-auto">4.3 自动回复</h3>
+  <p>配置自动回复规则，支持四种类型。</p>
+  <table>
+    <thead><tr><th>类型</th><th>触发条件</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag tag-green">欢迎语</span></td><td>访客被分配客服时</td><td>以客服身份发送给访客，显示客服姓名</td></tr>
+      <tr><td><span class="tag tag-green">首次留言回复</span></td><td>访客首次留言且无客服在线</td><td>告知访客已收到留言，客服上线后会回复</td></tr>
+      <tr><td><span class="tag tag-green">无客服回复</span></td><td>访客留言时无客服在线</td><td>非首次留言时触发，提示客服不在线</td></tr>
+      <tr><td><span class="tag tag-blue">非工作时间回复</span></td><td>非工作时间访客留言（无客服在线）</td><td>替代首次留言/无客服回复，下方可配置工作日和时间段</td></tr>
+    </tbody>
+  </table>
+  <p>每条回复可设定 <strong>排序</strong>，数字越小优先级越高。可停用某条回复（<code>is_active</code> 开关）。</p>
+
+  <h4>工作时间设置</h4>
+  <p>在「非工作时间回复」Tab 下方可配置：</p>
+  <ul>
+    <li><strong>启用非工作时间回复</strong>：开关</li>
+    <li><strong>工作日</strong>：勾选周一至周日（默认周一至周五）</li>
+    <li><strong>时间段</strong>：设置起始和结束时间（默认 09:00-18:00）</li>
+  </ul>
+  <p>配置保存后，访客在非工作时间留言时将自动回复 <strong>非工作时间回复</strong> 内容，替代原有的首次留言确认或无客服回复。有客服在线时不受影响。</p>
+
+  <h3 id="admin-skills">4.4 技能分组</h3>
+  <p>管理技能分组，用于访客分流和客服技能匹配。</p>
+  <ul>
+    <li>添加分组：输入分组名称，点击"添加"。可标记为 <strong>兜底组</strong>（当某技能组无人在线时的回退分组）。</li>
+    <li>关联客服：每个分组下显示关联的客服列表，点击 "+" 可从在线客服中选择添加。</li>
+    <li>删除分组：确认后删除，需确保没有正在使用该分组的会话。</li>
+  </ul>
+  <div class="hint">URL 参数映射规则定义在配置文件中（如 <code>order → groupId: 1</code>），技能分组有变更时需同步更新。</div>
+
+  <h3 id="admin-dashboard">4.5 数据看板</h3>
+  <p>查看系统运营数据。</p>
+
+  <h4>统计卡片</h4>
+  <p>顶部显示四个关键指标：</p>
+  <ul>
+    <li>本年访客量 / 本年接待量 — 年度累计</li>
+    <li>本月访客量 / 本月接待量 — 月度累计</li>
+  </ul>
+
+  <h4>会话明细</h4>
+  <p>下方表格按条件筛选展示会话记录：</p>
+  <ul>
+    <li><strong>搜索</strong>：按访客名搜索</li>
+    <li><strong>日期范围</strong>：选择开始/结束日期</li>
+    <li><strong>客服筛选</strong>：按接待客服姓名筛选</li>
+    <li><strong>分页</strong>：每页10条，支持首页/下一页按钮和页码跳转</li>
+  </ul>
+
+  <h4>导出 Excel</h4>
+  <p>点击 <strong>"导出Excel"</strong> 按钮，将当前筛选条件下的全部数据导出为 Excel 文件（.xlsx），包含日期、访客名、归属地、客服名、消息数、有效会话、优质会话等字段。</p>
+
+  <div class="hint success">
+    <strong>优质会话判定标准</strong>：客服首次回复时间 ≤ 60秒 或 消息总数 ≥ 5 条。<br>
+    <strong>有效会话判定标准</strong>：访客和客服均有消息。
+  </div>
+</section>
+
+<!-- ===== 4.6 备份管理 ===== -->
+<section class="section" id="admin-backup">
+  <h2 class="section-title" style="font-size:16px;"><span class="num" style="width:32px;">4.6</span> 备份管理</h2>
+  <p>超级管理员（admin）可在管理后台对系统数据库进行备份管理。入口在侧边栏"数据看板"之下。</p>
+
+  <h3>手动备份</h3>
+  <p>点击 <strong>"立即备份"</strong> 按钮，系统立即调用 <code>pg_dump</code> 对当前数据库执行全量备份。备份文件以 <code>linkchatYYYYMMDD.sql</code> 格式命名保存在指定目录。</p>
+
+  <h3>自动备份计划</h3>
+  <p>可配置定时自动备份策略：</p>
+  <table>
+    <thead><tr><th>配置项</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr><td>自动备份</td><td>启用/停用自动备份计划</td></tr>
+      <tr><td>频率</td><td>每天 / 每周 / 每月</td></tr>
+      <tr><td>时间</td><td>每日执行的具体时间（如 03:00）</td></tr>
+      <tr><td>保留天数</td><td>自动清理超出指定天数的旧备份文件</td></tr>
+    </tbody>
+  </table>
+  <div class="hint">自动备份在计划时间到达后执行，执行完毕后自动清理过期备份。清理仅针对自动备份流程，手动备份不会触发清理。</div>
+
+  <h3>备份路径</h3>
+  <p>默认备份目录为 <code>backend/backups/</code>。点击 <strong>"浏览"</strong> 按钮可通过目录选择器自定义备份存储位置，选择后点击"保存计划"持久化配置。</p>
+
+  <h3>备份文件列表</h3>
+  <p>表格展示所有备份文件，包含文件名、备份路径、大小、创建时间，可对单个备份文件执行 <strong>"删除"</strong> 操作。</p>
+
+  <div class="hint warn">
+    <strong>前置条件</strong>：备份功能依赖 <code>pg_dump</code> 命令，需在服务器端安装 PostgreSQL 客户端工具，并在 <code>config.js</code> 中配置 <code>DB.pg_dump_path</code>。
+  </div>
+</section>
+
+<!-- ===== 5 常见问题 ===== -->
+<section class="section" id="faq">
+  <h2 class="section-title"><span class="num">5</span> 常见问题</h2>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>访客页面打不开怎么办？</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>检查后端服务是否正常运行（查看启动日志），确认 Nginx 反代配置是否正确。</p>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>客服登录提示"账号或密码错误"</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>请联系超级管理员在管理后台重置密码，默认密码为 123456。注意区分大小写。</p>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>访客发消息但客服收不到</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <ul>
+        <li>确认客服在线（左上角显示在线状态）</li>
+        <li>检查该会话是否已被分配给当前客服（看会话列表中是否有该访客）</li>
+        <li>查看后端日志中是否有 WebSocket 错误</li>
+        <li>尝试刷新客服页面</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>客服退出后访客没人接</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>系统会在客服退出后将活跃会话自动分配给其他在线客服。如果一直没有分配成功，说明当前没有其他在线客服，访客会看到等待提示，直到有客服上线。</p>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>访客头像/图片显示问号</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>系统的图片通过 <code>/visitor/api/image/</code> 代理接口访问。如果图片显示异常，检查上传目录权限和后端服务是否正常运行。</p>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>数据看板统计数字为0</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>数据看板统计基于已结束的会话数据。如果当前只有进行中的会话，统计为 0 属于正常。确保会话已被正确关闭。</p>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>服务端日志在哪里看？</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>日志文件位于 <code>backend/logs/</code> 目录，按日期自动命名（如 <code>2026-06-16.log</code>），包含所有 WebSocket 事件、客服操作、系统错误等记录。控制台输出也同时写入日志文件。</p>
+    </div>
+  </div>
+
+  <div class="collapse">
+    <div class="collapse-header" onclick="toggleCollapse(this)"><span>如何重启服务？</span><span class="arrow">▼</span></div>
+    <div class="collapse-body">
+      <p>使用项目根目录的 <code>启动服务.bat</code> 脚本（Windows）或 systemd 命令（Linux）。注意重启后所有客服会被重置为离线状态，需要重新登录。访客会话不变，刷新页面即可恢复。</p>
+    </div>
+  </div>
+</section>
+
+<div style="text-align:center;padding:20px 0 20px;color:#aaa;font-size:13px">
+  LinkChat 客服系统 · 操作说明书 · v1.0.6
+</div>
+
+</main>
+
+<script>
+function toggleToc() { document.getElementById('toc').classList.toggle('open') }
+function toggleCollapse(el) { el.parentElement.classList.toggle('open') }
+
+const tocLinks = document.querySelectorAll('#tocNav a')
+const sections = document.querySelectorAll('.section')
+function updateToc() {
+  const scrollY = window.scrollY + 80
+  let current = ''
+  sections.forEach(s => { if (s.offsetTop <= scrollY) current = '#' + s.id })
+  tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === current))
+}
+window.addEventListener('scroll', updateToc)
+window.addEventListener('load', updateToc)
+</script>
+
+</body>
+</html>

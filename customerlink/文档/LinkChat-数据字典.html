@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LinkChat 数据字典</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #1a1a2e; background: #f5f6fa; line-height: 1.6; -webkit-font-smoothing: antialiased;
+}
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #c0c4d0; border-radius: 3px; }
+
+/* ===================== Header ===================== */
+.header {
+  position: sticky; top: 0; z-index: 100;
+  background: #1a1a2e; color: #fff;
+  padding: 16px 32px;
+  display: flex; align-items: center; gap: 20px; flex-wrap: wrap;
+}
+.header h1 { font-size: 18px; font-weight: 600; letter-spacing: 0.5px; }
+.header .ver { font-size: 11px; color: #8888aa; margin-left: -10px; }
+.header .count { font-size: 12px; color: #8888aa; margin-left: auto; }
+.search-box {
+  flex: 1; min-width: 200px; max-width: 400px; position: relative;
+}
+.search-box input {
+  width: 100%; padding: 8px 14px 8px 36px; border-radius: 20px; border: none;
+  font-size: 13px; background: rgba(255,255,255,0.1); color: #fff;
+  outline: none; transition: background 0.3s;
+}
+.search-box input::placeholder { color: #6666aa; }
+.search-box input:focus { background: rgba(255,255,255,0.18); }
+.search-box .icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  color: #6666aa; font-size: 14px; pointer-events: none;
+}
+
+/* ===================== Content ===================== */
+.content { max-width: 1100px; margin: 0 auto; padding: 24px 20px 60px; }
+
+/* ===================== Table Group ===================== */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+.tg { animation: fadeUp 0.4s ease both; margin-bottom: 24px; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 2px 10px rgba(0,0,0,0.02); border: 1px solid rgba(0,0,0,0.04); transition: box-shadow 0.3s, opacity 0.3s; }
+.tg:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+.tg:nth-child(1) { animation-delay: 0s; }
+.tg:nth-child(2) { animation-delay: 0.03s; }
+.tg:nth-child(3) { animation-delay: 0.06s; }
+.tg:nth-child(4) { animation-delay: 0.09s; }
+.tg:nth-child(5) { animation-delay: 0.12s; }
+.tg:nth-child(6) { animation-delay: 0.15s; }
+.tg:nth-child(7) { animation-delay: 0.18s; }
+.tg:nth-child(8) { animation-delay: 0.21s; }
+.tg:nth-child(9) { animation-delay: 0.24s; }
+
+.tg-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 20px; cursor: pointer; user-select: none;
+  transition: background 0.2s; border-bottom: 1px solid #f0f0f0;
+}
+.tg-header:hover { background: #f8f9fc; }
+.tg-header-left { display: flex; align-items: center; gap: 10px; }
+.tg-name { font-size: 16px; font-weight: 600; color: #1a1a2e; }
+.tg-desc { font-size: 12px; color: #888; }
+.tg-arrow { font-size: 12px; color: #bbb; transition: transform 0.3s; }
+.tg.collapsed .tg-arrow { transform: rotate(-90deg); }
+.tg.collapsed .tg-body { display: none; }
+
+.tg-body { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: #f8f9fc; padding: 9px 14px; text-align: left; font-weight: 600;
+  color: #1a1a2e; border-bottom: 2px solid #e0e0e0; white-space: nowrap; font-size: 12px;
+}
+thead th:first-child { padding-left: 20px; }
+thead th:last-child { padding-right: 20px; }
+tbody td { padding: 8px 14px; border-bottom: 1px solid #f2f2f2; color: #444; vertical-align: top; }
+tbody td:first-child { padding-left: 20px; }
+tbody td:last-child { padding-right: 20px; }
+tbody tr:hover td { background: #f8f9fc; }
+
+/* ===================== Column Types ===================== */
+.type { display: inline-block; font-family: "SF Mono", "Consolas", monospace; font-size: 12px; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+.type-pk { background: #fef0f0; color: #e74c3c; }
+.type-fk { background: #e6f1fb; color: #185fa5; }
+.type-str { background: #f0f2f5; color: #666; }
+.type-num { background: #e8f8ef; color: #07c160; }
+.type-time { background: #faeeda; color: #ba7517; }
+.type-bool { background: #eeedfe; color: #534ab7; }
+
+/* ===================== Badge ===================== */
+.badge { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px; background: #f0f2f5; color: #555; margin-left: 6px; }
+.badge-idx { background: #e6f1fb; color: #185fa5; }
+.badge-unique { background: #faeeda; color: #ba7517; }
+
+/* ===================== Empty ===================== */
+.empty { text-align: center; padding: 60px 20px; color: #bbb; font-size: 14px; display: none; }
+.empty.show { display: block; }
+.empty .big { font-size: 40px; margin-bottom: 12px; }
+
+/* ===================== Tag for constraints ===================== */
+.constraint { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; white-space: nowrap; }
+.constraint-pk { background: #fef0f0; color: #e74c3c; }
+.constraint-fk { background: #e6f1fb; color: #185fa5; }
+.constraint-unique { background: #faeeda; color: #ba7517; }
+
+/* ===================== Search highlight ===================== */
+.highlight { background: #fff3bf; border-radius: 2px; padding: 0 1px; }
+
+/* ===================== Indexes ===================== */
+.idx-row td { background: #f8f9fc; font-size: 12px; color: #185fa5; }
+.idx-row td:first-child::before { content: "📌 "; }
+
+/* ===================== Responsive ===================== */
+@media (max-width: 700px) {
+  .header { padding: 12px 16px; }
+  .header h1 { font-size: 16px; }
+  .content { padding: 16px 10px 40px; }
+  .tg-header { padding: 12px 14px; }
+  thead th, tbody td { padding: 7px 10px; font-size: 12px; }
+  thead th:first-child, tbody td:first-child { padding-left: 14px; }
+  thead th:last-child, tbody td:last-child { padding-right: 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📖 LinkChat 数据字典</h1>
+  <span class="ver">v1.0.6</span>
+  <div class="search-box">
+    <span class="icon">🔍</span>
+    <input id="searchInput" type="text" placeholder="搜索表名或字段名..." oninput="filter()" autocomplete="off" autofocus>
+  </div>
+  <span class="count" id="resultCount">共 9 张表</span>
+</div>
+
+<div class="content" id="content">
+
+<!-- ===== agents ===== -->
+<div class="tg" data-table="agents">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">agents</span>
+      <span class="tg-desc">客服账号表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键，自增</td></tr>
+        <tr><td>username</td><td><span class="type type-str">VARCHAR(50)</span></td><td><span class="constraint constraint-unique">UNIQUE</span></td><td>登录账号</td></tr>
+        <tr><td>password</td><td><span class="type type-str">VARCHAR(255)</span></td><td></td><td>bcrypt 加密密码</td></tr>
+        <tr><td>name</td><td><span class="type type-str">VARCHAR(50)</span></td><td></td><td>客服姓名</td></tr>
+        <tr><td>avatar</td><td><span class="type type-str">VARCHAR(255)</span></td><td></td><td>头像 URL，默认空字符串</td></tr>
+        <tr><td>role</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>角色：<code>agent</code> / <code>manager</code> / <code>admin</code></td></tr>
+        <tr><td>status</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>在线状态：<code>online</code> / <code>offline</code></td></tr>
+        <tr><td>max_session</td><td><span class="type type-num">INT</span></td><td></td><td>最大同时接待数，默认 5</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间，默认 NOW()</td></tr>
+        <tr><td>updated_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>更新时间，默认 NOW()</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== visitors ===== -->
+<div class="tg" data-table="visitors">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">visitors</span>
+      <span class="tg-desc">访客表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键，持久化到访客 localStorage</td></tr>
+        <tr><td>name</td><td><span class="type type-str">VARCHAR(50)</span></td><td></td><td>访客昵称</td></tr>
+        <tr><td>openid</td><td><span class="type type-str">VARCHAR(100)</span></td><td></td><td>微信 OpenID（预留，暂未使用）</td></tr>
+        <tr><td>channel</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>来源：<code>simulated</code> / <code>wechat_official</code></td></tr>
+        <tr><td>ip</td><td><span class="type type-str">VARCHAR(45)</span></td><td></td><td>访客 IP 地址</td></tr>
+        <tr><td>user_agent</td><td><span class="type type-str">TEXT</span></td><td></td><td>浏览器 UA 信息</td></tr>
+        <tr><td>source_url</td><td><span class="type type-str">VARCHAR(500)</span></td><td></td><td>来源页面 URL</td></tr>
+        <tr><td>avatar</td><td><span class="type type-str">VARCHAR(255)</span></td><td></td><td>头像 URL</td></tr>
+        <tr><td>province</td><td><span class="type type-str">VARCHAR(50)</span></td><td></td><td>IP 归属地 - 省</td></tr>
+        <tr><td>city</td><td><span class="type type-str">VARCHAR(50)</span></td><td></td><td>IP 归属地 - 市</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>首次访问时间</td></tr>
+        <tr><td>last_visit_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>最近访问时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== sessions ===== -->
+<div class="tg" data-table="sessions">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">sessions</span>
+      <span class="tg-desc">会话表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键，自增</td></tr>
+        <tr><td>visitor_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→visitors</span></td><td>访客 ID</td></tr>
+        <tr><td>agent_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→agents</span></td><td>当前接待客服 ID，未分配时为 NULL</td></tr>
+        <tr><td>skill_group_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→skill_groups</span></td><td>所属技能组 ID，可为 NULL</td></tr>
+        <tr><td>status</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>状态：<code>waiting</code> / <code>active</code> / <code>closed</code></td></tr>
+        <tr><td>channel</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>来源渠道</td></tr>
+        <tr><td>last_msg_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>最后一条消息时间，用于排序</td></tr>
+        <tr><td>unread_count</td><td><span class="type type-num">INT</span></td><td></td><td>未读消息数，默认 0</td></tr>
+        <tr><td>deleted_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>软删除时间（非空表示已删除），保留数据用于统计</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间</td></tr>
+        <tr><td>closed_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>结束时间</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th style="width:100px">索引</th><th style="width:90px">字段</th><th style="width:60px">类型</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr class="idx-row"><td>idx_sessions_agent_status</td><td>(agent_id, status)</td><td>INDEX</td><td>加速客服按状态查会话</td></tr>
+        <tr class="idx-row"><td>idx_sessions_visitor</td><td>(visitor_id)</td><td>INDEX</td><td>加速按访客查会话</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== messages ===== -->
+<div class="tg" data-table="messages">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">messages</span>
+      <span class="tg-desc">消息表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键，自增</td></tr>
+        <tr><td>session_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→sessions</span></td><td>所属会话 ID</td></tr>
+        <tr><td>msg_id</td><td><span class="type type-str">VARCHAR(100)</span></td><td></td><td>消息 ID（预留）</td></tr>
+        <tr><td>direction</td><td><span class="type type-str">VARCHAR(10)</span></td><td></td><td>方向：<code>visitor</code> / <code>agent</code> / <code>system</code></td></tr>
+        <tr><td>msg_type</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>类型：<code>text</code> / <code>image</code></td></tr>
+        <tr><td>content</td><td><span class="type type-str">TEXT</span></td><td></td><td>消息内容（文本消息内容 / 图片文件名）</td></tr>
+        <tr><td>sender_name</td><td><span class="type type-str">VARCHAR(50)</span></td><td></td><td>客服发送时记录发送者姓名</td></tr>
+        <tr><td>media_url</td><td><span class="type type-str">VARCHAR(500)</span></td><td></td><td>媒体 URL（预留）</td></tr>
+        <tr><td>status</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>状态：<code>sent</code> / <code>read</code></td></tr>
+        <tr><td>recalled</td><td><span class="type type-bool">BOOLEAN</span></td><td></td><td>是否已撤回，默认 FALSE</td></tr>
+        <tr><td>recalled_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>撤回时间</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>发送时间</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th style="width:100px">索引</th><th style="width:90px">字段</th><th style="width:60px">类型</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr class="idx-row"><td>idx_messages_session</td><td>(session_id, created_at)</td><td>INDEX</td><td>加速按会话查消息</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== skill_groups ===== -->
+<div class="tg" data-table="skill_groups">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">skill_groups</span>
+      <span class="tg-desc">技能分组表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键</td></tr>
+        <tr><td>name</td><td><span class="type type-str">VARCHAR(50)</span></td><td></td><td>分组名称，如"订单咨询"、"售后服务"</td></tr>
+        <tr><td>description</td><td><span class="type type-str">VARCHAR(200)</span></td><td></td><td>分组描述</td></tr>
+        <tr><td>is_fallback</td><td><span class="type type-bool">BOOLEAN</span></td><td></td><td>是否为兜底组，默认 false</td></tr>
+        <tr><td>sort_order</td><td><span class="type type-num">INT</span></td><td></td><td>排序权重，越小越靠前</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== agent_skills ===== -->
+<div class="tg" data-table="agent_skills">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">agent_skills</span>
+      <span class="tg-desc">客服-技能关联表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键</td></tr>
+        <tr><td>agent_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→agents</span></td><td>客服 ID，级联删除</td></tr>
+        <tr><td>skill_group_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→skill_groups</span></td><td>技能组 ID，级联删除</td></tr>
+        <tr><td colspan="4" style="background:#f8f9fc;font-size:12px;color:#888"><strong>唯一约束</strong>：(agent_id, skill_group_id)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== auto_replies ===== -->
+<div class="tg" data-table="auto_replies">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">auto_replies</span>
+      <span class="tg-desc">自动回复表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键</td></tr>
+        <tr><td>keyword</td><td><span class="type type-str">VARCHAR(100)</span></td><td></td><td>触发关键词，空字符串 = 默认回复</td></tr>
+        <tr><td>content</td><td><span class="type type-str">TEXT</span></td><td></td><td>回复内容</td></tr>
+        <tr><td>trigger_type</td><td><span class="type type-str">VARCHAR(20)</span></td><td></td><td>触发类型：<code>welcome</code> / <code>first_msg</code> / <code>no_agent</code> / <code>off_hours</code></td></tr>
+        <tr><td>is_active</td><td><span class="type type-bool">BOOLEAN</span></td><td></td><td>是否启用，默认 true</td></tr>
+        <tr><td>sort_order</td><td><span class="type type-num">INT</span></td><td></td><td>排序权重，越小越优先</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== quick_replies & quick_reply_groups ===== -->
+<div class="tg" data-table="quick_replies">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">quick_replies</span>
+      <span class="tg-desc">快捷回复表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键</td></tr>
+        <tr><td>group_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→quick_reply_groups</span></td><td>所属分组 ID，级联删除</td></tr>
+        <tr><td>title</td><td><span class="type type-str">VARCHAR(100)</span></td><td></td><td>快捷回复标题</td></tr>
+        <tr><td>content</td><td><span class="type type-str">TEXT</span></td><td></td><td>快捷回复内容</td></tr>
+        <tr><td>sort_order</td><td><span class="type type-num">INT</span></td><td></td><td>排序权重</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间</td></tr>
+        <tr><td>updated_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>更新时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== quick_reply_groups ===== -->
+<div class="tg" data-table="quick_reply_groups">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">quick_reply_groups</span>
+      <span class="tg-desc">快捷回复分组表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键</td></tr>
+        <tr><td>name</td><td><span class="type type-str">VARCHAR(100)</span></td><td></td><td>分组名称</td></tr>
+        <tr><td>sort_order</td><td><span class="type type-num">INT</span></td><td></td><td>排序权重</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ===== statistics ===== -->
+<div class="tg" data-table="statistics">
+  <div class="tg-header" onclick="toggle(this)">
+    <div class="tg-header-left">
+      <span class="tg-name">statistics</span>
+      <span class="tg-desc">每日统计表</span>
+    </div>
+    <span class="tg-arrow">▼</span>
+  </div>
+  <div class="tg-body">
+    <table>
+      <thead><tr><th style="width:100px">字段</th><th style="width:90px">类型</th><th style="width:60px">约束</th><th>说明</th></tr></thead>
+      <tbody>
+        <tr><td>id</td><td><span class="type type-pk">SERIAL</span></td><td><span class="constraint constraint-pk">PK</span></td><td>主键</td></tr>
+        <tr><td>agent_id</td><td><span class="type type-fk">INT</span></td><td><span class="constraint constraint-fk">FK→agents</span></td><td>客服 ID</td></tr>
+        <tr><td>date</td><td><span class="type type-time">DATE</span></td><td></td><td>统计日期</td></tr>
+        <tr><td>session_count</td><td><span class="type type-num">INT</span></td><td></td><td>会话数</td></tr>
+        <tr><td>msg_count</td><td><span class="type type-num">INT</span></td><td></td><td>消息数</td></tr>
+        <tr><td>avg_response_sec</td><td><span class="type type-num">INT</span></td><td></td><td>平均响应时间（秒）</td></tr>
+        <tr><td>created_at</td><td><span class="type type-time">TIMESTAMP</span></td><td></td><td>创建时间</td></tr>
+        <tr><td colspan="4" style="background:#f8f9fc;font-size:12px;color:#888"><strong>唯一约束</strong>：(agent_id, date)</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="empty" id="emptyMsg">
+  <div class="big">🔍</div>
+  <p>未找到匹配的表或字段</p>
+</div>
+
+</div>
+
+<script>
+// 折叠切换
+function toggle(el) {
+  el.parentElement.classList.toggle('collapsed')
+}
+
+// 搜索过滤
+function filter() {
+  var q = document.getElementById('searchInput').value.trim().toLowerCase()
+  var tgs = document.querySelectorAll('.tg')
+  var count = 0
+
+  tgs.forEach(function(tg) {
+    var tableName = tg.getAttribute('data-table').toLowerCase()
+    var allText = tg.textContent.toLowerCase()
+
+    if (!q) {
+      tg.style.display = ''
+      tg.querySelectorAll('tbody tr').forEach(function(tr) { tr.style.display = '' })
+      count++
+      return
+    }
+
+    // 表名匹配 → 显示整表
+    if (tableName.includes(q)) {
+      tg.style.display = ''
+      tg.querySelectorAll('tbody tr').forEach(function(tr) { tr.style.display = '' })
+      count++
+      return
+    }
+
+    // 字段名匹配 → 显示匹配行
+    var matched = false
+    var rows = tg.querySelectorAll('tbody tr')
+    rows.forEach(function(tr) {
+      var firstCell = tr.querySelector('td:first-child')
+      if (firstCell && firstCell.textContent.toLowerCase().includes(q)) {
+        tr.style.display = ''
+        matched = true
+      } else {
+        tr.style.display = 'none'
+      }
+    })
+
+    if (matched) {
+      tg.style.display = ''
+      count++
+    } else {
+      // 检查普通文本中是否有匹配（如 type、description等）
+      var show = false
+      rows.forEach(function(tr) {
+        if (tr.textContent.toLowerCase().includes(q)) {
+          tr.style.display = ''
+          show = true
+        }
+      })
+      tg.style.display = show ? '' : 'none'
+      if (show) count++
+    }
+  })
+
+  document.getElementById('resultCount').textContent = q
+    ? '匹配 ' + count + ' 张表'
+    : '共 ' + document.querySelectorAll('.tg').length + ' 张表'
+  document.getElementById('emptyMsg').classList.toggle('show', count === 0 && q)
+}
+</script>
+
+</body>
+</html>
